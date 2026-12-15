@@ -1,0 +1,152 @@
+import { pgEnum } from "drizzle-orm/pg-core";
+
+export const userRoleEnum = pgEnum("user_role", [
+  "owner_admin",
+  "manager",
+  "agent",
+  "marketing",
+]);
+
+export const areaUnitEnum = pgEnum("area_unit", [
+  "sqft",
+  "sqyd",
+  "sqm",
+  "guntha",
+  "cent",
+  "acre",
+]);
+
+export const languageEnum = pgEnum("preferred_language", ["en", "kn", "hi"]);
+
+export const buyerTypeEnum = pgEnum("buyer_type", [
+  "end_user",
+  "investor",
+  "nri",
+  "weekend_home",
+]);
+
+export const leadStageEnum = pgEnum("lead_stage", [
+  "new",
+  "contacted",
+  "qualified",
+  "visit_scheduled",
+  "visited",
+  "negotiation",
+  "booked",
+  "lost",
+]);
+
+export const leadStatusEnum = pgEnum("lead_status", [
+  "active",
+  "won",
+  "lost",
+  "archived",
+]);
+
+export const scoreBandEnum = pgEnum("score_band", ["hot", "warm", "cold"]);
+
+export const projectTypeEnum = pgEnum("project_type", [
+  "plotted_layout",
+  "farm_land",
+]);
+
+export const reraStatusEnum = pgEnum("rera_status", [
+  "registered",
+  "not_applicable",
+]);
+
+export const inventoryStatusEnum = pgEnum("inventory_status", [
+  "available",
+  "hold",
+  "booked",
+  "sold",
+]);
+
+export const paymentStatusEnum = pgEnum("payment_status", [
+  "pending",
+  "paid",
+  "overdue",
+  "waived",
+]);
+
+export const campaignChannelEnum = pgEnum("campaign_channel", [
+  "meta",
+  "linkedin",
+  "google",
+  "offline",
+  "event",
+  "landing_page",
+  "whatsapp",
+  "referral",
+]);
+
+export const landingTemplateEnum = pgEnum("landing_template", [
+  "plotted_layout",
+  "farm_land",
+  "nri_investor",
+]);
+
+export const messageChannelEnum = pgEnum("message_channel", [
+  "whatsapp",
+  "instagram",
+  "messenger",
+]);
+
+export const messageDirectionEnum = pgEnum("message_direction", [
+  "inbound",
+  "outbound",
+  "internal_note",
+]);
+
+export const messageStatusEnum = pgEnum("message_status", [
+  "queued",
+  "sent",
+  "delivered",
+  "read",
+  "failed",
+]);
+
+export const templateCategoryEnum = pgEnum("template_category", [
+  "marketing",
+  "utility",
+  "authentication",
+]);
+
+export const taskStatusEnum = pgEnum("task_status", [
+  "open",
+  "completed",
+  "cancelled",
+]);
+
+export const visitOutcomeEnum = pgEnum("visit_outcome", [
+  "scheduled",
+  "attended",
+  "no_show",
+  "rescheduled",
+  "cancelled",
+]);
+
+export const automationRunStatusEnum = pgEnum("automation_run_status", [
+  "success",
+  "skipped",
+  "failed",
+]);
+
+export const scheduledJobStatusEnum = pgEnum("scheduled_job_status", [
+  "pending",
+  "processing",
+  "completed",
+  "failed",
+]);
+
+export const integrationModeEnum = pgEnum("integration_mode", [
+  "live",
+  "simulated",
+  "not_connected",
+]);
+
+export const capiStatusEnum = pgEnum("capi_status", [
+  "simulated",
+  "sent",
+  "failed",
+]);
