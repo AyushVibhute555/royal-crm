@@ -7,12 +7,15 @@ on:
     branches: [main]
 
 jobs:
-  quality-gates:
+  backend:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/royalcrm_ci
       BETTER_AUTH_SECRET: ci-placeholder-secret-at-least-32-chars-long
-      APP_URL: http://localhost:3000
+      FRONTEND_URL: http://localhost:3000
       DEMO_MODE: "true"
       WHATSAPP_MODE: simulated
       META_GRAPH_VERSION: v27.0
@@ -23,8 +26,71 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+          cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run test
       - run: npm run build
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      BACKEND_URL: http://localhost:4000
+      NEXT_PUBLIC_APP_NAME: Royal Infra Realty
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: royalcrm_e2e
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d royalcrm_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/royalcrm_e2e
+      BETTER_AUTH_SECRET: ci-e2e-secret-at-least-32-characters-long
+      FRONTEND_URL: http://localhost:3000
+      BETTER_AUTH_URL: http://localhost:3000
+      BACKEND_URL: http://localhost:4000
+      DEMO_MODE: "true"
+      DEMO_PASSWORD: RoyalDemoE2EPassword123!
+      WHATSAPP_MODE: simulated
+      META_GRAPH_VERSION: v27.0
+      META_CAPI_MODE: simulated
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm --prefix backend ci
+      - run: npm --prefix frontend ci
+      - run: npx playwright install chromium
+      - run: npm --prefix backend run db:migrate
+      - run: npm --prefix backend run db:seed
+      - run: npm run test:e2e

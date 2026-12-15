@@ -31,33 +31,43 @@ The demo must look like a premium, trustworthy enterprise product. It must not l
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js 16 (App Router), React, TypeScript strict, Node LTS |
+| Framework | Next.js 16 (App Router, `/frontend`), Fastify 5 (Node API, `/backend`), TypeScript strict, Node 22 LTS |
 | UI | Tailwind CSS, shadcn/ui, lucide-react, sonner (toasts), cmdk (command palette), next-themes |
 | Data UI | TanStack Table and TanStack Query, dnd-kit (Kanban), Recharts via shadcn charts, Apache ECharts only for the funnel and the heatmap |
-| Forms | react-hook-form and zod |
-| Database | PostgreSQL on Neon free tier, Drizzle ORM and drizzle-kit migrations, `pg_trgm` extension |
-| Auth | Better Auth (email and password, cookie sessions). Roles stored on the user |
+| Forms & Contracts | react-hook-form and zod; `fastify-type-provider-zod` + `openapi-typescript` typed client |
+| Database | PostgreSQL on Neon free tier (or local Postgres 18), Drizzle ORM and drizzle-kit migrations in `/backend`, `pg_trgm` extension |
+| Auth | Better Auth (email and password, cookie sessions) hosted in `/backend`, proxied first-party via `/frontend` `/api/*` rewrite |
 | Files and PDFs | `qrcode` for QR codes, `@react-pdf/renderer` for cost sheets, papaparse for CSV |
 | Live updates | TanStack Query polling every 3 to 5 seconds (no websockets) |
-| Scheduler | `/api/cron/tick` endpoint (see section 9) |
-| Hosting | Netlify free (verify Next.js 16 support; fall back to Cloudflare, or local plus a free tunnel) |
-| Tests | Vitest for unit tests, Playwright for end-to-end tests |
+| Scheduler | `/api/cron/tick` endpoint on `/backend` (see section 9) |
+| Hosting | Path A: Netlify free (`/frontend`) + Render free (`/backend`) + Neon free (PostgreSQL); Path B: Docker Compose VPS |
+| Tests | Vitest for unit tests (per project), Playwright (`/e2e`) for end-to-end tests |
 
-### Project structure (single Next.js app, clean boundaries)
+### Project structure (split `/frontend` + `/backend`, clean boundaries)
 ```
-src/app/(auth)/login
-src/app/(crm)/{dashboard,leads,pipeline,inbox,inventory,visits,events,campaigns,landing-pages,automations,reports,integrations,security,settings,demo-control,phase2-preview}
-src/app/lp/[slug]            public landing pages
-src/app/checkin/[eventId]    public event check-in
-src/app/api/{webhooks/whatsapp,webhooks/meta-leads,webhooks/linkedin-leads,cron/tick,...}
-src/server/{db,auth,authz,leads,inventory,inbox,automation,integrations,reports,audit,seed}
-src/components/{ui,layout,charts,leads,inbox,inventory,...}
-src/lib/{phone,units,format,masking}
+frontend/
+  src/app/                     Next.js routes only (auth, crm, lp/[slug], checkin/[eventId])
+  src/features/<domain>/       components, hooks, queries
+  src/components/{ui,layout,charts}
+  src/lib/                     openapi-typescript client, env.ts, format, permissions
+backend/
+  src/server.ts & src/app.ts   Fastify entrypoint and builder
+  src/config/                  validated env (only place reading process.env), constants
+  src/middleware/              session, authz, cors, helmet, rate-limit, request-id, errors, audit
+  src/modules/<domain>/        routes, controller, service, repository, schemas, serializers
+  src/auth/                    Better Auth Fastify configuration
+  src/integrations/            whatsapp, meta-leads, linkedin, capi adapters
+  src/automation/ & src/jobs/  rule engine & scheduled jobs
+  src/db/{schema,client,seed}/ Drizzle schema, client, modular deterministic seed
+  drizzle/                     SQL migrations
+  scripts/                     migrate, seed, create-user, export-openapi
+e2e/                           Playwright tests (starts both servers)
 ```
 Keep each integration behind an adapter interface (`parseInbound`, `send`, `fetchLead`), so the simulated version can be replaced by the real one later without touching the UI.
 
-### Environment variables (`.env.example` must list all)
-`DATABASE_URL`, `BETTER_AUTH_SECRET`, `APP_URL`, `DEMO_MODE`, `DEMO_PASSWORD`, `DEMO_TIME_SCALE`, `CRON_SECRET`, `WHATSAPP_MODE` (`simulated` default or `live`), `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ALLOWLIST`, `META_APP_SECRET`, `META_GRAPH_VERSION`, `META_CAPI_MODE` (`simulated`).
+### Environment variables (`backend/.env.example` and `frontend/.env.example`)
+Backend: `PORT`, `HOST`, `FRONTEND_URL`, `BETTER_AUTH_URL`, `APP_URL`, `DATABASE_URL`, `BETTER_AUTH_SECRET`, `DEMO_MODE`, `DEMO_PASSWORD`, `DEMO_TIME_SCALE`, `CRON_SECRET`, `WHATSAPP_MODE`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ALLOWLIST`, `META_APP_SECRET`, `META_GRAPH_VERSION`, `META_CAPI_MODE`.
+Frontend: `BACKEND_URL` (server-only), `NEXT_PUBLIC_APP_NAME`.
 
 ## 4. Design system and UX quality bar
 
@@ -233,6 +243,7 @@ Indexes on every foreign key and filter column. `pg_trgm` index on lead and cont
 
 - **M0 Foundation:** repo, tooling, CI, Drizzle schema v1 and migrations, Better Auth, env handling, design tokens, app shell, theming.
 - **M1 Core shell and seed:** roles and permissions helper, masking serialiser, audit logging, seed script with all data, login with demo role switch.
+- **M1.5 Split frontend and backend:** separate `/frontend` (Next.js 16 UI + typed OpenAPI client + `/api/*` rewrite) and `/backend` (Fastify 5 + Drizzle + Better Auth + OpenAPI), ESLint boundary rules, Docker/Netlify/Render configs, and `/e2e` Playwright suite. All subsequent milestones (M2–M10) follow this split architecture.
 - **M2 Leads and pipeline:** lead table, detail, dedupe and merge, import and export, Kanban, tasks, notes.
 - **M3 Inventory and bookings:** projects, plot board, farm parcels, hold and booking, PDFs.
 - **M4 Campaigns, landing pages and ingestion:** campaign manager, builder, public pages, forms, QR, adapters for Meta, LinkedIn and Instagram (simulated).

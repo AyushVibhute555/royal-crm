@@ -1,0 +1,67 @@
+import { headers } from "next/headers";
+import createClient from "openapi-fetch";
+import type {
+  ApiPaths,
+  DashboardOverviewResponse,
+  PublicConfigResponse,
+  SessionResponse,
+} from "./api-client";
+import { getServerBackendUrl } from "./env";
+
+export async function createServerApiClient() {
+  const incomingHeaders = await headers();
+  const cookie = incomingHeaders.get("cookie") ?? "";
+  const xff = incomingHeaders.get("x-forwarded-for");
+
+  return createClient<ApiPaths>({
+    baseUrl: getServerBackendUrl(),
+    headers: {
+      ...(cookie ? { cookie } : {}),
+      ...(xff ? { "x-forwarded-for": xff } : {}),
+    },
+    fetch: (input: Request) =>
+      fetch(input, {
+        cache: "no-store",
+      }),
+  });
+}
+
+export async function fetchServerSession(): Promise<SessionResponse | null> {
+  const client = await createServerApiClient();
+  try {
+    const { data, response } = await client.GET("/api/session");
+    if (!response.ok || !data) {
+      return null;
+    }
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchServerPublicConfig(): Promise<PublicConfigResponse> {
+  const client = await createServerApiClient();
+  try {
+    const { data, response } = await client.GET("/api/config");
+    if (response.ok && data) {
+      return data;
+    }
+  } catch {
+    // Fallback when backend is offline during build/startup
+  }
+  return {
+    demoMode: false,
+    whatsappMode: "simulated",
+    metaCapiMode: "simulated",
+    metaGraphVersion: "v27.0",
+  };
+}
+
+export async function fetchDashboardOverview(): Promise<DashboardOverviewResponse | null> {
+  const client = await createServerApiClient();
+  const { data, response } = await client.GET("/api/dashboard/overview");
+  if (!response.ok || !data) {
+    return null;
+  }
+  return data;
+}

@@ -13,9 +13,10 @@ Source of truth: `PROJECT_SPEC.md` at the repo root. If a rule here conflicts wi
 - TypeScript strict. No `any` without a comment. Validate all external input with zod.
 - Follow the installed Next.js version's docs (Next.js 16: `proxy.ts`, not `middleware.ts`).
 - Pin dependency versions. Ask before adding any dependency not listed in the spec.
-- Keep files focused (under about 300 lines). Put business logic in `src/server/*`, not in components.
-- Keep integrations behind adapters. Keep schema and queries portable to plain Postgres.
-- No secrets in the repo. Update `.env.example` whenever a variable is added.
+- Keep files focused (under about 300 lines). Put business logic in `backend/src/modules/*`, not in frontend components.
+- Keep integrations behind adapters in `backend/src/integrations/*`. Keep schema and queries portable to plain Postgres.
+- Enforce project boundaries: `frontend` never imports `pg`, `drizzle-orm`, server `better-auth`, or `backend/*`; `backend` never imports `next`, `react`, or `frontend/*`; `process.env` is read only in `backend/src/config/` and `frontend/src/lib/env.ts`.
+- No secrets in the repo. Update `backend/.env.example` or `frontend/.env.example` whenever a variable is added.
 
 ## UI
 - Premium, calm enterprise look, warm charcoal plus restrained gold, light and dark themes.

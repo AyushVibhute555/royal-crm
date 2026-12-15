@@ -1,0 +1,72 @@
+import { randomUUID } from "node:crypto";
+import swagger from "@fastify/swagger";
+import Fastify, { type FastifyInstance } from "fastify";
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+} from "fastify-type-provider-zod";
+import { getEnv } from "./config/env.js";
+import { registerErrorHandler } from "./middleware/error-handler.js";
+import { registerRateLimit } from "./middleware/rate-limit.js";
+import { registerRequestId } from "./middleware/request-id.js";
+import { registerSecurityMiddleware } from "./middleware/security.js";
+import { registerAuditRoutes } from "./modules/audit/index.js";
+import { registerAuthRoutes } from "./modules/auth/index.js";
+import { registerDashboardRoutes } from "./modules/dashboard/index.js";
+import { registerHealthRoutes } from "./modules/health/index.js";
+import { registerLeadsRoutes } from "./modules/leads/index.js";
+import { registerWebhookRoutes } from "./modules/webhooks/index.js";
+
+export async function buildApp(): Promise<FastifyInstance> {
+  const env = getEnv();
+
+  const app = Fastify({
+    trustProxy: true,
+    genReqId: (req) => {
+      const incoming = req.headers["x-request-id"];
+      return typeof incoming === "string" && incoming.trim().length > 0
+        ? incoming.trim()
+        : randomUUID();
+    },
+    logger:
+      env.NODE_ENV === "test"
+        ? false
+        : {
+            level: env.NODE_ENV === "production" ? "info" : "debug",
+            redact: ["req.headers.authorization", "req.headers.cookie"],
+          },
+  });
+
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+
+  await app.register(swagger, {
+    openapi: {
+      openapi: "3.0.3",
+      info: {
+        title: "Royal Infra Realty CRM API",
+        version: "0.1.5",
+        description:
+          "Fastify REST API for Royal Infra Realty private lead CRM.",
+      },
+    },
+    transform: jsonSchemaTransform,
+  });
+
+  await registerRequestId(app);
+  await registerSecurityMiddleware(app);
+  await registerRateLimit(app);
+  registerErrorHandler(app);
+
+  app.get("/api/openapi.json", async () => app.swagger());
+
+  await registerHealthRoutes(app);
+  await registerAuthRoutes(app);
+  await registerDashboardRoutes(app);
+  await registerLeadsRoutes(app);
+  await registerAuditRoutes(app);
+  await registerWebhookRoutes(app);
+
+  return app;
+}

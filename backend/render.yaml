@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: royal-infra-crm-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run db:migrate:prod && npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        sync: false
+      - key: BETTER_AUTH_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: BETTER_AUTH_URL
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: DEMO_MODE
+        value: "true"
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: WHATSAPP_MODE
+        value: simulated
+      - key: META_GRAPH_VERSION
+        value: v27.0
+      - key: META_CAPI_MODE
+        value: simulated
