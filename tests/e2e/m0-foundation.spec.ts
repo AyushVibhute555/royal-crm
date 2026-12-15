@@ -2,15 +2,20 @@ import "dotenv/config";
 import { randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { getDb, getPool } from "../../src/server/db";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import { ensureFixtureUser } from "../../src/server/db/fixture-user";
-import { rateLimits, users } from "../../src/server/db/schema";
+import * as schema from "../../src/server/db/schema";
+import { accounts, rateLimits, sessions, users } from "../../src/server/db/schema";
 
 const TEST_EMAIL = "e2e-m0-check@royalinfra.demo";
 const TEST_PASSWORD = `M0Test!${randomBytes(8).toString("hex")}`;
 
 test.describe("M0 Foundation", () => {
+  let pool: Pool;
+
   test.beforeAll(async () => {
+    pool = new Pool({ connectionString: process.env.DATABASE_URL });
     await ensureFixtureUser({
       email: TEST_EMAIL,
       name: "M0 Verification Admin",
@@ -20,10 +25,22 @@ test.describe("M0 Foundation", () => {
   });
 
   test.afterAll(async () => {
-    const db = getDb();
-    await db.delete(users).where(eq(users.email, TEST_EMAIL));
+    const db = drizzle(pool, { schema });
+    const [testUser] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, TEST_EMAIL))
+      .limit(1);
+    if (testUser) {
+      await db.delete(sessions).where(eq(sessions.userId, testUser.id));
+      await db.delete(accounts).where(eq(accounts.userId, testUser.id));
+      await db
+        .update(users)
+        .set({ isActive: false, updatedAt: new Date() })
+        .where(eq(users.id, testUser.id));
+    }
     await db.delete(rateLimits);
-    await getPool().end();
+    await pool.end();
   });
 
   test("health endpoint reports connected PostgreSQL database", async ({
@@ -74,7 +91,7 @@ test.describe("M0 Foundation", () => {
     await expect(
       page.getByRole("heading", { name: "Executive Overview" }),
     ).toBeVisible();
-    await expect(page.getByText("Foundation · M0")).toBeVisible();
+    await expect(page.getByText(/Core Shell · M1|Foundation · M0/)).toBeVisible();
 
     // Collapse & expand sidebar
     await page.getByRole("button", { name: "Collapse sidebar" }).click();

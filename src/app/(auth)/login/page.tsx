@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
 import { ShieldCheck, LockKeyhole, Building2 } from "lucide-react";
 import { getServerSession } from "@/server/auth/session";
+import { getEnv } from "@/server/env";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { DemoRoleSwitcher } from "@/components/auth/demo-role-switcher";
 import { LoginForm } from "@/components/auth/login-form";
 import {
   Card,
@@ -25,6 +27,7 @@ export default async function LoginPage({
   }
 
   const params = await searchParams;
+  const demoMode = getEnv().DEMO_MODE;
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
@@ -105,6 +108,7 @@ export default async function LoginPage({
               <LoginForm nextPath={params.next} />
             </CardContent>
           </Card>
+          {demoMode && <DemoRoleSwitcher nextPath={params.next} />}
           <p className="mt-4 text-center text-xs text-muted-foreground">
             Public registration is disabled. Contact your workspace administrator
             for account access.

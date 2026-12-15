@@ -1,10 +1,11 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { GuardedPlaceholder } from "@/components/layout/guarded-placeholder";
 
 export const metadata = { title: "Demo Control" };
 
 export default function DemoControlPage() {
   return (
-    <ModulePlaceholder
+    <GuardedPlaceholder
+      route="/demo-control"
       title="Demo Control Panel"
       description="Lead simulators, time scaling, agent resigns scenario, and Presenter mode."
       milestone="M10"

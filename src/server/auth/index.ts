@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { eq } from "drizzle-orm";
+import { recordAuditLog } from "@/server/audit";
 import { getDb } from "@/server/db";
 import {
   accounts,
@@ -128,6 +129,46 @@ function createAuthInstance() {
                 orgId: user.orgId ?? undefined,
               },
             };
+          },
+          after: async (session) => {
+            const [user] = await db
+              .select({ orgId: users.orgId, role: users.role })
+              .from(users)
+              .where(eq(users.id, session.userId))
+              .limit(1);
+
+            if (user?.orgId) {
+              await recordAuditLog({
+                orgId: user.orgId,
+                actorUserId: session.userId,
+                actorRole: user.role,
+                action: "login",
+                targetType: "session",
+                targetId: session.id,
+                ipAddress: session.ipAddress ?? null,
+              }).catch(() => {});
+            }
+          },
+        },
+        delete: {
+          after: async (session) => {
+            const [user] = await db
+              .select({ orgId: users.orgId, role: users.role })
+              .from(users)
+              .where(eq(users.id, session.userId))
+              .limit(1);
+
+            if (user?.orgId) {
+              await recordAuditLog({
+                orgId: user.orgId,
+                actorUserId: session.userId,
+                actorRole: user.role,
+                action: "logout",
+                targetType: "session",
+                targetId: session.id,
+                ipAddress: session.ipAddress ?? null,
+              }).catch(() => {});
+            }
           },
         },
       },

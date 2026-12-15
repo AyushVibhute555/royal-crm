@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { canAccessRoute, type UserRole } from "@/server/authz/permissions";
 import { BrandLogo } from "./brand-logo";
 import { CRM_NAV_GROUPS } from "./nav-config";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,7 @@ import {
 } from "@/components/ui/tooltip";
 
 interface SidebarNavContentProps {
+  role: UserRole;
   collapsed: boolean;
   onNavigate?: () => void;
   onToggleCollapse?: () => void;
@@ -21,12 +23,18 @@ interface SidebarNavContentProps {
 }
 
 export function SidebarNavContent({
+  role,
   collapsed,
   onNavigate,
   onToggleCollapse,
   showCollapseButton = false,
 }: SidebarNavContentProps) {
   const pathname = usePathname();
+
+  const visibleGroups = CRM_NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => canAccessRoute(role, item.href)),
+  })).filter((group) => group.items.length > 0);
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -71,7 +79,7 @@ export function SidebarNavContent({
       )}
 
       <div className="sidebar-scroll flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
-        {CRM_NAV_GROUPS.map((group) => (
+        {visibleGroups.map((group) => (
           <div key={group.label} className="space-y-1">
             {!collapsed && (
               <div className="px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted">

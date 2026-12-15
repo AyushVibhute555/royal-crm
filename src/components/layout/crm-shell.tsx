@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import type { UserRole } from "@/server/authz/permissions";
 import {
   Sheet,
   SheetContent,
@@ -12,7 +13,7 @@ import { SidebarNavContent } from "./app-sidebar";
 import { AppTopbar, type TopbarUser } from "./app-topbar";
 
 interface CrmShellProps {
-  user: TopbarUser;
+  user: TopbarUser & { role: UserRole };
   children: ReactNode;
 }
 
@@ -30,6 +31,7 @@ export function CrmShell({ user, children }: CrmShellProps) {
       >
         <div className="sticky top-0 h-screen">
           <SidebarNavContent
+            role={user.role}
             collapsed={collapsed}
             showCollapseButton
             onToggleCollapse={() => setCollapsed((prev) => !prev)}
@@ -44,6 +46,7 @@ export function CrmShell({ user, children }: CrmShellProps) {
             Primary navigation menu for Royal Infra Realty CRM
           </SheetDescription>
           <SidebarNavContent
+            role={user.role}
             collapsed={false}
             onNavigate={() => setMobileOpen(false)}
           />
