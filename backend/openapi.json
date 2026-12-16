@@ -579,7 +579,8 @@
                 "event",
                 "landing_page",
                 "whatsapp",
-                "referral"
+                "referral",
+                "import"
               ]
             },
             "in": "query",
@@ -772,6 +773,9 @@
                               "type": "string"
                             }
                           },
+                          "bookingDetailsPending": {
+                            "type": "boolean"
+                          },
                           "lostReason": {
                             "nullable": true,
                             "type": "string"
@@ -883,6 +887,7 @@
                           "budgetMinInr",
                           "budgetMaxInr",
                           "tags",
+                          "bookingDetailsPending",
                           "lostReason",
                           "lostNote",
                           "ownerId",
@@ -974,7 +979,8 @@
                       "event",
                       "landing_page",
                       "whatsapp",
-                      "referral"
+                      "referral",
+                      "import"
                     ]
                   },
                   "preferredLanguage": {
@@ -1097,6 +1103,9 @@
                             "type": "string"
                           }
                         },
+                        "bookingDetailsPending": {
+                          "type": "boolean"
+                        },
                         "lostReason": {
                           "nullable": true,
                           "type": "string"
@@ -1208,6 +1217,7 @@
                         "budgetMinInr",
                         "budgetMaxInr",
                         "tags",
+                        "bookingDetailsPending",
                         "lostReason",
                         "lostNote",
                         "ownerId",
@@ -1224,11 +1234,17 @@
                     },
                     "deduplicated": {
                       "type": "boolean"
+                    },
+                    "duplicateWarning": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
                     "item",
-                    "deduplicated"
+                    "deduplicated",
+                    "duplicateWarning"
                   ],
                   "additionalProperties": false
                 }
@@ -1300,6 +1316,9 @@
                             "type": "string"
                           }
                         },
+                        "bookingDetailsPending": {
+                          "type": "boolean"
+                        },
                         "lostReason": {
                           "nullable": true,
                           "type": "string"
@@ -1411,6 +1430,7 @@
                         "budgetMinInr",
                         "budgetMaxInr",
                         "tags",
+                        "bookingDetailsPending",
                         "lostReason",
                         "lostNote",
                         "ownerId",
@@ -1427,11 +1447,17 @@
                     },
                     "deduplicated": {
                       "type": "boolean"
+                    },
+                    "duplicateWarning": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
                     "item",
-                    "deduplicated"
+                    "deduplicated",
+                    "duplicateWarning"
                   ],
                   "additionalProperties": false
                 }
@@ -1548,6 +1574,297 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/leads/import/sample": {
+      "get": {
+        "summary": "Download sample CSV template for lead import",
+        "tags": [
+          "Leads"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/leads/import/preview": {
+      "post": {
+        "summary": "Preview, map, validate, and dedupe a CSV lead upload (Owner/Manager)",
+        "tags": [
+          "Leads"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalRows": {
+                      "type": "number"
+                    },
+                    "delimiter": {
+                      "type": "string"
+                    },
+                    "headers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "mapping": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "properties": {
+                        "newCount": {
+                          "type": "number"
+                        },
+                        "duplicateCount": {
+                          "type": "number"
+                        },
+                        "invalidCount": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "newCount",
+                        "duplicateCount",
+                        "invalidCount"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rowNumber": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "new",
+                              "duplicate",
+                              "invalid"
+                            ]
+                          },
+                          "reason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "fullName": {
+                            "type": "string"
+                          },
+                          "rawPhone": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "phoneE164": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "email": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "locality": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "projectName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "budgetMinInr": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "budgetMaxInr": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "rowNumber",
+                          "status",
+                          "reason",
+                          "fullName",
+                          "rawPhone",
+                          "phoneE164",
+                          "email",
+                          "locality",
+                          "projectName",
+                          "budgetMinInr",
+                          "budgetMaxInr"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "totalRows",
+                    "delimiter",
+                    "headers",
+                    "mapping",
+                    "summary",
+                    "rows"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/import/confirm": {
+      "post": {
+        "summary": "Confirm transactional CSV lead import with error report (Owner/Manager)",
+        "tags": [
+          "Leads"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "importedCount": {
+                      "type": "number"
+                    },
+                    "duplicateCount": {
+                      "type": "number"
+                    },
+                    "invalidCount": {
+                      "type": "number"
+                    },
+                    "errorReportCsv": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "importedCount",
+                    "duplicateCount",
+                    "invalidCount",
+                    "errorReportCsv"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/export": {
+      "post": {
+        "summary": "Export filtered leads CSV (Owner/Admin only, audited & formula-safe)",
+        "tags": [
+          "Leads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 300
+                  },
+                  "includeUnmasked": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "filters": {
+                    "default": {},
+                    "type": "object",
+                    "properties": {
+                      "q": {
+                        "type": "string"
+                      },
+                      "stage": {
+                        "type": "string",
+                        "enum": [
+                          "new",
+                          "contacted",
+                          "qualified",
+                          "visit_scheduled",
+                          "visited",
+                          "negotiation",
+                          "booked",
+                          "lost"
+                        ]
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "meta",
+                          "linkedin",
+                          "google",
+                          "offline",
+                          "event",
+                          "landing_page",
+                          "whatsapp",
+                          "referral",
+                          "import"
+                        ]
+                      },
+                      "campaignId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "projectId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "ownerId": {
+                        "type": "string"
+                      },
+                      "locality": {
+                        "type": "string"
+                      },
+                      "tag": {
+                        "type": "string"
+                      },
+                      "dateFrom": {
+                        "type": "string"
+                      },
+                      "dateTo": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response"
           }
         }
       }
@@ -1991,6 +2308,9 @@
                             "type": "string"
                           }
                         },
+                        "bookingDetailsPending": {
+                          "type": "boolean"
+                        },
                         "lostReason": {
                           "nullable": true,
                           "type": "string"
@@ -2102,6 +2422,7 @@
                         "budgetMinInr",
                         "budgetMaxInr",
                         "tags",
+                        "bookingDetailsPending",
                         "lostReason",
                         "lostNote",
                         "ownerId",
@@ -2353,6 +2674,11 @@
                     "duplicatesCount": {
                       "type": "number"
                     },
+                    "restrictedDuplicateWarning": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "revealQuota": {
                       "type": "object",
                       "properties": {
@@ -2382,6 +2708,7 @@
                     "notes",
                     "timeline",
                     "duplicatesCount",
+                    "restrictedDuplicateWarning",
                     "revealQuota"
                   ],
                   "additionalProperties": false
@@ -2584,6 +2911,9 @@
                             "type": "string"
                           }
                         },
+                        "bookingDetailsPending": {
+                          "type": "boolean"
+                        },
                         "lostReason": {
                           "nullable": true,
                           "type": "string"
@@ -2695,6 +3025,7 @@
                         "budgetMinInr",
                         "budgetMaxInr",
                         "tags",
+                        "bookingDetailsPending",
                         "lostReason",
                         "lostNote",
                         "ownerId",
@@ -2946,6 +3277,11 @@
                     "duplicatesCount": {
                       "type": "number"
                     },
+                    "restrictedDuplicateWarning": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "revealQuota": {
                       "type": "object",
                       "properties": {
@@ -2975,6 +3311,7 @@
                     "notes",
                     "timeline",
                     "duplicatesCount",
+                    "restrictedDuplicateWarning",
                     "revealQuota"
                   ],
                   "additionalProperties": false
@@ -3677,10 +4014,16 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "restrictedWarning": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
-                    "items"
+                    "items",
+                    "restrictedWarning"
                   ],
                   "additionalProperties": false
                 }
@@ -3872,6 +4215,9 @@
                             "type": "string"
                           }
                         },
+                        "bookingDetailsPending": {
+                          "type": "boolean"
+                        },
                         "lostReason": {
                           "nullable": true,
                           "type": "string"
@@ -3983,6 +4329,7 @@
                         "budgetMinInr",
                         "budgetMaxInr",
                         "tags",
+                        "bookingDetailsPending",
                         "lostReason",
                         "lostNote",
                         "ownerId",
@@ -4234,6 +4581,11 @@
                     "duplicatesCount": {
                       "type": "number"
                     },
+                    "restrictedDuplicateWarning": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "revealQuota": {
                       "type": "object",
                       "properties": {
@@ -4263,7 +4615,393 @@
                     "notes",
                     "timeline",
                     "duplicatesCount",
+                    "restrictedDuplicateWarning",
                     "revealQuota"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pipeline": {
+      "get": {
+        "summary": "Role-scoped Kanban pipeline stages (up to 50 cards per column)",
+        "tags": [
+          "Pipeline"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta",
+                "linkedin",
+                "google",
+                "offline",
+                "event",
+                "landing_page",
+                "whatsapp",
+                "referral",
+                "import"
+              ]
+            },
+            "in": "query",
+            "name": "source",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "campaignId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "ownerId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "tag",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "contacted",
+                "qualified",
+                "visit_scheduled",
+                "visited",
+                "negotiation",
+                "booked",
+                "lost"
+              ]
+            },
+            "in": "query",
+            "name": "stage",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner_admin",
+                        "manager",
+                        "agent",
+                        "marketing"
+                      ]
+                    },
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "owner_only"
+                      ]
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "stage": {
+                            "type": "string",
+                            "enum": [
+                              "new",
+                              "contacted",
+                              "qualified",
+                              "visit_scheduled",
+                              "visited",
+                              "negotiation",
+                              "booked",
+                              "lost"
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "totalCount": {
+                            "type": "number"
+                          },
+                          "totalValueInr": {
+                            "type": "number"
+                          },
+                          "hasMore": {
+                            "type": "boolean"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "fullName": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "stage": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "source": {
+                                  "type": "string"
+                                },
+                                "locality": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "preferredLanguage": {
+                                  "type": "string"
+                                },
+                                "buyerType": {
+                                  "type": "string"
+                                },
+                                "score": {
+                                  "type": "number"
+                                },
+                                "scoreBand": {
+                                  "type": "string"
+                                },
+                                "scoreReasons": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "scoreLabel": {
+                                  "type": "string"
+                                },
+                                "budgetMinInr": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "budgetMaxInr": {
+                                  "nullable": true,
+                                  "type": "number"
+                                },
+                                "tags": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "bookingDetailsPending": {
+                                  "type": "boolean"
+                                },
+                                "lostReason": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "lostNote": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "ownerId": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "ownerName": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "projectId": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "projectName": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "campaignId": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "campaignName": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "lastActivityAt": {
+                                  "type": "string"
+                                },
+                                "createdAt": {
+                                  "type": "string"
+                                },
+                                "contact": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "fullName": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "phone": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "email": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "maskedPhone": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "maskedEmail": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "canReveal": {
+                                      "type": "boolean"
+                                    },
+                                    "city": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "locality": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "preferredLanguage": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "fullName",
+                                    "phone",
+                                    "email",
+                                    "maskedPhone",
+                                    "maskedEmail",
+                                    "canReveal",
+                                    "city",
+                                    "locality",
+                                    "preferredLanguage"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "slaWarning": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "fullName",
+                                "stage",
+                                "status",
+                                "source",
+                                "locality",
+                                "preferredLanguage",
+                                "buyerType",
+                                "score",
+                                "scoreBand",
+                                "scoreReasons",
+                                "scoreLabel",
+                                "budgetMinInr",
+                                "budgetMaxInr",
+                                "tags",
+                                "bookingDetailsPending",
+                                "lostReason",
+                                "lostNote",
+                                "ownerId",
+                                "ownerName",
+                                "projectId",
+                                "projectName",
+                                "campaignId",
+                                "campaignName",
+                                "lastActivityAt",
+                                "createdAt",
+                                "contact",
+                                "slaWarning"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "stage",
+                          "label",
+                          "totalCount",
+                          "totalValueInr",
+                          "hasMore",
+                          "items"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "scope",
+                    "columns"
                   ],
                   "additionalProperties": false
                 }

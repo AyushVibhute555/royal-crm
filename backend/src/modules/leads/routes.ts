@@ -21,6 +21,12 @@ import {
   handleUpdateLeadTask,
 } from "./controller.js";
 import {
+  handleConfirmCsvImport,
+  handleDownloadSampleCsv,
+  handleExportLeadsCsv,
+  handlePreviewCsvImport,
+} from "./csv-controller.js";
+import {
   bulkLeadsBodySchema,
   bulkLeadsResponseSchema,
   createLeadBodySchema,
@@ -28,6 +34,9 @@ import {
   createNoteBodySchema,
   createSavedViewBodySchema,
   createTaskBodySchema,
+  csvConfirmResponseSchema,
+  csvExportBodySchema,
+  csvPreviewResponseSchema,
   duplicateCandidateSchema,
   leadDetailResponseSchema,
   leadEventItemSchema,
@@ -88,6 +97,56 @@ export async function registerLeadsRoutes(app: FastifyInstance): Promise<void> {
       },
     },
     handleGetLeadOptions,
+  );
+
+  typed.get(
+    "/api/leads/import/sample",
+    {
+      schema: {
+        tags: ["Leads"],
+        summary: "Download sample CSV template for lead import",
+      },
+    },
+    handleDownloadSampleCsv,
+  );
+
+  typed.post(
+    "/api/leads/import/preview",
+    {
+      config: { rateLimit: { max: 15, timeWindow: "1 minute" } },
+      schema: {
+        tags: ["Leads"],
+        summary: "Preview, map, validate, and dedupe a CSV lead upload (Owner/Manager)",
+        response: { 200: csvPreviewResponseSchema },
+      },
+    },
+    handlePreviewCsvImport,
+  );
+
+  typed.post(
+    "/api/leads/import/confirm",
+    {
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: {
+        tags: ["Leads"],
+        summary: "Confirm transactional CSV lead import with error report (Owner/Manager)",
+        response: { 200: csvConfirmResponseSchema },
+      },
+    },
+    handleConfirmCsvImport,
+  );
+
+  typed.post(
+    "/api/leads/export",
+    {
+      config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
+      schema: {
+        tags: ["Leads"],
+        summary: "Export filtered leads CSV (Owner/Admin only, audited & formula-safe)",
+        body: csvExportBodySchema,
+      },
+    },
+    handleExportLeadsCsv,
   );
 
   typed.get(
@@ -260,7 +319,10 @@ export async function registerLeadsRoutes(app: FastifyInstance): Promise<void> {
         summary: "Find exact and pg_trgm fuzzy duplicate candidates",
         params: leadIdParamsSchema,
         response: {
-          200: z.object({ items: z.array(duplicateCandidateSchema) }),
+          200: z.object({
+            items: z.array(duplicateCandidateSchema),
+            restrictedWarning: z.string().nullable().default(null),
+          }),
         },
       },
     },

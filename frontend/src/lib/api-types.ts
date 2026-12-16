@@ -361,7 +361,7 @@ export interface paths {
                     limit?: number;
                     q?: string;
                     stage?: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost";
-                    source?: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral";
+                    source?: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral" | "import";
                     campaignId?: string;
                     projectId?: string;
                     ownerId?: string;
@@ -409,6 +409,7 @@ export interface paths {
                                 budgetMinInr: number | null;
                                 budgetMaxInr: number | null;
                                 tags: string[];
+                                bookingDetailsPending: boolean;
                                 lostReason: string | null;
                                 lostNote: string | null;
                                 ownerId: string | null;
@@ -459,7 +460,7 @@ export interface paths {
                          * @default landing_page
                          * @enum {string}
                          */
-                        source?: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral";
+                        source?: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral" | "import";
                         /**
                          * @default en
                          * @enum {string}
@@ -502,6 +503,7 @@ export interface paths {
                                 budgetMinInr: number | null;
                                 budgetMaxInr: number | null;
                                 tags: string[];
+                                bookingDetailsPending: boolean;
                                 lostReason: string | null;
                                 lostNote: string | null;
                                 ownerId: string | null;
@@ -526,6 +528,8 @@ export interface paths {
                                 };
                             };
                             deduplicated: boolean;
+                            /** @default null */
+                            duplicateWarning: string | null;
                         };
                     };
                 };
@@ -552,6 +556,7 @@ export interface paths {
                                 budgetMinInr: number | null;
                                 budgetMaxInr: number | null;
                                 tags: string[];
+                                bookingDetailsPending: boolean;
                                 lostReason: string | null;
                                 lostNote: string | null;
                                 ownerId: string | null;
@@ -576,6 +581,8 @@ export interface paths {
                                 };
                             };
                             deduplicated: boolean;
+                            /** @default null */
+                            duplicateWarning: string | null;
                         };
                     };
                 };
@@ -635,6 +642,202 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/import/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download sample CSV template for lead import */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview, map, validate, and dedupe a CSV lead upload (Owner/Manager) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            totalRows: number;
+                            delimiter: string;
+                            headers: string[];
+                            mapping: {
+                                [key: string]: string | null;
+                            };
+                            summary: {
+                                newCount: number;
+                                duplicateCount: number;
+                                invalidCount: number;
+                            };
+                            rows: {
+                                rowNumber: number;
+                                /** @enum {string} */
+                                status: "new" | "duplicate" | "invalid";
+                                reason: string | null;
+                                fullName: string;
+                                rawPhone: string | null;
+                                phoneE164: string | null;
+                                email: string | null;
+                                locality: string | null;
+                                projectName: string | null;
+                                budgetMinInr: number | null;
+                                budgetMaxInr: number | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/import/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm transactional CSV lead import with error report (Owner/Manager) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            importedCount: number;
+                            duplicateCount: number;
+                            invalidCount: number;
+                            errorReportCsv: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export filtered leads CSV (Owner/Admin only, audited & formula-safe) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                        /** @default false */
+                        includeUnmasked?: boolean;
+                        /** @default {} */
+                        filters?: {
+                            q?: string;
+                            /** @enum {string} */
+                            stage?: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost";
+                            /** @enum {string} */
+                            source?: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral" | "import";
+                            /** Format: uuid */
+                            campaignId?: string;
+                            /** Format: uuid */
+                            projectId?: string;
+                            ownerId?: string;
+                            locality?: string;
+                            tag?: string;
+                            dateFrom?: string;
+                            dateTo?: string;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -881,6 +1084,7 @@ export interface paths {
                                 budgetMinInr: number | null;
                                 budgetMaxInr: number | null;
                                 tags: string[];
+                                bookingDetailsPending: boolean;
                                 lostReason: string | null;
                                 lostNote: string | null;
                                 ownerId: string | null;
@@ -959,6 +1163,8 @@ export interface paths {
                                 createdAt: string;
                             }[];
                             duplicatesCount: number;
+                            /** @default null */
+                            restrictedDuplicateWarning: string | null;
                             revealQuota: {
                                 usedToday: number;
                                 dailyLimit: number;
@@ -1032,6 +1238,7 @@ export interface paths {
                                 budgetMinInr: number | null;
                                 budgetMaxInr: number | null;
                                 tags: string[];
+                                bookingDetailsPending: boolean;
                                 lostReason: string | null;
                                 lostNote: string | null;
                                 ownerId: string | null;
@@ -1110,6 +1317,8 @@ export interface paths {
                                 createdAt: string;
                             }[];
                             duplicatesCount: number;
+                            /** @default null */
+                            restrictedDuplicateWarning: string | null;
                             revealQuota: {
                                 usedToday: number;
                                 dailyLimit: number;
@@ -1459,6 +1668,8 @@ export interface paths {
                                 matchType: "exact_phone" | "exact_email" | "fuzzy_name_locality";
                                 similarityScore: number;
                             }[];
+                            /** @default null */
+                            restrictedWarning: string | null;
                         };
                     };
                 };
@@ -1570,6 +1781,7 @@ export interface paths {
                                 budgetMinInr: number | null;
                                 budgetMaxInr: number | null;
                                 tags: string[];
+                                bookingDetailsPending: boolean;
                                 lostReason: string | null;
                                 lostNote: string | null;
                                 ownerId: string | null;
@@ -1648,6 +1860,8 @@ export interface paths {
                                 createdAt: string;
                             }[];
                             duplicatesCount: number;
+                            /** @default null */
+                            restrictedDuplicateWarning: string | null;
                             revealQuota: {
                                 usedToday: number;
                                 dailyLimit: number;
@@ -1658,6 +1872,106 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pipeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Role-scoped Kanban pipeline stages (up to 50 cards per column) */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    source?: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral" | "import";
+                    campaignId?: string;
+                    projectId?: string;
+                    ownerId?: string;
+                    tag?: string;
+                    stage?: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost";
+                    offset?: number;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            role: "owner_admin" | "manager" | "agent" | "marketing";
+                            /** @enum {string} */
+                            scope: "all" | "owner_only";
+                            columns: {
+                                /** @enum {string} */
+                                stage: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost";
+                                label: string;
+                                totalCount: number;
+                                totalValueInr: number;
+                                hasMore: boolean;
+                                items: {
+                                    id: string;
+                                    fullName: string | null;
+                                    stage: string;
+                                    status: string;
+                                    source: string;
+                                    locality: string | null;
+                                    preferredLanguage: string;
+                                    buyerType: string;
+                                    score: number;
+                                    scoreBand: string;
+                                    scoreReasons: string[];
+                                    scoreLabel: string;
+                                    budgetMinInr: number | null;
+                                    budgetMaxInr: number | null;
+                                    tags: string[];
+                                    bookingDetailsPending: boolean;
+                                    lostReason: string | null;
+                                    lostNote: string | null;
+                                    ownerId: string | null;
+                                    ownerName: string | null;
+                                    projectId: string | null;
+                                    projectName: string | null;
+                                    campaignId: string | null;
+                                    campaignName: string | null;
+                                    lastActivityAt: string;
+                                    createdAt: string;
+                                    contact: {
+                                        id: string;
+                                        fullName: string | null;
+                                        phone: string | null;
+                                        email: string | null;
+                                        maskedPhone: string | null;
+                                        maskedEmail: string | null;
+                                        canReveal: boolean;
+                                        city: string | null;
+                                        locality: string | null;
+                                        preferredLanguage: string | null;
+                                    };
+                                    slaWarning: boolean;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;

@@ -7,7 +7,15 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { AlertCircle, Plus, Users } from "lucide-react";
+import {
+  AlertCircle,
+  Download,
+  Kanban,
+  Plus,
+  Upload,
+  Users,
+} from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SavedViewItem } from "@/lib/api-client";
@@ -16,6 +24,8 @@ import { BulkActionsBar } from "./bulk-actions-bar";
 import { buildLeadColumns } from "./columns";
 import { DEFAULT_VISIBLE_COLUMNS, LEAD_COLUMN_CATALOG } from "./constants";
 import { CreateLeadDialog } from "./create-lead-dialog";
+import { CsvExportDialog } from "./csv-export-dialog";
+import { CsvImportDialog } from "./csv-import-dialog";
 import { LeadDetailDrawer } from "./lead-detail-drawer";
 import { LeadsFilters } from "./leads-filters";
 import {
@@ -39,6 +49,8 @@ const INITIAL_FILTERS: LeadsFilterState = {
 
 export function LeadsWorkspace({ userRole }: LeadsWorkspaceProps) {
   const isAgent = userRole === "agent";
+  const canImportCsv = userRole === "owner_admin" || userRole === "manager";
+  const canExportCsv = userRole === "owner_admin";
 
   const [filters, setFilters] = useState<LeadsFilterState>(INITIAL_FILTERS);
   const [searchInput, setSearchInput] = useState("");
@@ -49,6 +61,8 @@ export function LeadsWorkspace({ userRole }: LeadsWorkspaceProps) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [drawerLeadId, setDrawerLeadId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   // Debounce search query
   useEffect(() => {
@@ -191,10 +205,39 @@ export function LeadsWorkspace({ userRole }: LeadsWorkspaceProps) {
           </p>
         </div>
 
-        <Button type="button" onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4" />
-          New lead
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/pipeline"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-muted"
+          >
+            <Kanban className="h-4 w-4" />
+            Board view
+          </Link>
+          {canImportCsv && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setImportOpen(true)}
+            >
+              <Upload className="h-4 w-4" />
+              Import CSV
+            </Button>
+          )}
+          {canExportCsv && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setExportOpen(true)}
+            >
+              <Download className="h-4 w-4" />
+              Export CSV
+            </Button>
+          )}
+          <Button type="button" onClick={() => setCreateOpen(true)}>
+            <Plus className="h-4 w-4" />
+            New lead
+          </Button>
+        </div>
       </div>
 
       <SavedViewsBar
@@ -366,6 +409,17 @@ export function LeadsWorkspace({ userRole }: LeadsWorkspaceProps) {
         options={optionsQuery.data}
         isAgent={isAgent}
       />
+
+      {canImportCsv && (
+        <CsvImportDialog open={importOpen} onOpenChange={setImportOpen} />
+      )}
+      {canExportCsv && (
+        <CsvExportDialog
+          open={exportOpen}
+          onOpenChange={setExportOpen}
+          filters={filters}
+        />
+      )}
     </div>
   );
 }

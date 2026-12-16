@@ -47,7 +47,8 @@ export function MergeLeadDialog({
     preferredLanguage: "primary",
   });
 
-  const candidates = duplicatesQuery.data ?? [];
+  const candidates = duplicatesQuery.data?.items ?? [];
+  const restrictedWarning = duplicatesQuery.data?.restrictedWarning ?? null;
   const activeDup: DuplicateCandidateItem | undefined =
     candidates.find((c) => c.leadId === selectedDupId) ?? candidates[0];
 
@@ -122,8 +123,13 @@ export function MergeLeadDialog({
             Scanning for exact &amp; fuzzy pg_trgm matches...
           </div>
         ) : candidates.length === 0 ? (
-          <div className="py-8 text-center text-sm text-muted-foreground">
-            No duplicate candidates detected for this lead.
+          <div className="space-y-2 py-8 text-center text-sm text-muted-foreground">
+            {restrictedWarning && (
+              <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs font-medium text-warning">
+                {restrictedWarning}
+              </p>
+            )}
+            <p>No accessible duplicate candidates detected for this lead.</p>
           </div>
         ) : (
           <div className="mt-4 space-y-4">

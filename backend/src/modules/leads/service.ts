@@ -66,10 +66,7 @@ async function assertLeadRecordAccessible(
     throw new AuthorizationError("Lead not found", 404);
   }
   if (ownerOnlyUserId && detail.lead.ownerId !== ownerOnlyUserId) {
-    throw new AuthorizationError(
-      "You may only access leads assigned to you",
-      403,
-    );
+    throw new AuthorizationError("Lead not found", 404);
   }
   return { detail, orgId, ownerOnlyUserId };
 }
@@ -121,25 +118,37 @@ export async function createLeadService(
   body: z.infer<typeof createLeadBodySchema>,
 ) {
   const { orgId, ownerOnlyUserId } = assertLeadAccess(user);
+  if (
+    user.role === "agent" &&
+    body.ownerId !== undefined &&
+    body.ownerId !== null &&
+    body.ownerId !== user.id
+  ) {
+    throw new AuthorizationError(
+      "Agents cannot assign leads to other users",
+      403,
+    );
+  }
   const normalizedPhone = normalizePhoneE164(body.phone);
   const cleanEmail = body.email ? body.email.trim().toLowerCase() : null;
 
+  const orgMatches = await findDuplicateCandidates({
+    db: (await import("../../db/client.js")).getDb(),
+    orgId,
+    fullName: body.fullName,
+    locality: body.locality ?? null,
+    phoneE164: normalizedPhone,
+    email: cleanEmail,
+  });
+
   if (normalizedPhone || cleanEmail) {
-    const exactMatches = await findDuplicateCandidates({
-      db: (await import("../../db/client.js")).getDb(),
-      orgId,
-      fullName: body.fullName,
-      locality: body.locality ?? null,
-      phoneE164: normalizedPhone,
-      email: cleanEmail,
-    });
-    const exact = exactMatches.find(
+    const exact = orgMatches.find(
       (c) => c.matchType === "exact_phone" || c.matchType === "exact_email",
     );
     if (exact) {
       if (ownerOnlyUserId && exact.ownerId !== ownerOnlyUserId) {
         throw new AuthorizationError(
-          "A matching contact already exists under another advisor",
+          "Possible duplicate exists, ask a manager",
           409,
         );
       }
@@ -167,6 +176,7 @@ export async function createLeadService(
           budgetMinInr: existingDetail!.lead.budgetMinInr,
           budgetMaxInr: existingDetail!.lead.budgetMaxInr,
           tags: existingDetail!.lead.tags,
+          bookingDetailsPending: existingDetail!.lead.bookingDetailsPending,
           lostReason: existingDetail!.lead.lostReason,
           lostNote: existingDetail!.lead.lostNote,
           ownerId: existingDetail!.lead.ownerId,
@@ -181,9 +191,13 @@ export async function createLeadService(
         },
         user.role,
       );
-      return { item, deduplicated: true };
+      return { item, deduplicated: true, duplicateWarning: null };
     }
   }
+
+  const hasHiddenFuzzy = Boolean(
+    ownerOnlyUserId && orgMatches.some((c) => c.ownerId !== ownerOnlyUserId),
+  );
 
   const now = new Date();
   const scored = computeRuleBasedLeadScore({
@@ -230,6 +244,9 @@ export async function createLeadService(
   const detail = await findLeadDetailById(leadId, orgId);
   return {
     deduplicated: false,
+    duplicateWarning: hasHiddenFuzzy
+      ? "Possible duplicate exists, ask a manager"
+      : null,
     item: serializeLeadForRole(
       {
         id: detail!.lead.id,
@@ -246,6 +263,7 @@ export async function createLeadService(
         budgetMinInr: detail!.lead.budgetMinInr,
         budgetMaxInr: detail!.lead.budgetMaxInr,
         tags: detail!.lead.tags,
+        bookingDetailsPending: detail!.lead.bookingDetailsPending,
         lostReason: detail!.lead.lostReason,
         lostNote: detail!.lead.lostNote,
         ownerId: detail!.lead.ownerId,
@@ -285,7 +303,7 @@ export async function getLeadDetailService(
     }).catch(() => {});
   }
 
-  const duplicates = await findDuplicateCandidates({
+  const allDuplicates = await findDuplicateCandidates({
     db: (await import("../../db/client.js")).getDb(),
     orgId,
     excludeLeadId: leadId,
@@ -293,8 +311,13 @@ export async function getLeadDetailService(
     locality: detail.lead.locality,
     phoneE164: detail.contact.primaryPhoneE164,
     email: detail.contact.email,
-    ownerOnlyUserId,
   });
+  const duplicates = ownerOnlyUserId
+    ? allDuplicates.filter((d) => d.ownerId === ownerOnlyUserId)
+    : allDuplicates;
+  const hasHiddenDuplicates = Boolean(
+    ownerOnlyUserId && allDuplicates.some((d) => d.ownerId !== ownerOnlyUserId),
+  );
 
   const revealQuota = await getRevealQuotaStatus(user.id, orgId);
 
@@ -327,6 +350,7 @@ export async function getLeadDetailService(
         budgetMinInr: detail.lead.budgetMinInr,
         budgetMaxInr: detail.lead.budgetMaxInr,
         tags: detail.lead.tags,
+        bookingDetailsPending: detail.lead.bookingDetailsPending,
         lostReason: detail.lead.lostReason,
         lostNote: detail.lead.lostNote,
         ownerId: detail.lead.ownerId,
@@ -365,6 +389,9 @@ export async function getLeadDetailService(
     notes: detail.events.filter((e) => e.eventType === "note").map(mapEvent),
     timeline: detail.events.map(mapEvent),
     duplicatesCount: duplicates.length,
+    restrictedDuplicateWarning: hasHiddenDuplicates
+      ? "Possible duplicate exists, ask a manager"
+      : null,
     revealQuota,
   };
 }
@@ -376,6 +403,13 @@ export async function updateLeadService(
   ipAddress: string | null,
 ) {
   const { detail, orgId } = await assertLeadRecordAccessible(user, leadId);
+
+  if (body.stage === "booked" && user.role === "agent") {
+    throw new AuthorizationError(
+      "Only owners and managers can mark a lead as Booked",
+      403,
+    );
+  }
 
   if (body.stage === "lost" && (!body.lostReason || !body.lostReason.trim())) {
     throw new AuthorizationError(
@@ -446,11 +480,15 @@ export async function updateLeadService(
       leadId,
       actorId: user.id,
       eventType: "stage_changed",
-      summary: `Stage changed from ${detail.lead.stage} to ${body.stage}${body.lostReason ? ` (${body.lostReason})` : ""}`,
+      summary:
+        body.stage === "booked"
+          ? "Stage changed to booked (booking details pending M3 Inventory)"
+          : `Stage changed from ${detail.lead.stage} to ${body.stage}${body.lostReason ? ` (${body.lostReason})` : ""}`,
       metadata: {
         from: detail.lead.stage,
         to: body.stage,
         lostReason: body.lostReason ?? null,
+        bookingDetailsPending: body.stage === "booked",
       },
     });
     await recordAuditLog({
@@ -533,6 +571,7 @@ export async function updateLeadService(
         ? {
             stage: body.stage,
             status: nextStatus,
+            bookingDetailsPending: body.stage === "booked",
             lostReason:
               body.stage === "lost" ? (body.lostReason?.trim() ?? null) : null,
             lostNote:
@@ -576,6 +615,12 @@ export async function bulkLeadsService(
     if (!body.stage) {
       throw new AuthorizationError("stage is required for bulk stage change", 400);
     }
+    if (body.stage === "booked" && user.role === "agent") {
+      throw new AuthorizationError(
+        "Only owners and managers can mark leads as Booked",
+        403,
+      );
+    }
     if (body.stage === "lost" && (!body.lostReason || !body.lostReason.trim())) {
       throw new AuthorizationError(
         "A reason is required when marking leads as Lost",
@@ -588,7 +633,8 @@ export async function bulkLeadsService(
     throw new AuthorizationError("tag is required", 400);
   }
 
-  let scopedLeadIds = body.leadIds;
+  const uniqueIds = Array.from(new Set(body.leadIds));
+  let scopedLeadIds = uniqueIds;
   if (ownerOnlyUserId) {
     const db = (await import("../../db/client.js")).getDb();
     const { and, eq, inArray } = await import("drizzle-orm");
@@ -600,13 +646,13 @@ export async function bulkLeadsService(
         and(
           eq(leads.orgId, orgId),
           eq(leads.ownerId, ownerOnlyUserId),
-          inArray(leads.id, body.leadIds),
+          inArray(leads.id, uniqueIds),
         ),
       );
     scopedLeadIds = owned.map((r) => r.id);
-    if (scopedLeadIds.length === 0) {
+    if (scopedLeadIds.length !== uniqueIds.length) {
       throw new AuthorizationError(
-        "No accessible leads selected for this advisor",
+        "You may only perform bulk actions on leads assigned to you",
         403,
       );
     }
@@ -810,7 +856,7 @@ export async function getLeadDuplicatesService(
     user,
     leadId,
   );
-  const candidates = await findDuplicateCandidates({
+  const allCandidates = await findDuplicateCandidates({
     db: (await import("../../db/client.js")).getDb(),
     orgId,
     excludeLeadId: leadId,
@@ -818,8 +864,14 @@ export async function getLeadDuplicatesService(
     locality: detail.lead.locality,
     phoneE164: detail.contact.primaryPhoneE164,
     email: detail.contact.email,
-    ownerOnlyUserId,
   });
+
+  const candidates = ownerOnlyUserId
+    ? allCandidates.filter((c) => c.ownerId === ownerOnlyUserId)
+    : allCandidates;
+  const hasRestricted = Boolean(
+    ownerOnlyUserId && allCandidates.some((c) => c.ownerId !== ownerOnlyUserId),
+  );
 
   const canSeeRaw = user.role === "owner_admin" || user.role === "manager";
   return {
@@ -842,6 +894,9 @@ export async function getLeadDuplicatesService(
       matchType: c.matchType,
       similarityScore: c.similarityScore,
     })),
+    restrictedWarning: hasRestricted
+      ? "Possible duplicate exists, ask a manager"
+      : null,
   };
 }
 
@@ -851,6 +906,7 @@ export async function mergeLeadService(
   body: z.infer<typeof mergeLeadBodySchema>,
   ipAddress: string | null,
 ) {
+  assertLeadAccess(user);
   if (primaryLeadId === body.duplicateLeadId) {
     throw new AuthorizationError("Cannot merge a lead with itself", 400);
   }
@@ -983,6 +1039,12 @@ export async function createSavedViewService(
 ) {
   const { orgId } = assertLeadAccess(user);
   const canShare = user.role === "owner_admin" || user.role === "manager";
+  if (!canShare && body.isShared) {
+    throw new AuthorizationError(
+      "Only owners and managers can create shared views",
+      403,
+    );
+  }
   const created = await createSavedViewRow({
     orgId,
     userId: user.id,
@@ -1008,8 +1070,8 @@ export async function deleteSavedViewService(
   user: AuthUserContext,
   viewId: string,
 ) {
-  assertLeadAccess(user);
-  const removed = await deleteSavedViewRow(viewId, user.id);
+  const { orgId } = assertLeadAccess(user);
+  const removed = await deleteSavedViewRow(viewId, user.id, orgId);
   if (!removed) {
     throw new AuthorizationError("Saved view not found or not owned by you", 404);
   }

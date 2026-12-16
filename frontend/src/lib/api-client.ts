@@ -36,6 +36,17 @@ export type BulkLeadsBody = NonNullable<
 export type MergeLeadBody = NonNullable<
   paths["/api/leads/{id}/merge"]["post"]["requestBody"]
 >["content"]["application/json"];
+export type CsvPreviewResponse =
+  paths["/api/leads/import/preview"]["post"]["responses"]["200"]["content"]["application/json"];
+export type CsvConfirmResponse =
+  paths["/api/leads/import/confirm"]["post"]["responses"]["200"]["content"]["application/json"];
+export type CsvExportBody = NonNullable<
+  paths["/api/leads/export"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type PipelineResponse =
+  paths["/api/pipeline"]["get"]["responses"]["200"]["content"]["application/json"];
+export type PipelineColumnItem = PipelineResponse["columns"][number];
+export type PipelineCardItem = PipelineColumnItem["items"][number];
 
 export type AuditLogsListResponse =
   paths["/api/audit-logs"]["get"]["responses"]["200"]["content"]["application/json"];

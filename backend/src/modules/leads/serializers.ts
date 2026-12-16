@@ -40,6 +40,7 @@ export interface RawLeadRecord {
   budgetMinInr?: string | null;
   budgetMaxInr?: string | null;
   tags?: string[];
+  bookingDetailsPending?: boolean;
   lostReason?: string | null;
   lostNote?: string | null;
   ownerId: string | null;
@@ -69,6 +70,7 @@ export interface SerializedLead {
   budgetMinInr: number | null;
   budgetMaxInr: number | null;
   tags: string[];
+  bookingDetailsPending: boolean;
   lostReason: string | null;
   lostNote: string | null;
   ownerId: string | null;
@@ -159,6 +161,7 @@ export function serializeLeadForRole(
     budgetMinInr: lead.budgetMinInr ? Number(lead.budgetMinInr) : null,
     budgetMaxInr: lead.budgetMaxInr ? Number(lead.budgetMaxInr) : null,
     tags: lead.tags ?? [],
+    bookingDetailsPending: Boolean(lead.bookingDetailsPending),
     lostReason: lead.lostReason ?? null,
     lostNote: lead.lostNote ?? null,
     ownerId: lead.ownerId,

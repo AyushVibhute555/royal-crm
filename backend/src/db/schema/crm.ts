@@ -117,6 +117,9 @@ export const leads = pgTable(
     buyerType: buyerTypeEnum("buyer_type").notNull().default("end_user"),
     stage: leadStageEnum("stage").notNull().default("new"),
     status: leadStatusEnum("status").notNull().default("active"),
+    bookingDetailsPending: boolean("booking_details_pending")
+      .notNull()
+      .default(false),
     lostReason: text("lost_reason"),
     lostNote: text("lost_note"),
     source: campaignChannelEnum("source").notNull().default("landing_page"),

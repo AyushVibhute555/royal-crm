@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import multipart from "@fastify/multipart";
 import swagger from "@fastify/swagger";
 import Fastify, { type FastifyInstance } from "fastify";
 import {
@@ -16,6 +17,7 @@ import { registerAuthRoutes } from "./modules/auth/index.js";
 import { registerDashboardRoutes } from "./modules/dashboard/index.js";
 import { registerHealthRoutes } from "./modules/health/index.js";
 import { registerLeadsRoutes } from "./modules/leads/index.js";
+import { registerPipelineRoutes } from "./modules/pipeline/index.js";
 import { registerWebhookRoutes } from "./modules/webhooks/index.js";
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -54,6 +56,13 @@ export async function buildApp(): Promise<FastifyInstance> {
     transform: jsonSchemaTransform,
   });
 
+  await app.register(multipart, {
+    limits: {
+      fileSize: 2 * 1024 * 1024, // 2 MB strict CSV cap
+      files: 1,
+    },
+  });
+
   await registerRequestId(app);
   await registerSecurityMiddleware(app);
   await registerRateLimit(app);
@@ -65,6 +74,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await registerAuthRoutes(app);
   await registerDashboardRoutes(app);
   await registerLeadsRoutes(app);
+  await registerPipelineRoutes(app);
   await registerAuditRoutes(app);
   await registerWebhookRoutes(app);
 

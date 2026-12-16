@@ -127,7 +127,7 @@ export function useLeadDuplicatesQuery(leadId: string | null, enabled: boolean) 
       if (error || !data) {
         throw new Error(extractApiErrorMessage(error, "Unable to check duplicates"));
       }
-      return data.items;
+      return data;
     },
   });
 }

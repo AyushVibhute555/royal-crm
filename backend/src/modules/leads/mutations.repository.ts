@@ -217,6 +217,7 @@ export async function bulkUpdateLeadsTx(params: {
           .set({
             stage: params.stage,
             status,
+            bookingDetailsPending: params.stage === "booked",
             lostReason: params.stage === "lost" ? params.lostReason ?? null : null,
             lostNote: params.stage === "lost" ? params.lostNote ?? null : null,
             lastActivityAt: now,

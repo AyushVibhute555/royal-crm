@@ -88,7 +88,9 @@ export function CreateLeadDialog({
         note: note.trim() || null,
       });
 
-      if (res.deduplicated) {
+      if (res.duplicateWarning) {
+        toast.warning(res.duplicateWarning);
+      } else if (res.deduplicated) {
         toast.info("Existing buyer matched — logged a Re-enquired event");
       } else {
         toast.success("Lead created");

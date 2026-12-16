@@ -21,6 +21,7 @@ export const leadSourceSchema = z.enum([
   "landing_page",
   "whatsapp",
   "referral",
+  "import",
 ]);
 
 export const preferredLanguageSchema = z.enum(["en", "kn", "hi"]);
@@ -81,6 +82,7 @@ export const serializedLeadSchema = z.object({
   budgetMinInr: z.number().nullable(),
   budgetMaxInr: z.number().nullable(),
   tags: z.array(z.string()),
+  bookingDetailsPending: z.boolean(),
   lostReason: z.string().nullable(),
   lostNote: z.string().nullable(),
   ownerId: z.string().nullable(),
@@ -144,6 +146,7 @@ export const createLeadBodySchema = z.object({
 export const createLeadResponseSchema = z.object({
   item: serializedLeadSchema,
   deduplicated: z.boolean(),
+  duplicateWarning: z.string().nullable().default(null),
 });
 
 export const updateLeadBodySchema = z.object({
@@ -294,6 +297,7 @@ export const leadDetailResponseSchema = z.object({
   notes: z.array(leadEventItemSchema),
   timeline: z.array(leadEventItemSchema),
   duplicatesCount: z.number(),
+  restrictedDuplicateWarning: z.string().nullable().default(null),
   revealQuota: z.object({
     usedToday: z.number(),
     dailyLimit: z.number(),
@@ -324,4 +328,57 @@ export const createSavedViewBodySchema = z.object({
     sortBy: z.string(),
     sortDir: z.enum(["asc", "desc"]),
   }),
+});
+
+export const csvPreviewRowSchema = z.object({
+  rowNumber: z.number(),
+  status: z.enum(["new", "duplicate", "invalid"]),
+  reason: z.string().nullable(),
+  fullName: z.string(),
+  rawPhone: z.string().nullable(),
+  phoneE164: z.string().nullable(),
+  email: z.string().nullable(),
+  locality: z.string().nullable(),
+  projectName: z.string().nullable(),
+  budgetMinInr: z.number().nullable(),
+  budgetMaxInr: z.number().nullable(),
+});
+
+export const csvPreviewResponseSchema = z.object({
+  totalRows: z.number(),
+  delimiter: z.string(),
+  headers: z.array(z.string()),
+  mapping: z.record(z.string(), z.string().nullable().optional()),
+  summary: z.object({
+    newCount: z.number(),
+    duplicateCount: z.number(),
+    invalidCount: z.number(),
+  }),
+  rows: z.array(csvPreviewRowSchema),
+});
+
+export const csvConfirmResponseSchema = z.object({
+  importedCount: z.number(),
+  duplicateCount: z.number(),
+  invalidCount: z.number(),
+  errorReportCsv: z.string().nullable(),
+});
+
+export const csvExportBodySchema = z.object({
+  reason: z.string().trim().min(3, "A reason is required to export CSV").max(300),
+  includeUnmasked: z.boolean().default(false),
+  filters: z
+    .object({
+      q: z.string().trim().optional(),
+      stage: leadStageSchema.optional(),
+      source: leadSourceSchema.optional(),
+      campaignId: z.string().uuid().optional(),
+      projectId: z.string().uuid().optional(),
+      ownerId: z.string().trim().optional(),
+      locality: z.string().trim().optional(),
+      tag: z.string().trim().optional(),
+      dateFrom: z.string().trim().optional(),
+      dateTo: z.string().trim().optional(),
+    })
+    .default({}),
 });

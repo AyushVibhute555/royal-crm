@@ -186,6 +186,9 @@ export function LeadDetailView({
               <Badge variant={getStageBadgeVariant(lead.stage)}>
                 {formatStageLabel(lead.stage)}
               </Badge>
+              {lead.bookingDetailsPending && (
+                <Badge variant="warning">Booking details pending</Badge>
+              )}
               {lead.lostReason && (
                 <Badge variant="outline" className="text-destructive">
                   Reason: {lead.lostReason.replace(/_/g, " ")}
@@ -256,8 +259,13 @@ export function LeadDetailView({
               onChange={(e) => void handleStageChange(e.target.value)}
             >
               {LEAD_STAGES.map((s) => (
-                <option key={s.value} value={s.value}>
+                <option
+                  key={s.value}
+                  value={s.value}
+                  disabled={isAgent && s.value === "booked"}
+                >
                   {s.label}
+                  {isAgent && s.value === "booked" ? " (Manager+)" : ""}
                 </option>
               ))}
             </NativeSelect>

@@ -78,6 +78,7 @@ export const campaignChannelEnum = pgEnum("campaign_channel", [
   "landing_page",
   "whatsapp",
   "referral",
+  "import",
 ]);
 
 export const landingTemplateEnum = pgEnum("landing_template", [

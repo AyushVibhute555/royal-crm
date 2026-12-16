@@ -6,6 +6,7 @@ import {
   eq,
   gte,
   inArray,
+  isNull,
   lte,
   or,
   sql,
@@ -55,6 +56,8 @@ function buildLeadWhereConditions(filters: LeadListFilters): SQL[] {
   }
   if (filters.ownerOnlyUserId) {
     conditions.push(eq(leads.ownerId, filters.ownerOnlyUserId));
+  } else if (filters.ownerId === "unassigned") {
+    conditions.push(isNull(leads.ownerId));
   } else if (filters.ownerId) {
     conditions.push(eq(leads.ownerId, filters.ownerId));
   }
@@ -146,6 +149,7 @@ export async function findLeadsPaginated(filters: LeadListFilters): Promise<{
       budgetMinInr: leads.budgetMinInr,
       budgetMaxInr: leads.budgetMaxInr,
       tags: leads.tags,
+      bookingDetailsPending: leads.bookingDetailsPending,
       lostReason: leads.lostReason,
       lostNote: leads.lostNote,
       ownerId: leads.ownerId,
@@ -191,6 +195,7 @@ export async function findLeadsPaginated(filters: LeadListFilters): Promise<{
       budgetMinInr: row.budgetMinInr,
       budgetMaxInr: row.budgetMaxInr,
       tags: row.tags ?? [],
+      bookingDetailsPending: row.bookingDetailsPending,
       lostReason: row.lostReason,
       lostNote: row.lostNote,
       ownerId: row.ownerId,
@@ -423,11 +428,21 @@ export async function createSavedViewRow(params: {
   return created!;
 }
 
-export async function deleteSavedViewRow(viewId: string, userId: string) {
+export async function deleteSavedViewRow(
+  viewId: string,
+  userId: string,
+  orgId: string,
+) {
   const db = getDb();
   const [deleted] = await db
     .delete(savedViews)
-    .where(and(eq(savedViews.id, viewId), eq(savedViews.userId, userId)))
+    .where(
+      and(
+        eq(savedViews.id, viewId),
+        eq(savedViews.orgId, orgId),
+        eq(savedViews.userId, userId),
+      ),
+    )
     .returning({ id: savedViews.id });
   return Boolean(deleted);
 }

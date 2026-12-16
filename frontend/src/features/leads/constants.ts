@@ -21,6 +21,7 @@ export const LEAD_SOURCES = [
   { value: "referral", label: "Referral" },
   { value: "event", label: "Site Event" },
   { value: "offline", label: "Walk-in / Offline" },
+  { value: "import", label: "CSV Import" },
 ] as const;
 
 export const BUYER_TYPES = [
