@@ -16,6 +16,10 @@ const envSchema = z.object({
   FRONTEND_URL: z.string().url().default("http://localhost:3000"),
   BETTER_AUTH_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
   APP_URL: z.string().url().default("http://localhost:4000"),
+  BACKEND_PUBLIC_URL: z.preprocess(
+    emptyToUndefined,
+    z.string().url().default("http://localhost:4000"),
+  ),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   BETTER_AUTH_SECRET: z
     .string()
@@ -42,7 +46,10 @@ const envSchema = z.object({
   WHATSAPP_ACCESS_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
   WHATSAPP_VERIFY_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
   WHATSAPP_ALLOWLIST: z.string().default(""),
+  WEBHOOKS_ENABLED: z.enum(["true", "false", "1", "0"]).optional(),
   META_APP_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
+  META_LEADS_VERIFY_TOKEN: z.preprocess(emptyToUndefined, z.string().optional()),
+  LINKEDIN_SIMULATED_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
   META_GRAPH_VERSION: z
     .string()
     .regex(/^v\d+\.\d+$/, "META_GRAPH_VERSION must match vXX.X")
@@ -50,7 +57,9 @@ const envSchema = z.object({
   META_CAPI_MODE: z.enum(["simulated", "live"]).default("simulated"),
 });
 
-export type AppEnv = z.infer<typeof envSchema>;
+export type AppEnv = Omit<z.infer<typeof envSchema>, "WEBHOOKS_ENABLED"> & {
+  WEBHOOKS_ENABLED: boolean;
+};
 
 let cachedEnv: AppEnv | null = null;
 
@@ -62,7 +71,39 @@ export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
       .join("; ");
     throw new Error(`Invalid environment configuration: ${details}`);
   }
-  return parsed.data;
+  const data = parsed.data;
+  if (data.META_CAPI_MODE === "live") {
+    throw new Error(
+      "Invalid environment configuration: META_CAPI_MODE=live is refused in M4b; set META_CAPI_MODE=simulated.",
+    );
+  }
+  const webhooksEnabled =
+    data.WEBHOOKS_ENABLED !== undefined
+      ? data.WEBHOOKS_ENABLED === "true" || data.WEBHOOKS_ENABLED === "1"
+      : data.NODE_ENV !== "test";
+
+  if (webhooksEnabled) {
+    const missing: string[] = [];
+    if (!data.META_APP_SECRET || data.META_APP_SECRET.length < 16) {
+      missing.push("META_APP_SECRET (>=16 chars)");
+    }
+    if (!data.META_LEADS_VERIFY_TOKEN || data.META_LEADS_VERIFY_TOKEN.length < 8) {
+      missing.push("META_LEADS_VERIFY_TOKEN (>=8 chars)");
+    }
+    if (!data.LINKEDIN_SIMULATED_SECRET || data.LINKEDIN_SIMULATED_SECRET.length < 16) {
+      missing.push("LINKEDIN_SIMULATED_SECRET (>=16 chars)");
+    }
+    if (missing.length > 0) {
+      throw new Error(
+        `Invalid environment configuration: Webhooks are enabled cleanly requiring ${missing.join(", ")} (no built-in secret defaults allowed).`,
+      );
+    }
+  }
+
+  return {
+    ...data,
+    WEBHOOKS_ENABLED: webhooksEnabled,
+  };
 }
 
 export function getEnv(): AppEnv {

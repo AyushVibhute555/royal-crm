@@ -19,6 +19,7 @@ import { registerCampaignsRoutes } from "./modules/campaigns/index.js";
 import { registerDashboardRoutes } from "./modules/dashboard/index.js";
 import { registerDocumentsRoutes } from "./modules/documents/index.js";
 import { registerHealthRoutes } from "./modules/health/index.js";
+import { registerIntegrationsRoutes } from "./modules/integrations/index.js";
 import { registerInventoryRoutes } from "./modules/inventory/index.js";
 import { registerLandingPagesRoutes } from "./modules/landing-pages/index.js";
 import { registerLeadsRoutes } from "./modules/leads/index.js";
@@ -92,6 +93,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await registerLandingPagesRoutes(app);
   await registerPublicCaptureRoutes(app);
   await registerAuditRoutes(app);
+  await registerIntegrationsRoutes(app);
   await registerWebhookRoutes(app);
 
   return app;

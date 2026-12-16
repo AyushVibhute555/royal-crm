@@ -34,7 +34,12 @@ export type AuditAction =
   | "landing_page_updated"
   | "landing_page_published"
   | "landing_page_unpublished"
-  | "public_landing_settings_updated";
+  | "public_landing_settings_updated"
+  | "webhook_token_revealed"
+  | "integration_event_replayed"
+  | "integration_simulated"
+  | "capi_mapping_updated"
+  | "integration_events_purged";
 
 export interface RecordAuditLogInput {
   orgId: string;

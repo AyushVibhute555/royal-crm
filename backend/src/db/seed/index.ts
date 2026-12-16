@@ -14,6 +14,7 @@ import {
   documents,
   eventRegistrations,
   events,
+  integrationEvents,
   integrationStatus,
   inventoryHolds,
   landingPages,
@@ -26,6 +27,7 @@ import {
   savedViews,
   scheduledJobs,
   settings,
+  simulatedMetaLeads,
   siteVisits,
   tasks,
   visitFeedback,
@@ -86,6 +88,8 @@ async function clearOrgDemoDomainData(orgId: string) {
   await db.delete(inventoryHolds).where(eq(inventoryHolds.orgId, orgId));
   await db.delete(settings).where(eq(settings.orgId, orgId));
   await db.delete(savedViews).where(eq(savedViews.orgId, orgId));
+  await db.delete(integrationEvents).where(eq(integrationEvents.orgId, orgId));
+  await db.delete(simulatedMetaLeads).where(eq(simulatedMetaLeads.orgId, orgId));
   await db.delete(integrationStatus).where(eq(integrationStatus.orgId, orgId));
 }
 
@@ -165,7 +169,7 @@ export async function runDemoSeed() {
     seedAnchor,
   );
 
-  const [[instRow], [payRow]] = await Promise.all([
+  const [[instRow], [payRow], [intEvRow], [capiEvRow]] = await Promise.all([
     db
       .select({ value: count() })
       .from(bookingInstallments)
@@ -174,6 +178,14 @@ export async function runDemoSeed() {
       .select({ value: count() })
       .from(payments)
       .where(eq(payments.orgId, usersResult.orgId)),
+    db
+      .select({ value: count() })
+      .from(integrationEvents)
+      .where(eq(integrationEvents.orgId, usersResult.orgId)),
+    db
+      .select({ value: count() })
+      .from(capiEvents)
+      .where(eq(capiEvents.orgId, usersResult.orgId)),
   ]);
 
   return {
@@ -195,6 +207,8 @@ export async function runDemoSeed() {
     conversations: inboxResult.conversationsCount,
     events: evResult.eventsCount,
     visits: evResult.visitsCount,
+    integrationEvents: Number(intEvRow?.value ?? 0),
+    capiEvents: Number(capiEvRow?.value ?? 0),
   };
 }
 

@@ -15,6 +15,7 @@ import {
   projects,
 } from "../../db/schema/index.js";
 import { AuthorizationError, type AuthUserContext } from "../../middleware/authz.js";
+import { maybeRecordSimulatedCapiEventTx } from "../../integrations/capi/index.js";
 import { maskEmail, maskPhone } from "../leads/masking.js";
 import {
   buildMilestonesFromTemplate,
@@ -648,6 +649,12 @@ export async function createBookingService(
           updatedAt: now,
         })
         .where(eq(leads.id, leadRow.id));
+
+      await maybeRecordSimulatedCapiEventTx(tx, {
+        orgId,
+        leadId: leadRow.id,
+        stage: "booked",
+      });
 
       await tx.insert(leadEvents).values({
         orgId,

@@ -18,6 +18,11 @@ jobs:
       PUBLIC_FORM_SECRET: ci-placeholder-public-form-secret-at-least-32
       TRUSTED_PROXY_HOPS: "0"
       FRONTEND_URL: http://localhost:3000
+      BACKEND_PUBLIC_URL: http://localhost:4000
+      WEBHOOKS_ENABLED: "true"
+      META_APP_SECRET: ci-meta-app-secret-at-least-16
+      META_LEADS_VERIFY_TOKEN: ci-meta-verify-token-16
+      LINKEDIN_SIMULATED_SECRET: ci-linkedin-sim-secret-16
       DEMO_MODE: "true"
       WHATSAPP_MODE: simulated
       META_GRAPH_VERSION: v27.0
@@ -81,6 +86,11 @@ jobs:
       FRONTEND_URL: http://localhost:3000
       BETTER_AUTH_URL: http://localhost:3000
       BACKEND_URL: http://localhost:4000
+      BACKEND_PUBLIC_URL: http://localhost:4000
+      WEBHOOKS_ENABLED: "true"
+      META_APP_SECRET: ci-e2e-meta-app-secret-16
+      META_LEADS_VERIFY_TOKEN: ci-e2e-meta-verify-token-16
+      LINKEDIN_SIMULATED_SECRET: ci-e2e-linkedin-sim-secret-16
       DEMO_MODE: "true"
       DEMO_PASSWORD: RoyalDemoE2EPassword123!
       WHATSAPP_MODE: simulated

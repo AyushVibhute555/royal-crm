@@ -109,6 +109,19 @@ export type PublicLandingSettingsResponse =
   paths["/api/landing-pages/settings"]["get"]["responses"]["200"]["content"]["application/json"];
 export type PublicLegalResponse =
   paths["/api/public/legal"]["get"]["responses"]["200"]["content"]["application/json"];
+export type IntegrationsStatusResponse =
+  paths["/api/integrations/status"]["get"]["responses"]["200"]["content"]["application/json"];
+export type IntegrationCardItem = IntegrationsStatusResponse["cards"][number];
+export type IntegrationEventsResponse =
+  paths["/api/integrations/events"]["get"]["responses"]["200"]["content"]["application/json"];
+export type IntegrationEventItem = IntegrationEventsResponse["items"][number];
+export type ReplayIntegrationEventResponse =
+  paths["/api/integrations/events/{id}/replay"]["post"]["responses"]["200"]["content"]["application/json"];
+export type CapiOverviewResponse =
+  paths["/api/integrations/capi"]["get"]["responses"]["200"]["content"]["application/json"];
+export type CapiEventItem = CapiOverviewResponse["items"][number];
+export type SimulationActionResponse =
+  paths["/api/integrations/simulate/meta-lead"]["post"]["responses"]["200"]["content"]["application/json"];
 export type ApiComponents = components;
 
 export function createBrowserApiClient() {

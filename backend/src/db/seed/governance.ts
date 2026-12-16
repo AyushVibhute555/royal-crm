@@ -1,3 +1,4 @@
+import { and, eq, isNotNull, or } from "drizzle-orm";
 import type { Database } from "../client.js";
 import {
   auditLogs,
@@ -5,10 +6,19 @@ import {
   automationRuns,
   capiEvents,
   consentRecords,
+  contactIdentities,
+  contacts,
+  integrationEvents,
   integrationStatus,
+  leads,
   savedViews,
   settings,
+  simulatedMetaLeads,
 } from "../schema/index.js";
+import {
+  buildSimulatedCapiPayload,
+  DEFAULT_CAPI_STAGE_MAPPING,
+} from "../../integrations/capi/payload-builder.js";
 import {
   DEFAULT_CONSENT_NOTICE,
 } from "../../modules/landing-pages/service.js";
@@ -165,27 +175,196 @@ export async function seedGovernanceAndAutomations(
     await db.insert(consentRecords).values(consentRows.slice(i, i + 200));
   }
 
-  const capiRows: (typeof capiEvents.$inferInsert)[] = leadsResult.leadsList
-    .filter((l) => l.stage === "qualified" || l.stage === "visited" || l.stage === "booked")
-    .slice(0, 40)
-    .map((lead, idx) => ({
-      id: deterministicUuid(`capi:${idx + 1}`),
+  // Query seeded Meta & LinkedIn identities for realistic CAPI hashes + historical integration_events
+  const identityLeadRows = await db
+    .select({
+      leadId: leads.id,
+      stage: leads.stage,
+      fullName: leads.fullName,
+      locality: leads.locality,
+      createdAt: leads.createdAt,
+      phone: contacts.primaryPhoneE164,
+      email: contacts.email,
+      city: contacts.city,
+      metaLeadId: contactIdentities.metaLeadId,
+      linkedinLeadId: contactIdentities.linkedinLeadId,
+    })
+    .from(leads)
+    .innerJoin(contacts, eq(leads.contactId, contacts.id))
+    .innerJoin(contactIdentities, eq(contactIdentities.contactId, contacts.id))
+    .where(
+      and(
+        eq(leads.orgId, orgId),
+        or(
+          isNotNull(contactIdentities.metaLeadId),
+          isNotNull(contactIdentities.linkedinLeadId),
+        ),
+      ),
+    );
+
+  // Simulated CAPI events ONLY for leads with a meta_lead_id at mapped stages (no raw PII)
+  const seenCapiPairs = new Set<string>();
+  const capiRows: (typeof capiEvents.$inferInsert)[] = [];
+  for (const row of identityLeadRows) {
+    if (!row.metaLeadId) continue;
+    const eventName = DEFAULT_CAPI_STAGE_MAPPING[row.stage];
+    if (!eventName) continue;
+    const pairKey = `${row.leadId}:${eventName}`;
+    if (seenCapiPairs.has(pairKey)) continue;
+    seenCapiPairs.add(pairKey);
+
+    const eventId = deterministicUuid(`capi:ev:${pairKey}`);
+    const payload = buildSimulatedCapiPayload({
+      eventName,
+      eventId,
+      eventTimeSec: Math.floor(row.createdAt.getTime() / 1000),
+      leadId: row.leadId,
+      stage: row.stage,
+      fullName: row.fullName,
+      phoneE164: row.phone,
+      email: row.email,
+      city: row.city,
+      locality: row.locality,
+    });
+    capiRows.push({
+      id: deterministicUuid(`capi:${pairKey}`),
       orgId,
-      leadId: lead.id,
-      eventName: lead.stage === "booked" ? "Purchase" : "Lead",
-      stage: lead.stage,
-      payload: {
-        event_name: lead.stage === "booked" ? "Purchase" : "Lead",
-        event_time: Math.floor(lead.createdAt.getTime() / 1000),
-        action_source: "system_generated",
-        custom_data: { crm_stage: lead.stage, currency: "INR" },
-      },
-      mode: env.META_CAPI_MODE === "live" ? "live" : "simulated",
+      leadId: row.leadId,
+      eventId,
+      eventName,
+      stage: row.stage,
+      payload,
+      mode: "simulated",
       status: "simulated",
-      createdAt: lead.createdAt,
-    }));
+      createdAt: row.createdAt,
+    });
+    if (capiRows.length >= 35) break;
+  }
   if (capiRows.length > 0) {
     await db.insert(capiEvents).values(capiRows);
+  }
+
+  // Seed 10 historical webhook integration_events + 1 replayable failed simulated_meta_lead
+  const metaSeedRows = identityLeadRows.filter((r) => Boolean(r.metaLeadId)).slice(0, 6);
+  const liSeedRows = identityLeadRows.filter((r) => Boolean(r.linkedinLeadId)).slice(0, 3);
+  const simReplayLeadgenId = "9988776655443321";
+
+  await db.insert(simulatedMetaLeads).values({
+    id: deterministicUuid(`sim-meta:${simReplayLeadgenId}`),
+    orgId,
+    leadgenId: simReplayLeadgenId,
+    formId: "FORM-META-DEVANAHALLI",
+    formName: "Devanahalli Plots Priority List",
+    pageId: "PAGE-ROYAL-CRM-DEMO",
+    campaignExtId: "DEMO-CMP-META-ROYAL-GREENS",
+    adsetExtId: "ADSET-NORTH-BLR",
+    adExtId: "DEMO-AD-META-ROYAL-GREENS-1",
+    fullName: "Praveen Kumar Shetty",
+    phone: "+919000778899",
+    email: "praveen.shetty.demo@demo.royalinfra.invalid",
+    city: "Bengaluru",
+    locality: "Devanahalli",
+    budgetText: "₹60L - ₹85L",
+    preferredLanguage: "en",
+    fieldData: {
+      full_name: "Praveen Kumar Shetty",
+      phone_number: "+919000778899",
+      email: "praveen.shetty.demo@demo.royalinfra.invalid",
+      locality: "Devanahalli",
+    },
+    createdTime: new Date(seedAnchor.getTime() - 3 * HOUR_MS),
+  });
+
+  const histEvents: (typeof integrationEvents.$inferInsert)[] = [
+    ...metaSeedRows.map((r, idx) => ({
+      id: deterministicUuid(`int-ev:meta:${idx + 1}`),
+      orgId,
+      provider: "meta_leads",
+      eventKey: r.metaLeadId!,
+      payload: {
+        object: "page",
+        entry: [
+          {
+            id: "PAGE-ROYAL-CRM-DEMO",
+            time: Math.floor(r.createdAt.getTime() / 1000),
+            changes: [
+              {
+                field: "leadgen",
+                value: {
+                  leadgen_id: r.metaLeadId!,
+                  form_id: "FORM-META-RG-01",
+                  campaign_id: "DEMO-CMP-META-ROYAL-GREENS",
+                  ad_id: "DEMO-AD-META-ROYAL-GREENS-1",
+                  full_name: r.fullName,
+                  phone_number: r.phone ?? "+919000000000",
+                  email: r.email ?? "masked@example.invalid",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      status: idx === 5 ? ("duplicate" as const) : ("processed" as const),
+      error: null,
+      receivedAt: r.createdAt,
+      processedAt: new Date(r.createdAt.getTime() + 1200),
+      replayCount: 0,
+    })),
+    ...liSeedRows.map((r, idx) => ({
+      id: deterministicUuid(`int-ev:li:${idx + 1}`),
+      orgId,
+      provider: "linkedin_leads",
+      eventKey: r.linkedinLeadId!,
+      payload: {
+        leadgenResponseId: r.linkedinLeadId!,
+        formId: "LI-NRI-ESTATES-01",
+        campaignId: "DEMO-CMP-LINKEDIN-NRI-FARMS",
+        creativeId: "DEMO-AD-LINKEDIN-NRI-FARMS-1",
+        fullName: r.fullName,
+        phone: r.phone ?? "+919000000001",
+        email: r.email ?? "masked.li@example.invalid",
+        locality: r.locality ?? "Dubai",
+      },
+      status: "processed" as const,
+      error: null,
+      receivedAt: r.createdAt,
+      processedAt: new Date(r.createdAt.getTime() + 1500),
+      replayCount: 0,
+    })),
+    {
+      id: deterministicUuid("int-ev:meta:failed-replay-1"),
+      orgId,
+      provider: "meta_leads",
+      eventKey: simReplayLeadgenId,
+      payload: {
+        object: "page",
+        entry: [
+          {
+            id: "PAGE-ROYAL-CRM-DEMO",
+            time: Math.floor((seedAnchor.getTime() - 3 * HOUR_MS) / 1000),
+            changes: [
+              {
+                field: "leadgen",
+                value: {
+                  leadgen_id: simReplayLeadgenId,
+                  form_id: "FORM-META-DEVANAHALLI",
+                  campaign_id: "DEMO-CMP-META-ROYAL-GREENS",
+                  ad_id: "DEMO-AD-META-ROYAL-GREENS-1",
+                },
+              },
+            ],
+          },
+        ],
+      },
+      status: "failed",
+      error: "Transient simulated timeout during historical replay demo; ready to replay.",
+      receivedAt: new Date(seedAnchor.getTime() - 3 * HOUR_MS),
+      processedAt: new Date(seedAnchor.getTime() - 3 * HOUR_MS + 1000),
+      replayCount: 0,
+    },
+  ];
+  if (histEvents.length > 0) {
+    await db.insert(integrationEvents).values(histEvents);
   }
 
   // Append-only audit_logs: insert deterministic initial rows via onConflictDoNothing
@@ -248,6 +427,8 @@ export async function seedGovernanceAndAutomations(
     { key: "booking_ack_terms", value: DEFAULT_BOOKING_ACK_TERMS },
     { key: "public_whatsapp_number", value: { number: "+918040009000" } },
     { key: "public_consent_notice", value: DEFAULT_CONSENT_NOTICE },
+    { key: "capi_stage_mapping", value: DEFAULT_CAPI_STAGE_MAPPING },
+    { key: "integration_event_retention_days", value: { days: 90 } },
   ];
   for (const entry of settingEntries) {
     await db.insert(settings).values({
@@ -265,10 +446,10 @@ export async function seedGovernanceAndAutomations(
       orgId,
       provider: "whatsapp_cloud",
       displayName: "WhatsApp Cloud API",
-      mode: env.WHATSAPP_MODE === "live" ? "live" : "simulated",
-      lastTestedAt: seedAnchor,
-      lastEventAt: seedAnchor,
-      configSummary: { graphVersion: env.META_GRAPH_VERSION },
+      mode: env.WHATSAPP_MODE === "live" && env.WHATSAPP_ACCESS_TOKEN ? "live" : "not_connected",
+      lastTestedAt: null,
+      lastEventAt: null,
+      configSummary: { graphVersion: env.META_GRAPH_VERSION, note: "Arrives in M5" },
     },
     {
       id: deterministicUuid("int:meta-leads"),
@@ -285,7 +466,7 @@ export async function seedGovernanceAndAutomations(
       orgId,
       provider: "meta_capi",
       displayName: "Meta Conversions API",
-      mode: env.META_CAPI_MODE === "live" ? "live" : "simulated",
+      mode: "simulated",
       lastTestedAt: seedAnchor,
       lastEventAt: seedAnchor,
       configSummary: { stages: ["qualified", "visited", "booked"] },
@@ -304,7 +485,9 @@ export async function seedGovernanceAndAutomations(
       orgId,
       provider: "linkedin_lead_gen",
       displayName: "LinkedIn Lead Gen Forms",
-      mode: "not_connected",
+      mode: "simulated",
+      lastTestedAt: seedAnchor,
+      lastEventAt: seedAnchor,
       configSummary: { note: "Simulated capture active; live API needs LinkedIn Marketing approval" },
     },
   ];

@@ -53,5 +53,20 @@ describe("parseEnv", () => {
         BETTER_AUTH_SECRET: "a-very-secure-secret-key-at-least-16-chars",
       }),
     ).toThrow(/PUBLIC_FORM_SECRET/);
+
+    expect(() =>
+      parseEnv({
+        ...baseEnv,
+        NODE_ENV: "production",
+        WEBHOOKS_ENABLED: "true",
+      }),
+    ).toThrow(/META_APP_SECRET/);
+
+    expect(() =>
+      parseEnv({
+        ...baseEnv,
+        META_CAPI_MODE: "live",
+      }),
+    ).toThrow(/META_CAPI_MODE=live is refused/);
   });
 });

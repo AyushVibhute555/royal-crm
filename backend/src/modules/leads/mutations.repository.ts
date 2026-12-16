@@ -13,6 +13,7 @@ import {
   tasks,
   visitFeedback,
 } from "../../db/schema/index.js";
+import { maybeRecordSimulatedCapiEventTx } from "../../integrations/capi/index.js";
 
 export async function insertLeadWithContact(params: {
   orgId: string;
@@ -166,6 +167,14 @@ export async function updateLeadFieldsTx(params: {
     if (params.eventsToAdd.length > 0) {
       await tx.insert(leadEvents).values(params.eventsToAdd);
     }
+
+    if (params.leadPatch.stage) {
+      await maybeRecordSimulatedCapiEventTx(tx, {
+        orgId: params.orgId,
+        leadId: params.leadId,
+        stage: params.leadPatch.stage,
+      });
+    }
   });
 }
 
@@ -232,6 +241,11 @@ export async function bulkUpdateLeadsTx(params: {
           eventType: "stage_changed",
           summary: `Stage changed to ${params.stage} (bulk)${params.lostReason ? ` — ${params.lostReason}` : ""}`,
           metadata: { stage: params.stage, lostReason: params.lostReason },
+        });
+        await maybeRecordSimulatedCapiEventTx(tx, {
+          orgId: params.orgId,
+          leadId: row.id,
+          stage: params.stage,
         });
       } else if (params.action === "add_tag" && params.tag) {
         const nextTags = Array.from(new Set([...(row.tags ?? []), params.tag]));

@@ -84,6 +84,8 @@ export async function resetAndReseedDemoData(
         "projects",
         "settings",
         "saved_views",
+        "integration_events",
+        "simulated_meta_leads",
         "integration_status",
         "audit_logs"
       RESTART IDENTITY CASCADE;

@@ -6462,6 +6462,637 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/integrations/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Integration hub status cards from adapter mode() + 7-day counts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            role: string;
+                            isDemoMode: boolean;
+                            backendPublicUrl: string;
+                            isLocalhostWebhookUrl: boolean;
+                            retentionDays: number;
+                            cards: {
+                                key: string;
+                                displayName: string;
+                                /** @enum {string} */
+                                mode: "live" | "simulated" | "not_connected";
+                                description: string;
+                                note: string | null;
+                                webhookUrl: string | null;
+                                signatureHeader: string | null;
+                                verifyTokenMasked: string | null;
+                                canRevealVerifyToken: boolean;
+                                canTestConnection: boolean;
+                                arrivesInMilestone: string | null;
+                                checklist: string[];
+                                lastEventAt: string | null;
+                                lastError: string | null;
+                                counts7d: {
+                                    processed: number;
+                                    duplicate: number;
+                                    failed: number;
+                                    total: number;
+                                };
+                            }[];
+                            simulatorCampaigns: {
+                                id: string;
+                                name: string;
+                                channel: string;
+                                externalId: string | null;
+                                creatives: {
+                                    id: string;
+                                    name: string;
+                                    externalId: string | null;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/meta-verify-token/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reveal META_LEADS_VERIFY_TOKEN (Owner only, audited) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            token: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List webhook integration events with masked phone/email (Marketing gets counts only) */
+        get: {
+            parameters: {
+                query?: {
+                    provider?: "meta_leads" | "linkedin_leads";
+                    status?: "received" | "processed" | "duplicate" | "failed";
+                    dateFrom?: string;
+                    dateTo?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            role: string;
+                            payloadsRedactedForRole: boolean;
+                            retentionDays: number;
+                            page: number;
+                            pageSize: number;
+                            total: number;
+                            statusCounts: {
+                                received: number;
+                                processed: number;
+                                duplicate: number;
+                                failed: number;
+                            };
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                provider: string;
+                                eventKey: string;
+                                /** @enum {string} */
+                                status: "received" | "processed" | "duplicate" | "failed";
+                                error: string | null;
+                                replayCount: number;
+                                receivedAt: string;
+                                processedAt: string | null;
+                                payload: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/events/{id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replay a webhook event idempotently (Owner/Manager, audited) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            reprocessed: boolean;
+                            note: string;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                provider: string;
+                                eventKey: string;
+                                /** @enum {string} */
+                                status: "received" | "processed" | "duplicate" | "failed";
+                                error: string | null;
+                                replayCount: number;
+                                receivedAt: string;
+                                processedAt: string | null;
+                                payload: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/capi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get simulated CAPI stage mapping and hashed event log */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            mode: "live" | "simulated" | "not_connected";
+                            stageMapping: {
+                                [key: string]: string;
+                            };
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                leadId: string | null;
+                                eventId: string | null;
+                                eventName: string;
+                                stage: string;
+                                status: string;
+                                mode: string;
+                                payload: {
+                                    [key: string]: unknown;
+                                };
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/capi/mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update CAPI stage-to-event mapping (Owner/Manager, audited) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        mapping: {
+                            new?: string;
+                            contacted?: string;
+                            qualified?: string;
+                            visit_scheduled?: string;
+                            visited?: string;
+                            negotiation?: string;
+                            booked?: string;
+                            lost?: string;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            mode: "live" | "simulated" | "not_connected";
+                            stageMapping: {
+                                [key: string]: string;
+                            };
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                leadId: string | null;
+                                eventId: string | null;
+                                eventName: string;
+                                stage: string;
+                                status: string;
+                                mode: string;
+                                payload: {
+                                    [key: string]: unknown;
+                                };
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update webhook payload retention days (Owner only, audited) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        days: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            retentionDays: number;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/simulate/meta-lead": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEMO_MODE + Owner: simulate a signed Meta Lead Ads webhook over HTTP */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        campaignId?: string;
+                        /** Format: uuid */
+                        creativeId?: string;
+                        formName?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            /** @enum {string} */
+                            label: "Simulated";
+                            createdCount: number;
+                            events: {
+                                provider: string;
+                                eventKey: string;
+                                status: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/simulate/linkedin-lead": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEMO_MODE + Owner: simulate a signed LinkedIn Lead Gen webhook over HTTP */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        campaignId?: string;
+                        formName?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            /** @enum {string} */
+                            label: "Simulated";
+                            createdCount: number;
+                            events: {
+                                provider: string;
+                                eventKey: string;
+                                status: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/simulate/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEMO_MODE + Owner: simulate a batch of up to 25 signed webhook leads */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @default 5 */
+                        count?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            /** @enum {string} */
+                            label: "Simulated";
+                            createdCount: number;
+                            events: {
+                                provider: string;
+                                eventKey: string;
+                                status: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/test-connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEMO_MODE + Owner: send a signed test connection webhook event */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        provider: "meta_leads" | "linkedin_leads";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            /** @enum {string} */
+                            label: "Simulated";
+                            createdCount: number;
+                            events: {
+                                provider: string;
+                                eventKey: string;
+                                status: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/webhooks/whatsapp": {
         parameters: {
             query?: never;
@@ -6469,7 +7100,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** WhatsApp Cloud API webhook verification */
+        /** WhatsApp Cloud API webhook verification handshake */
         get: {
             parameters: {
                 query?: {
@@ -6493,7 +7124,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** WhatsApp Cloud API inbound event receiver */
+        /** WhatsApp Cloud API inbound event receiver (raw-body HMAC) */
         post: {
             parameters: {
                 query?: never;
@@ -6514,6 +7145,10 @@ export interface paths {
                             /** @enum {string} */
                             mode: "live" | "simulated" | "not_connected";
                             received: boolean;
+                            /** @enum {string} */
+                            status?: "processed" | "duplicate" | "failed" | "ignored";
+                            /** Format: uuid */
+                            eventId?: string;
                         };
                     };
                 };
@@ -6532,9 +7167,31 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Meta Lead Ads webhook verification handshake */
+        get: {
+            parameters: {
+                query?: {
+                    "hub.mode"?: string;
+                    "hub.verify_token"?: string;
+                    "hub.challenge"?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         put?: never;
-        /** Meta Lead Ads webhook receiver */
+        /** Meta Lead Ads webhook receiver (raw-body X-Hub-Signature-256) */
         post: {
             parameters: {
                 query?: never;
@@ -6555,6 +7212,10 @@ export interface paths {
                             /** @enum {string} */
                             mode: "live" | "simulated" | "not_connected";
                             received: boolean;
+                            /** @enum {string} */
+                            status?: "processed" | "duplicate" | "failed" | "ignored";
+                            /** Format: uuid */
+                            eventId?: string;
                         };
                     };
                 };
@@ -6575,7 +7236,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** LinkedIn Lead Gen Forms webhook receiver */
+        /** LinkedIn Lead Gen Forms simulated webhook receiver (raw-body X-Royal-Simulated-Signature) */
         post: {
             parameters: {
                 query?: never;
@@ -6596,6 +7257,10 @@ export interface paths {
                             /** @enum {string} */
                             mode: "live" | "simulated" | "not_connected";
                             received: boolean;
+                            /** @enum {string} */
+                            status?: "processed" | "duplicate" | "failed" | "ignored";
+                            /** Format: uuid */
+                            eventId?: string;
                         };
                     };
                 };

@@ -179,7 +179,7 @@ test.describe("M2b Pipeline Kanban & CSV Import/Export", () => {
     await expect(page.getByText("Mark Lead as Lost")).toHaveCount(0);
 
     // Move same card to Booked via Move to... menu -> opens Booking Wizard (M3b); cancelling keeps stage unchanged
-    await page
+    await lostCol
       .getByRole("button", { name: `Move to... (Imported E2E ${suffix})` })
       .click();
     await page.getByRole("menuitem", { name: "Booked", exact: true }).click();

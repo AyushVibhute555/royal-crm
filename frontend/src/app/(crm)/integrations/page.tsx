@@ -1,14 +1,21 @@
-import { GuardedPlaceholder } from "@/components/layout/guarded-placeholder";
+import { redirect } from "next/navigation";
+import { AccessRestricted } from "@/components/layout/access-restricted";
+import { IntegrationsWorkspace } from "@/features/integrations/integrations-workspace";
+import { normalizeRole } from "@/lib/permissions";
+import { fetchServerSession } from "@/lib/server-api";
 
 export const metadata = { title: "Integrations" };
 
-export default function IntegrationsPage() {
-  return (
-    <GuardedPlaceholder
-      route="/integrations"
-      title="Integrations Hub"
-      description="WhatsApp Cloud API, Meta Lead Ads, LinkedIn Lead Gen, CAPI, and webhook payload logs."
-      milestone="M4–M5"
-    />
-  );
+export default async function IntegrationsPage() {
+  const session = await fetchServerSession();
+  if (!session) {
+    redirect("/login");
+  }
+
+  const role = normalizeRole(session.user.role);
+  if (role === "agent") {
+    return <AccessRestricted role={role} area="Integrations Hub" />;
+  }
+
+  return <IntegrationsWorkspace userRole={role} />;
 }

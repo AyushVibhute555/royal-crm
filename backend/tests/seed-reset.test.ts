@@ -19,6 +19,7 @@ describe("Dynamic SEED_ANCHOR, Idempotent Seed, and DEMO_MODE TRUNCATE Reset", (
       DATABASE_URL: "postgresql://user:pass@localhost:5432/royalcrm",
       BETTER_AUTH_SECRET: "a-very-secure-secret-key-at-least-16-chars",
       PUBLIC_FORM_SECRET: "test-public-form-secret-at-least-16-chars",
+      WEBHOOKS_ENABLED: "false",
       DEMO_MODE: "true",
       DEMO_PASSWORD: "DemoPassword123!",
     });
@@ -31,6 +32,7 @@ describe("Dynamic SEED_ANCHOR, Idempotent Seed, and DEMO_MODE TRUNCATE Reset", (
       DATABASE_URL: "postgresql://user:pass@localhost:5432/royalcrm",
       BETTER_AUTH_SECRET: "a-very-secure-secret-key-at-least-16-chars",
       PUBLIC_FORM_SECRET: "test-public-form-secret-at-least-16-chars",
+      WEBHOOKS_ENABLED: "false",
       DEMO_MODE: "true",
       DEMO_PASSWORD: "DemoPassword123!",
       SEED_ANCHOR_DATE: "2026-12-15T10:00:00.000Z",

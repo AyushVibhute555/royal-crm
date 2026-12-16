@@ -1,6 +1,8 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -14,7 +16,9 @@ import {
   capiStatusEnum,
   consentPurposeEnum,
   consentStatusEnum,
+  integrationEventStatusEnum,
   integrationModeEnum,
+  languageEnum,
 } from "./enums.js";
 
 export const notifications = pgTable(
@@ -114,6 +118,7 @@ export const capiEvents = pgTable(
     leadId: uuid("lead_id").references(() => leads.id, {
       onDelete: "set null",
     }),
+    eventId: text("event_id"),
     eventName: text("event_name").notNull(),
     stage: text("stage").notNull(),
     payload: jsonb("payload").notNull(),
@@ -125,6 +130,9 @@ export const capiEvents = pgTable(
     index("capi_events_org_id_idx").on(table.orgId),
     index("capi_events_lead_id_idx").on(table.leadId),
     index("capi_events_created_at_idx").on(table.createdAt),
+    uniqueIndex("capi_events_lead_event_name_uidx")
+      .on(table.leadId, table.eventName)
+      .where(sql`${table.leadId} IS NOT NULL`),
   ],
 );
 
@@ -197,5 +205,68 @@ export const savedViews = pgTable(
   (table) => [
     index("saved_views_org_id_idx").on(table.orgId),
     index("saved_views_user_entity_idx").on(table.userId, table.entityType),
+  ],
+);
+
+export const integrationEvents = pgTable(
+  "integration_events",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orgId: uuid("org_id").references(() => organizations.id, {
+      onDelete: "cascade",
+    }),
+    provider: text("provider").notNull(),
+    eventKey: text("event_key").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+    status: integrationEventStatusEnum("status").notNull().default("received"),
+    error: text("error"),
+    receivedAt: timestamp("received_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    processedAt: timestamp("processed_at", { withTimezone: true }),
+    replayCount: integer("replay_count").notNull().default(0),
+  },
+  (table) => [
+    uniqueIndex("integration_events_provider_event_key_uidx").on(
+      table.provider,
+      table.eventKey,
+    ),
+    index("integration_events_provider_status_received_idx").on(
+      table.provider,
+      table.status,
+      table.receivedAt,
+    ),
+  ],
+);
+
+export const simulatedMetaLeads = pgTable(
+  "simulated_meta_leads",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    leadgenId: text("leadgen_id").notNull(),
+    formId: text("form_id").notNull(),
+    formName: text("form_name").notNull(),
+    pageId: text("page_id").notNull(),
+    campaignExtId: text("campaign_ext_id"),
+    adsetExtId: text("adset_ext_id"),
+    adExtId: text("ad_ext_id"),
+    fullName: text("full_name").notNull(),
+    phone: text("phone").notNull(),
+    email: text("email"),
+    city: text("city"),
+    locality: text("locality"),
+    budgetText: text("budget_text"),
+    preferredLanguage: languageEnum("preferred_language").notNull().default("en"),
+    fieldData: jsonb("field_data").$type<Record<string, unknown>>().notNull(),
+    createdTime: timestamp("created_time", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("simulated_meta_leads_leadgen_id_uidx").on(table.leadgenId),
+    index("simulated_meta_leads_org_id_idx").on(table.orgId),
   ],
 );

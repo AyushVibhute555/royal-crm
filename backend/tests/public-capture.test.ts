@@ -257,6 +257,57 @@ describe("M4a Integration: Hardened Public Lead Capture, Rate Limits, Attributio
     expect(consentsAfter.some((c) => c.purpose === "marketing_updates")).toBe(
       true,
     );
+
+    // STEP 0(c): Owner assigns the unassigned public lead via bulk assign -> then assigned re-enquiry notifies owner only
+    const optsRes = await app.inject({
+      method: "GET",
+      url: "/api/leads/options",
+      headers: { cookie: ownerCookie },
+    });
+    const firstAgent = (optsRes.json().owners as { id: string; role: string }[]).find(
+      (o) => o.role === "agent",
+    )!;
+    const bulkAssignRes = await app.inject({
+      method: "POST",
+      url: "/api/leads/bulk",
+      headers: { cookie: ownerCookie },
+      payload: {
+        leadIds: [createdLead!.id],
+        action: "assign",
+        ownerId: firstAgent.id,
+      },
+    });
+    expect(bulkAssignRes.statusCode).toBe(200);
+    expect(bulkAssignRes.json().updatedCount).toBe(1);
+
+    // Verify phone rate limit reset or use email match check with 3rd submission (attempt 3 of 3/hr)
+    const token3 = createFormToken({
+      slug: SLUG,
+      nowMs: Date.now() - 5_000,
+    }).token;
+    const assignedReEnq = await app.inject({
+      method: "POST",
+      url: `/api/public/landing-pages/${SLUG}/submit`,
+      payload: {
+        formToken: token3,
+        fullName: "Nandini Kulkarni",
+        phone: uniquePhone,
+        preferredLanguage: "en",
+        consentEnquiry: true,
+        consentMarketing: false,
+      },
+    });
+    expect(assignedReEnq.statusCode).toBe(200);
+    const ownerNotifs = await db
+      .select()
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.linkUrl, `/leads/${createdLead!.id}`),
+          eq(notifications.userId, firstAgent.id),
+        ),
+      );
+    expect(ownerNotifs.length).toBeGreaterThanOrEqual(1);
   });
 
   it("handles honeypot silently, rejects <2s submit & >10KB body, filters crawler views, and enforces 3/hr DB phone limit", async () => {

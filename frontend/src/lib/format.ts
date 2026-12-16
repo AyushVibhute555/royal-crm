@@ -36,3 +36,18 @@ const paiseInrFormatter = new Intl.NumberFormat("en-IN", {
 export function formatPaiseINR(paise: number): string {
   return paiseInrFormatter.format(paise / 100);
 }
+
+const dateTimeFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Kolkata",
+});
+
+export function formatDateTimeIN(iso: string): string {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso;
+  return dateTimeFormatter.format(dt);
+}

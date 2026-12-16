@@ -181,3 +181,10 @@ export const consentPurposeEnum = pgEnum("consent_purpose", [
   "enquiry_contact",
   "marketing_updates",
 ]);
+
+export const integrationEventStatusEnum = pgEnum("integration_event_status", [
+  "received",
+  "processed",
+  "duplicate",
+  "failed",
+]);

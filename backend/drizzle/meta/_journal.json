@@ -71,6 +71,13 @@
       "when": 1797418857049,
       "tag": "0009_m4a_campaigns_landing_pages",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797422538348,
+      "tag": "0010_m4b_webhooks_integrations_capi",
+      "breakpoints": true
     }
   ]
 }

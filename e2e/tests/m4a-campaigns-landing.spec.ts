@@ -130,6 +130,29 @@ test.describe("M4a Campaigns, Landing Pages, Public Lead Capture & RBAC", () => 
       fullPage: true,
     });
 
+    // STEP 0(d): Simulate expired form token on first submit attempt -> verify silent token refresh & retry succeeds
+    let failedOnce = false;
+    await publicPage.route(
+      "**/api/public/landing-pages/e2e-devanahalli-live/submit",
+      async (route) => {
+        if (!failedOnce) {
+          failedOnce = true;
+          await route.fulfill({
+            status: 401,
+            contentType: "application/json",
+            body: JSON.stringify({
+              error: {
+                code: "FORM_TOKEN_EXPIRED",
+                message: "Form session expired. Refreshing token.",
+              },
+            }),
+          });
+          return;
+        }
+        await route.continue();
+      },
+    );
+
     // Switch back to EN & submit enquiry after ensuring >=2s min token window
     await publicPage.getByRole("button", { name: "English" }).click();
     await publicPage.waitForTimeout(2100);
@@ -142,7 +165,10 @@ test.describe("M4a Campaigns, Landing Pages, Public Lead Capture & RBAC", () => 
     await publicPage.getByLabel(/I authorise/i).check();
     await publicPage.getByRole("button", { name: /Submit Enquiry/i }).click();
 
-    await expect(publicPage).toHaveURL(/\/lp\/e2e-devanahalli-live\/thanks/);
+    await expect(publicPage).toHaveURL(/\/lp\/e2e-devanahalli-live\/thanks/, {
+      timeout: 15_000,
+    });
+    expect(failedOnce).toBe(true);
     await expect(
       publicPage.getByRole("heading", { name: /Thank you for your enquiry/i }),
     ).toBeVisible();
