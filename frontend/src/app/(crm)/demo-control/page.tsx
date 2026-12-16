@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { AccessRestricted } from "@/components/layout/access-restricted";
 import { GuardedPlaceholder } from "@/components/layout/guarded-placeholder";
+import { DemoSchedulerPanel } from "@/features/automations/demo-scheduler-panel";
 import { DemoSimulateReplyPanel } from "@/features/inbox/demo-simulate-reply-panel";
 import { normalizeRole } from "@/lib/permissions";
 import { fetchServerSession } from "@/lib/server-api";
@@ -27,6 +28,8 @@ export default async function DemoControlPage() {
           Owner-only demo controls. Inbox reply simulator is active in M5a; time scaling, agent-resigns, and Presenter mode arrive in M10.
         </p>
       </div>
+
+      <DemoSchedulerPanel />
 
       <DemoSimulateReplyPanel />
 

@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import {
-  Bell,
   LogOut,
   Menu,
   Plus,
@@ -11,6 +10,7 @@ import {
   UserPlus,
   CalendarPlus,
 } from "lucide-react";
+import { NotificationsBell } from "@/features/notifications/notifications-bell";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -132,14 +132,7 @@ export function AppTopbar({ user, onOpenMobileMenu }: AppTopbarProps) {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Notifications"
-          onClick={() => toast.info("No unread alerts.")}
-        >
-          <Bell className="h-4 w-4" />
-        </Button>
+        <NotificationsBell />
 
         <ThemeToggle />
 

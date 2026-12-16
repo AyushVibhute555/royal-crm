@@ -1,0 +1,25 @@
+name: Scheduled Automation & SLA Tick
+
+on:
+  schedule:
+    # Every 5 minutes (requires repository variable CRON_ENABLED=true and secrets)
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  cron-tick:
+    if: ${{ vars.CRON_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger backend scheduler tick
+        env:
+          BACKEND_PUBLIC_URL: ${{ secrets.BACKEND_PUBLIC_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$BACKEND_PUBLIC_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "BACKEND_PUBLIC_URL or CRON_SECRET not set; skipping."
+            exit 0
+          fi
+          curl --fail --show-error --silent -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$BACKEND_PUBLIC_URL/api/cron/tick"

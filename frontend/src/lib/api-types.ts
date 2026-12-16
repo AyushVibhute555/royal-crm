@@ -157,6 +157,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             demoMode: boolean;
+                            demoTimeScale: number;
                             /** @enum {string} */
                             whatsappMode: "simulated" | "live";
                             /** @enum {string} */
@@ -8881,6 +8882,856 @@ export interface paths {
                             status?: "processed" | "duplicate" | "failed" | "ignored";
                             /** Format: uuid */
                             eventId?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/automations/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List automation rules (Owner & Manager only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                description: string | null;
+                                isEnabled: boolean;
+                                /** @enum {string} */
+                                trigger: "lead_created" | "stage_changed" | "message_received" | "no_activity_for" | "visit_in" | "hold_expiring" | "task_overdue";
+                                conditions: {
+                                    [key: string]: unknown;
+                                };
+                                actions: {
+                                    [key: string]: unknown;
+                                }[];
+                                runsCount: number;
+                                lastRunAt: string | null;
+                                createdAt: string;
+                                updatedAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create rule-based automation (Owner & Manager only, audited) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        description?: string | null;
+                        /** @default true */
+                        isEnabled?: boolean;
+                        /** @enum {string} */
+                        trigger: "lead_created" | "stage_changed" | "message_received" | "no_activity_for" | "visit_in" | "hold_expiring" | "task_overdue";
+                        /** @default {} */
+                        conditions?: {
+                            source?: string;
+                            sources?: string[];
+                            /** Format: uuid */
+                            projectId?: string;
+                            /** @enum {string} */
+                            preferredLanguage?: "en" | "kn" | "hi";
+                            locality?: string;
+                            budgetMinInr?: number;
+                            stage?: string;
+                            tagsAny?: string[];
+                            unassignedOnly?: boolean;
+                            workingHoursOnly?: boolean;
+                            minutes?: number;
+                            days?: number[];
+                            hoursBefore?: number[];
+                            maxHours?: number;
+                            keywords?: string[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                        actions: ({
+                            /** @enum {string} */
+                            type: "send_template";
+                            /** @default welcome_by_language */
+                            templateKey?: string;
+                        } | {
+                            /** @enum {string} */
+                            type: "assign";
+                            /**
+                             * @default round_robin
+                             * @enum {string}
+                             */
+                            strategy?: "round_robin" | "by_project" | "by_language" | "by_language_and_round_robin" | "least_loaded";
+                        } | {
+                            /** @enum {string} */
+                            type: "create_task";
+                            title: string;
+                            /**
+                             * @default follow_up
+                             * @enum {string}
+                             */
+                            taskType?: "call" | "whatsapp" | "visit_prep" | "document" | "follow_up";
+                            /** @default 1440 */
+                            dueMinutes?: number;
+                        } | {
+                            /** @enum {string} */
+                            type: "change_stage";
+                            /** @enum {string} */
+                            stage: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation";
+                        } | {
+                            /** @enum {string} */
+                            type: "add_tag";
+                            tag: string;
+                        } | {
+                            /** @enum {string} */
+                            type: "notify";
+                            /**
+                             * @default owner_and_manager
+                             * @enum {string}
+                             */
+                            target?: "owner" | "manager" | "owner_and_manager" | "assigned_user";
+                            title?: string;
+                            body?: string;
+                        } | {
+                            /** @enum {string} */
+                            type: "release_hold";
+                        } | {
+                            /** @enum {string} */
+                            type: "wait";
+                            /** @default 60 */
+                            minutes?: number;
+                        })[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            description: string | null;
+                            isEnabled: boolean;
+                            /** @enum {string} */
+                            trigger: "lead_created" | "stage_changed" | "message_received" | "no_activity_for" | "visit_in" | "hold_expiring" | "task_overdue";
+                            conditions: {
+                                [key: string]: unknown;
+                            };
+                            actions: {
+                                [key: string]: unknown;
+                            }[];
+                            runsCount: number;
+                            lastRunAt: string | null;
+                            createdAt: string;
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/automations/rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete automation rule (Owner & Manager only, audited) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update or toggle automation rule (Owner & Manager only, audited) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        description?: string | null;
+                        /** @default true */
+                        isEnabled?: boolean;
+                        /** @enum {string} */
+                        trigger?: "lead_created" | "stage_changed" | "message_received" | "no_activity_for" | "visit_in" | "hold_expiring" | "task_overdue";
+                        /** @default {} */
+                        conditions?: {
+                            source?: string;
+                            sources?: string[];
+                            /** Format: uuid */
+                            projectId?: string;
+                            /** @enum {string} */
+                            preferredLanguage?: "en" | "kn" | "hi";
+                            locality?: string;
+                            budgetMinInr?: number;
+                            stage?: string;
+                            tagsAny?: string[];
+                            unassignedOnly?: boolean;
+                            workingHoursOnly?: boolean;
+                            minutes?: number;
+                            days?: number[];
+                            hoursBefore?: number[];
+                            maxHours?: number;
+                            keywords?: string[];
+                        } & {
+                            [key: string]: unknown;
+                        };
+                        actions?: ({
+                            /** @enum {string} */
+                            type: "send_template";
+                            /** @default welcome_by_language */
+                            templateKey?: string;
+                        } | {
+                            /** @enum {string} */
+                            type: "assign";
+                            /**
+                             * @default round_robin
+                             * @enum {string}
+                             */
+                            strategy?: "round_robin" | "by_project" | "by_language" | "by_language_and_round_robin" | "least_loaded";
+                        } | {
+                            /** @enum {string} */
+                            type: "create_task";
+                            title: string;
+                            /**
+                             * @default follow_up
+                             * @enum {string}
+                             */
+                            taskType?: "call" | "whatsapp" | "visit_prep" | "document" | "follow_up";
+                            /** @default 1440 */
+                            dueMinutes?: number;
+                        } | {
+                            /** @enum {string} */
+                            type: "change_stage";
+                            /** @enum {string} */
+                            stage: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation";
+                        } | {
+                            /** @enum {string} */
+                            type: "add_tag";
+                            tag: string;
+                        } | {
+                            /** @enum {string} */
+                            type: "notify";
+                            /**
+                             * @default owner_and_manager
+                             * @enum {string}
+                             */
+                            target?: "owner" | "manager" | "owner_and_manager" | "assigned_user";
+                            title?: string;
+                            body?: string;
+                        } | {
+                            /** @enum {string} */
+                            type: "release_hold";
+                        } | {
+                            /** @enum {string} */
+                            type: "wait";
+                            /** @default 60 */
+                            minutes?: number;
+                        })[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            description: string | null;
+                            isEnabled: boolean;
+                            /** @enum {string} */
+                            trigger: "lead_created" | "stage_changed" | "message_received" | "no_activity_for" | "visit_in" | "hold_expiring" | "task_overdue";
+                            conditions: {
+                                [key: string]: unknown;
+                            };
+                            actions: {
+                                [key: string]: unknown;
+                            }[];
+                            runsCount: number;
+                            lastRunAt: string | null;
+                            createdAt: string;
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/automations/rules/{id}/dry-run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dry-run test an automation rule on a target lead (zero mutations) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        leadId: string;
+                        sampleMessageBody?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            ruleId: string;
+                            ruleName: string;
+                            trigger: string;
+                            isEnabled: boolean;
+                            /** Format: uuid */
+                            leadId: string;
+                            leadName: string;
+                            wouldMatch: boolean;
+                            matchedKeywords: string[];
+                            checks: {
+                                key: string;
+                                passed: boolean;
+                                detail: string;
+                            }[];
+                            plannedSteps: {
+                                action: {
+                                    [key: string]: unknown;
+                                };
+                                status: string;
+                                detail: string;
+                            }[];
+                            simulatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/automations/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Filterable automation execution log with inputs & decision trace */
+        get: {
+            parameters: {
+                query?: {
+                    ruleId?: string;
+                    status?: "success" | "skipped" | "failed";
+                    trigger?: "lead_created" | "stage_changed" | "message_received" | "no_activity_for" | "visit_in" | "hold_expiring" | "task_overdue";
+                    dateFrom?: string;
+                    dateTo?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            page: number;
+                            pageSize: number;
+                            total: number;
+                            statusCounts: {
+                                success: number;
+                                skipped: number;
+                                failed: number;
+                            };
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                ruleId: string;
+                                ruleName: string;
+                                trigger: string;
+                                /** Format: uuid */
+                                leadId: string | null;
+                                leadName: string | null;
+                                /** @enum {string} */
+                                status: "success" | "skipped" | "failed";
+                                outcome: string;
+                                inputs: {
+                                    [key: string]: unknown;
+                                } | null;
+                                decisions: {
+                                    [key: string]: unknown;
+                                } | null;
+                                executedAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/automations/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspect pending & recent scheduled jobs queue */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                jobType: string;
+                                idempotencyKey: string;
+                                /** @enum {string} */
+                                status: "pending" | "processing" | "completed" | "failed";
+                                attempts: number;
+                                lastError: string | null;
+                                runAt: string;
+                                completedAt: string | null;
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/automations/sla-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get org untouched-lead SLA minutes and IST working hours */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            slaMinutes: number;
+                            workingHours: {
+                                start: string;
+                                end: string;
+                                days: number[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        /** Update org untouched-lead SLA & IST working hours (audited) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        slaMinutes: number;
+                        workingHours: {
+                            start: string;
+                            end: string;
+                            days: number[];
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            slaMinutes: number;
+                            workingHours: {
+                                start: string;
+                                end: string;
+                                days: number[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/automations/tick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run scheduler tick manually (Owner/Manager) or via DEMO_MODE 10s throttled poll */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @default manual
+                         * @enum {string}
+                         */
+                        mode?: "demo_poll" | "manual";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            skippedByThrottle: boolean;
+                            tickAt: string;
+                            /** @enum {string} */
+                            source: "cron" | "demo_poll" | "manual";
+                            dueJobsProcessed: number;
+                            holdsReleased: number;
+                            slaBreachesAlerted: number;
+                            followUpJobsExecuted: number;
+                            overdueTasksAlerted: number;
+                            expiredIntegrationEventsPurged: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List authenticated user's notifications and unread count */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            unreadCount: number;
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                type: string;
+                                title: string;
+                                body: string;
+                                linkUrl: string | null;
+                                isRead: boolean;
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark single notification as read */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark all unread notifications as read */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cron/tick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run idempotent scheduler tick (protected by CRON_SECRET) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            tickAt: string;
+                            /** @enum {string} */
+                            source: "cron" | "demo_poll" | "manual";
+                            dueJobsProcessed: number;
+                            holdsReleased: number;
+                            slaBreachesAlerted: number;
+                            followUpJobsExecuted: number;
+                            overdueTasksAlerted: number;
+                            expiredIntegrationEventsPurged: number;
                         };
                     };
                 };

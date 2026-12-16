@@ -16,6 +16,7 @@ import {
 } from "../../db/schema/index.js";
 import { AuthorizationError, type AuthUserContext } from "../../middleware/authz.js";
 import { maybeRecordSimulatedCapiEventTx } from "../../integrations/capi/index.js";
+import { safeTriggerAutomations } from "../../automation/index.js";
 import { maskEmail, maskPhone } from "../leads/masking.js";
 import {
   buildMilestonesFromTemplate,
@@ -733,6 +734,15 @@ export async function createBookingService(
       throw new AuthorizationError("Unit is already booked", 409);
     }
     throw err;
+  }
+
+  if (outcome.status === "created") {
+    await safeTriggerAutomations({
+      orgId,
+      trigger: "stage_changed",
+      leadId: rawBody.leadId,
+      stageTo: "booked",
+    });
   }
 
   const detail = await getBookingDetailService(user, outcome.bookingId, {

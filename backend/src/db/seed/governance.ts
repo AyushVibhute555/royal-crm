@@ -11,6 +11,7 @@ import {
   integrationEvents,
   integrationStatus,
   leads,
+  notifications,
   savedViews,
   settings,
   simulatedMetaLeads,
@@ -57,8 +58,9 @@ export async function seedGovernanceAndAutomations(
       id: deterministicUuid("rule:round-robin-assign"),
       orgId,
       name: "Project & Language Fair Rotation",
-      description: "Assigns incoming leads across active sales advisors by project and language.",
-      isEnabled: true,
+      description:
+        "Assigns incoming leads across active sales advisors by project and language (toggle ON to auto-assign unassigned queue).",
+      isEnabled: false,
       trigger: "lead_created",
       conditions: { unassignedOnly: true },
       actions: [{ type: "assign", strategy: "by_language_and_round_robin" }],
@@ -125,8 +127,75 @@ export async function seedGovernanceAndAutomations(
       runsCount: 89,
       lastRunAt: seedAnchor,
     },
+    {
+      id: deterministicUuid("rule:no-show-recovery"),
+      orgId,
+      name: "Visit No-Show Recovery",
+      description: "Schedules a polite follow-up call task when a visit no-show is logged.",
+      isEnabled: true,
+      trigger: "stage_changed",
+      conditions: { stage: "visit_scheduled" },
+      actions: [
+        {
+          type: "create_task",
+          title: "Follow up for visit reschedule & cab pickup",
+          taskType: "call",
+          dueMinutes: 120,
+        },
+      ],
+      runsCount: 14,
+      lastRunAt: new Date(seedAnchor.getTime() - 4 * HOUR_MS),
+    },
   ];
   await db.insert(automationRules).values(rules);
+
+  const seedNotifs: (typeof notifications.$inferInsert)[] = [
+    {
+      id: deterministicUuid("notif:sla-1"),
+      orgId,
+      userId: ownerId,
+      type: "sla_breach",
+      title: "Untouched lead SLA alert",
+      body: "New Meta lead exceeded the 15-minute first-response SLA.",
+      linkUrl: `/leads/${leadsResult.leadsList[0]!.id}`,
+      isRead: false,
+      createdAt: new Date(seedAnchor.getTime() - 1 * HOUR_MS),
+    },
+    {
+      id: deterministicUuid("notif:sla-2"),
+      orgId,
+      userId: managerId,
+      type: "sla_breach",
+      title: "Untouched lead SLA alert",
+      body: "New LinkedIn lead awaiting advisor touch.",
+      linkUrl: `/leads/${leadsResult.leadsList[1]!.id}`,
+      isRead: false,
+      createdAt: new Date(seedAnchor.getTime() - 2 * HOUR_MS),
+    },
+    {
+      id: deterministicUuid("notif:hold-1"),
+      orgId,
+      userId: ownerId,
+      type: "automation_alert",
+      title: "Auto-released expired plot hold",
+      body: "Plot hold reached 48h expiry and returned to Available.",
+      linkUrl: "/inventory",
+      isRead: true,
+      createdAt: new Date(seedAnchor.getTime() - 6 * HOUR_MS),
+    },
+    {
+      id: deterministicUuid("notif:cadence-1"),
+      orgId,
+      userId: agentIds[0]!,
+      type: "task_overdue",
+      title: "Follow-up task reminder",
+      body: "Day-1 brochure follow-up task queued for your active prospect.",
+      linkUrl: `/leads/${leadsResult.leadsList[2]!.id}`,
+      isRead: false,
+      createdAt: new Date(seedAnchor.getTime() - 3 * HOUR_MS),
+    },
+  ];
+  await db.insert(notifications).values(seedNotifs);
 
   const runRows: (typeof automationRuns.$inferInsert)[] = [];
   for (let i = 0; i < 20; i += 1) {

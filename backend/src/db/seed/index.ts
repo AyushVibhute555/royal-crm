@@ -174,24 +174,33 @@ export async function runDemoSeed() {
     seedAnchor,
   );
 
-  const [[instRow], [payRow], [intEvRow], [capiEvRow]] = await Promise.all([
-    db
-      .select({ value: count() })
-      .from(bookingInstallments)
-      .where(eq(bookingInstallments.orgId, usersResult.orgId)),
-    db
-      .select({ value: count() })
-      .from(payments)
-      .where(eq(payments.orgId, usersResult.orgId)),
-    db
-      .select({ value: count() })
-      .from(integrationEvents)
-      .where(eq(integrationEvents.orgId, usersResult.orgId)),
-    db
-      .select({ value: count() })
-      .from(capiEvents)
-      .where(eq(capiEvents.orgId, usersResult.orgId)),
-  ]);
+  const [[instRow], [payRow], [intEvRow], [capiEvRow], [ruleRow], [runRow]] =
+    await Promise.all([
+      db
+        .select({ value: count() })
+        .from(bookingInstallments)
+        .where(eq(bookingInstallments.orgId, usersResult.orgId)),
+      db
+        .select({ value: count() })
+        .from(payments)
+        .where(eq(payments.orgId, usersResult.orgId)),
+      db
+        .select({ value: count() })
+        .from(integrationEvents)
+        .where(eq(integrationEvents.orgId, usersResult.orgId)),
+      db
+        .select({ value: count() })
+        .from(capiEvents)
+        .where(eq(capiEvents.orgId, usersResult.orgId)),
+      db
+        .select({ value: count() })
+        .from(automationRules)
+        .where(eq(automationRules.orgId, usersResult.orgId)),
+      db
+        .select({ value: count() })
+        .from(automationRuns)
+        .where(eq(automationRuns.orgId, usersResult.orgId)),
+    ]);
 
   return {
     orgId: usersResult.orgId,
@@ -217,6 +226,8 @@ export async function runDemoSeed() {
     visits: evResult.visitsCount,
     integrationEvents: Number(intEvRow?.value ?? 0),
     capiEvents: Number(capiEvRow?.value ?? 0),
+    automationRules: Number(ruleRow?.value ?? 0),
+    automationRuns: Number(runRow?.value ?? 0),
   };
 }
 

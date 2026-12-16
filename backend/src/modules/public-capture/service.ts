@@ -1,6 +1,7 @@
 import { and, count, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { getDb } from "../../db/client.js";
+import { safeTriggerAutomations } from "../../automation/index.js";
 import {
   campaigns,
   consentRecords,
@@ -291,6 +292,7 @@ export async function submitPublicEnquiryService(params: {
     (c) => c.matchType === "exact_phone" || c.matchType === "exact_email",
   );
 
+  let createdNewLeadId: string | null = null;
   await db.transaction(async (tx) => {
     const notice = publicCfg.consentNotice;
 
@@ -453,6 +455,7 @@ export async function submitPublicEnquiryService(params: {
           isDemoSeed: false,
         })
         .returning();
+      createdNewLeadId = lead!.id;
 
       await tx.insert(consentRecords).values({
         orgId: row.lp.orgId,
@@ -549,6 +552,14 @@ export async function submitPublicEnquiryService(params: {
       })
       .where(eq(landingPages.id, row.lp.id));
   });
+
+  if (createdNewLeadId) {
+    await safeTriggerAutomations({
+      orgId: row.lp.orgId,
+      trigger: "lead_created",
+      leadId: createdNewLeadId,
+    });
+  }
 
   // Always return identical generic success regardless of existing/new lead.
   return genericSuccess;

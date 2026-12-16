@@ -74,8 +74,12 @@ describe("Dynamic SEED_ANCHOR, Idempotent Seed, and DEMO_MODE TRUNCATE Reset", (
     expect(resetSummary.messages).toBeGreaterThanOrEqual(120);
     expect(resetSummary.events).toBe(8);
     expect(resetSummary.visits).toBe(70);
+    expect(resetSummary.automationRules).toBe(8);
+    expect(resetSummary.automationRuns).toBe(20);
 
     expect(repeatSummary.conversations).toBe(resetSummary.conversations);
+    expect(repeatSummary.automationRules).toBe(resetSummary.automationRules);
+    expect(repeatSummary.automationRuns).toBe(resetSummary.automationRuns);
     expect(repeatSummary.messages).toBe(resetSummary.messages);
     expect(repeatSummary.templates).toBe(resetSummary.templates);
     expect(repeatSummary.savedReplies).toBe(resetSummary.savedReplies);

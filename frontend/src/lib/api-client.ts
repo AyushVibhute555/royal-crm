@@ -136,6 +136,24 @@ export type InboxTemplateItem = InboxTemplatesResponse["items"][number];
 export type InboxSavedRepliesResponse =
   paths["/api/inbox/saved-replies"]["get"]["responses"]["200"]["content"]["application/json"];
 export type InboxSavedReplyItem = InboxSavedRepliesResponse["items"][number];
+export type AutomationRulesResponse =
+  paths["/api/automations/rules"]["get"]["responses"]["200"]["content"]["application/json"];
+export type AutomationRuleItem = AutomationRulesResponse["items"][number];
+export type DryRunRuleResponse =
+  paths["/api/automations/rules/{id}/dry-run"]["post"]["responses"]["200"]["content"]["application/json"];
+export type AutomationRunsResponse =
+  paths["/api/automations/runs"]["get"]["responses"]["200"]["content"]["application/json"];
+export type AutomationRunItem = AutomationRunsResponse["items"][number];
+export type ScheduledJobsResponse =
+  paths["/api/automations/jobs"]["get"]["responses"]["200"]["content"]["application/json"];
+export type ScheduledJobItem = ScheduledJobsResponse["items"][number];
+export type SlaSettingsResponse =
+  paths["/api/automations/sla-settings"]["get"]["responses"]["200"]["content"]["application/json"];
+export type NotificationsListResponse =
+  paths["/api/notifications"]["get"]["responses"]["200"]["content"]["application/json"];
+export type NotificationItem = NotificationsListResponse["items"][number];
+export type RuntimeConfigResponse =
+  paths["/api/config"]["get"]["responses"]["200"]["content"]["application/json"];
 export type ApiComponents = components;
 
 export function createBrowserApiClient() {

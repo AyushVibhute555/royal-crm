@@ -72,6 +72,7 @@ export async function registerHealthRoutes(app: FastifyInstance): Promise<void> 
       const env = getEnv();
       return {
         demoMode: env.DEMO_MODE,
+        demoTimeScale: env.DEMO_TIME_SCALE,
         whatsappMode: env.WHATSAPP_MODE,
         metaCapiMode: env.META_CAPI_MODE,
         metaGraphVersion: env.META_GRAPH_VERSION,

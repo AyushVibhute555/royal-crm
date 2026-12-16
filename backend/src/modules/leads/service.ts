@@ -1,8 +1,5 @@
-import {
-  AuthorizationError,
-  getLeadOwnerFilter,
-  type AuthUserContext,
-} from "../../middleware/authz.js";
+import { AuthorizationError, getLeadOwnerFilter, type AuthUserContext } from "../../middleware/authz.js";
+import { safeTriggerAutomations } from "../../automation/index.js";
 import { recordAuditLog } from "../audit/service.js";
 import { releaseExpiredHolds } from "../inventory/holds.service.js";
 import { findDuplicateCandidates } from "./dedupe.js";
@@ -246,6 +243,12 @@ export async function createLeadService(
   });
 
   const detail = await findLeadDetailById(leadId, orgId);
+  await safeTriggerAutomations({
+    orgId,
+    trigger: "lead_created",
+    leadId,
+  });
+  const refreshedDetail = await findLeadDetailById(leadId, orgId);
   return {
     deduplicated: false,
     duplicateWarning: hasHiddenFuzzy
@@ -253,21 +256,21 @@ export async function createLeadService(
       : null,
     item: serializeLeadForRole(
       {
-        id: detail!.lead.id,
-        fullName: detail!.lead.fullName,
-        stage: detail!.lead.stage,
-        status: detail!.lead.status,
-        source: detail!.lead.source,
-        locality: detail!.lead.locality,
-        preferredLanguage: detail!.lead.preferredLanguage,
-        buyerType: detail!.lead.buyerType,
-        score: detail!.lead.score,
-        scoreBand: detail!.lead.scoreBand,
-        scoreReasons: detail!.lead.scoreReasons,
-        budgetMinInr: detail!.lead.budgetMinInr,
-        budgetMaxInr: detail!.lead.budgetMaxInr,
-        tags: detail!.lead.tags,
-        bookingDetailsPending: detail!.lead.bookingDetailsPending,
+        id: refreshedDetail!.lead.id,
+        fullName: refreshedDetail!.lead.fullName,
+        stage: refreshedDetail!.lead.stage,
+        status: refreshedDetail!.lead.status,
+        source: refreshedDetail!.lead.source,
+        locality: refreshedDetail!.lead.locality,
+        preferredLanguage: refreshedDetail!.lead.preferredLanguage,
+        buyerType: refreshedDetail!.lead.buyerType,
+        score: refreshedDetail!.lead.score,
+        scoreBand: refreshedDetail!.lead.scoreBand,
+        scoreReasons: refreshedDetail!.lead.scoreReasons,
+        budgetMinInr: refreshedDetail!.lead.budgetMinInr,
+        budgetMaxInr: refreshedDetail!.lead.budgetMaxInr,
+        tags: refreshedDetail!.lead.tags,
+        bookingDetailsPending: refreshedDetail!.lead.bookingDetailsPending,
         lostReason: detail!.lead.lostReason,
         lostNote: detail!.lead.lostNote,
         ownerId: detail!.lead.ownerId,
@@ -620,6 +623,16 @@ export async function updateLeadService(
     eventsToAdd,
   });
 
+  if (body.stage && body.stage !== detail.lead.stage) {
+    await safeTriggerAutomations({
+      orgId,
+      trigger: "stage_changed",
+      leadId,
+      stageFrom: detail.lead.stage,
+      stageTo: body.stage,
+    });
+  }
+
   return getLeadDetailService(user, leadId, ipAddress);
 }
 
@@ -700,6 +713,17 @@ export async function bulkLeadsService(
     lostNote: body.lostNote?.trim(),
     tag: body.tag,
   });
+
+  if (body.action === "change_stage" && body.stage) {
+    for (const id of scopedLeadIds) {
+      await safeTriggerAutomations({
+        orgId,
+        trigger: "stage_changed",
+        leadId: id,
+        stageTo: body.stage,
+      });
+    }
+  }
 
   if (body.action === "assign" || body.action === "change_stage") {
     await recordAuditLog({

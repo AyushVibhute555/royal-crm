@@ -14,8 +14,10 @@ import { registerRequestId } from "./middleware/request-id.js";
 import { registerSecurityMiddleware } from "./middleware/security.js";
 import { registerAuditRoutes } from "./modules/audit/index.js";
 import { registerAuthRoutes } from "./modules/auth/index.js";
+import { registerAutomationsRoutes } from "./modules/automations/index.js";
 import { registerBookingsRoutes } from "./modules/bookings/index.js";
 import { registerCampaignsRoutes } from "./modules/campaigns/index.js";
+import { registerCronRoutes } from "./modules/cron/index.js";
 import { registerDashboardRoutes } from "./modules/dashboard/index.js";
 import { registerDocumentsRoutes } from "./modules/documents/index.js";
 import { registerHealthRoutes } from "./modules/health/index.js";
@@ -24,6 +26,7 @@ import { registerIntegrationsRoutes } from "./modules/integrations/index.js";
 import { registerInventoryRoutes } from "./modules/inventory/index.js";
 import { registerLandingPagesRoutes } from "./modules/landing-pages/index.js";
 import { registerLeadsRoutes } from "./modules/leads/index.js";
+import { registerNotificationsRoutes } from "./modules/notifications/index.js";
 import { registerPipelineRoutes } from "./modules/pipeline/index.js";
 import { registerPublicCaptureRoutes } from "./modules/public-capture/index.js";
 import { registerWebhookRoutes } from "./modules/webhooks/index.js";
@@ -97,6 +100,9 @@ export async function buildApp(): Promise<FastifyInstance> {
   await registerInboxRoutes(app);
   await registerIntegrationsRoutes(app);
   await registerWebhookRoutes(app);
+  await registerAutomationsRoutes(app);
+  await registerNotificationsRoutes(app);
+  await registerCronRoutes(app);
 
   return app;
 }

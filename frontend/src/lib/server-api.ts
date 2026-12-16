@@ -51,6 +51,7 @@ export async function fetchServerPublicConfig(): Promise<PublicConfigResponse> {
   }
   return {
     demoMode: false,
+    demoTimeScale: 1,
     whatsappMode: "simulated",
     metaCapiMode: "simulated",
     metaGraphVersion: "v27.0",

@@ -1,4 +1,5 @@
 import { and, desc, eq, or } from "drizzle-orm";
+import { safeTriggerAutomations } from "../../automation/index.js";
 import { getDb } from "../../db/client.js";
 import {
   campaigns,
@@ -39,7 +40,7 @@ async function processSingleInboundMessage(
   tx: Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0],
   orgId: string,
   msg: ParsedWhatsappInboundMessage,
-): Promise<void> {
+): Promise<{ leadId: string; isNewLead: boolean; body: string } | null> {
   const [existingMsg] = await tx
     .select({ id: messages.id })
     .from(messages)
@@ -52,7 +53,7 @@ async function processSingleInboundMessage(
     .limit(1);
 
   if (existingMsg) {
-    return;
+    return null;
   }
 
   const normalizedPhone = normalizeWaPhoneE164(msg.waId);
@@ -178,7 +179,9 @@ async function processSingleInboundMessage(
     .orderBy(desc(leads.createdAt))
     .limit(1);
 
+  let isNewLead = false;
   if (!leadRow) {
+    isNewLead = true;
     let matchedCampaignId: string | null = null;
     if (msg.referral?.sourceId) {
       const [camp] = await tx
@@ -332,6 +335,8 @@ async function processSingleInboundMessage(
       },
     });
   }
+
+  return { leadId: leadRow.id, isNewLead, body: msg.body };
 }
 
 async function processSingleStatusUpdate(
@@ -413,14 +418,37 @@ export async function processWhatsappCloudWebhook(
   const batch = parseWhatsappWebhookPayload(payload);
   const db = getDb();
 
+  const postInboundTriggers: Array<{
+    leadId: string;
+    isNewLead: boolean;
+    body: string;
+  }> = [];
+
   await db.transaction(async (tx) => {
     for (const inbound of batch.inboundMessages) {
-      await processSingleInboundMessage(tx, orgId, inbound);
+      const res = await processSingleInboundMessage(tx, orgId, inbound);
+      if (res) postInboundTriggers.push(res);
     }
     for (const statusUpd of batch.statusUpdates) {
       await processSingleStatusUpdate(tx, orgId, statusUpd);
     }
   });
+
+  for (const trig of postInboundTriggers) {
+    if (trig.isNewLead) {
+      await safeTriggerAutomations({
+        orgId,
+        trigger: "lead_created",
+        leadId: trig.leadId,
+      });
+    }
+    await safeTriggerAutomations({
+      orgId,
+      trigger: "message_received",
+      leadId: trig.leadId,
+      messageBody: trig.body,
+    });
+  }
 
   return {
     inboundCount: batch.inboundMessages.length,

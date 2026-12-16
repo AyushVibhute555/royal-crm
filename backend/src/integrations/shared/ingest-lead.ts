@@ -14,6 +14,7 @@ import {
 import { findDuplicateCandidates } from "../../modules/leads/dedupe.js";
 import { normalizePhoneE164 } from "../../modules/leads/phone.js";
 import { computeRuleBasedLeadScore } from "../../modules/leads/scoring.js";
+import { safeTriggerAutomations } from "../../automation/index.js";
 
 export interface NormalizedWebhookLeadInput {
   provider: "meta_leads" | "linkedin_leads";
@@ -343,6 +344,14 @@ export async function ingestWebhookLead(
 
     return createdLead!.id;
   });
+
+  if (!existingLeadId) {
+    await safeTriggerAutomations({
+      orgId,
+      trigger: "lead_created",
+      leadId: resolvedLeadId,
+    });
+  }
 
   return {
     leadId: resolvedLeadId,

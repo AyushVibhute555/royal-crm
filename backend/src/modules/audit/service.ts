@@ -42,7 +42,12 @@ export type AuditAction =
   | "integration_events_purged"
   | "message_sent"
   | "conversation_closed"
-  | "conversation_reopened";
+  | "conversation_reopened"
+  | "automation_rule_created"
+  | "automation_rule_updated"
+  | "automation_rule_deleted"
+  | "sla_settings_updated"
+  | "scheduler_tick_manual";
 
 export interface RecordAuditLogInput {
   orgId: string;

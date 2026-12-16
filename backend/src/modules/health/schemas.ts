@@ -12,6 +12,7 @@ export const readyResponseSchema = z.object({
 
 export const publicConfigResponseSchema = z.object({
   demoMode: z.boolean(),
+  demoTimeScale: z.number(),
   whatsappMode: z.enum(["simulated", "live"]),
   metaCapiMode: z.enum(["simulated", "live"]),
   metaGraphVersion: z.string(),

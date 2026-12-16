@@ -15,6 +15,7 @@ import {
   users,
 } from "../../db/schema/index.js";
 import { getInboxChannelAdapter } from "../../integrations/inbox/index.js";
+import { safeTriggerAutomations } from "../../automation/index.js";
 import { isRecipientAllowlisted } from "../../integrations/whatsapp/index.js";
 import { recordAuditLog } from "../audit/service.js";
 import { AuthorizationError, type AuthUserContext } from "../../middleware/authz.js";
@@ -929,6 +930,7 @@ export async function simulateCustomerReplyService(
     });
 
     return {
+      leadId: conv.leadId,
       message: mapMessageToResponse({
         msg: inserted!,
         senderName: null,
@@ -937,6 +939,15 @@ export async function simulateCustomerReplyService(
       serviceWindow: evaluateServiceWindow(now, now),
     };
   });
+
+  if (result.leadId) {
+    await safeTriggerAutomations({
+      orgId,
+      trigger: "message_received",
+      leadId: result.leadId,
+      messageBody: textBody,
+    });
+  }
 
   return {
     ok: true,
