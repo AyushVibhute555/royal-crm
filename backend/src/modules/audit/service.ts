@@ -39,7 +39,10 @@ export type AuditAction =
   | "integration_event_replayed"
   | "integration_simulated"
   | "capi_mapping_updated"
-  | "integration_events_purged";
+  | "integration_events_purged"
+  | "message_sent"
+  | "conversation_closed"
+  | "conversation_reopened";
 
 export interface RecordAuditLogInput {
   orgId: string;

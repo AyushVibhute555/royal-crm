@@ -435,6 +435,7 @@ export function LeadDetailView({
 
       <LeadDetailTabs
         detail={detail}
+        userRole={isAgent ? "agent" : "manager"}
         onOpenCostSheet={() => setCostSheetOpen(true)}
       />
 

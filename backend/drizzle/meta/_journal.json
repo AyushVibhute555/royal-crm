@@ -78,6 +78,13 @@
       "when": 1797422538348,
       "tag": "0010_m4b_webhooks_integrations_capi",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797440731417,
+      "tag": "0011_m5a_inbox_core",
+      "breakpoints": true
     }
   ]
 }

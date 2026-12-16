@@ -136,6 +136,21 @@ test.describe("M4b Webhooks, Simulators, Integrations Hub, Replay & CAPI Log", (
     await expect(failedRow.getByText(/Processed/i)).toBeVisible({
       timeout: 10_000,
     });
+    const leadsBeforeSecondReplay = await page.evaluate(async () => {
+      const r = await fetch("/api/leads?page=1&pageSize=1");
+      const j = (await r.json()) as { total: number };
+      return j.total;
+    });
+    await failedRow.getByRole("button", { name: /Replay/i }).click();
+    await expect(
+      page.getByText(/already processed/i).first(),
+    ).toBeVisible({ timeout: 10_000 });
+    const leadsAfterSecondReplay = await page.evaluate(async () => {
+      const r = await fetch("/api/leads?page=1&pageSize=1");
+      const j = (await r.json()) as { total: number };
+      return j.total;
+    });
+    expect(leadsAfterSecondReplay).toBe(leadsBeforeSecondReplay);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "03-owner-webhook-events-replay.png"),
       fullPage: true,

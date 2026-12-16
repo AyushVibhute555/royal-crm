@@ -52,6 +52,8 @@ export async function resetAndReseedDemoData(
         "site_visits",
         "event_registrations",
         "events",
+        "conversation_reads",
+        "saved_replies",
         "messages",
         "message_templates",
         "conversations",

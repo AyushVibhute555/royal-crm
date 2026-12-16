@@ -122,6 +122,20 @@ export type CapiOverviewResponse =
 export type CapiEventItem = CapiOverviewResponse["items"][number];
 export type SimulationActionResponse =
   paths["/api/integrations/simulate/meta-lead"]["post"]["responses"]["200"]["content"]["application/json"];
+export type InboxUnreadCountResponse =
+  paths["/api/inbox/unread-count"]["get"]["responses"]["200"]["content"]["application/json"];
+export type InboxConversationsResponse =
+  paths["/api/inbox/conversations"]["get"]["responses"]["200"]["content"]["application/json"];
+export type InboxConversationItem = InboxConversationsResponse["items"][number];
+export type InboxDetailResponse =
+  paths["/api/inbox/conversations/{id}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type InboxMessageItem = InboxDetailResponse["messages"][number];
+export type InboxTemplatesResponse =
+  paths["/api/inbox/templates"]["get"]["responses"]["200"]["content"]["application/json"];
+export type InboxTemplateItem = InboxTemplatesResponse["items"][number];
+export type InboxSavedRepliesResponse =
+  paths["/api/inbox/saved-replies"]["get"]["responses"]["200"]["content"]["application/json"];
+export type InboxSavedReplyItem = InboxSavedRepliesResponse["items"][number];
 export type ApiComponents = components;
 
 export function createBrowserApiClient() {

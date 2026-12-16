@@ -54,14 +54,25 @@ function sha256(value: string): string {
 
 describe("M4b Unit: CAPI Customer Information Normalization, SHA-256 & Stage Mapping", () => {
   it("normalizes email, phone, name and city per Meta CAPI rules before SHA-256 hashing", () => {
+    // Explicit SHA-256 hex vectors matching Meta CAPI Customer Information Parameters docs
+    expect(normalizeAndHashEmail("  Joe@Example.COM\n")).toBe(
+      "2481f36dfc515ca76451aaadf1399026942a01ee50c6d0a61988b43cef039bc2",
+    );
     expect(normalizeAndHashEmail("  Asha.Patel@Example.COM ")).toBe(
-      sha256("asha.patel@example.com"),
+      "21cc2e2de7f657a1285e6217deed683a78e5b000ab175ba9b5a8fb2304b98c32",
     );
     expect(normalizeAndHashEmail("   ")).toBeNull();
 
-    // Strip non-digits and leading zeros -> 919845099887
-    expect(normalizeAndHashPhone("+91 98450-99887")).toBe(sha256("919845099887"));
-    expect(normalizeAndHashPhone("00919845099887")).toBe(sha256("919845099887"));
+    // Strip '+', formatting, spaces and leading zeros -> digits only with country code
+    expect(normalizeAndHashPhone("+91 98450-99887")).toBe(
+      "8028a93672dd8d013787ae89f403e3a53ffb8843e0c608e8a08230ab8ab7b504",
+    );
+    expect(normalizeAndHashPhone("0091-98450-99887")).toBe(
+      "8028a93672dd8d013787ae89f403e3a53ffb8843e0c608e8a08230ab8ab7b504",
+    );
+    expect(normalizeAndHashPhone("+1 (650) 555-1234")).toBe(
+      "6069d14bf122fdfd931dc7beb58e5dfbba395b1faf05bdcd42d12358d63d8599",
+    );
     expect(normalizeAndHashPhone("12345")).toBeNull();
 
     // NFD diacritics + lowercase + strip non-alphanumeric

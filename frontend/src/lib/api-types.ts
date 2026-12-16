@@ -6462,6 +6462,1436 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inbox/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Per-user unread inbox conversation & message counts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            unreadConversations: number;
+                            unreadMessages: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List conversations with filters, search & cursor pagination */
+        get: {
+            parameters: {
+                query?: {
+                    scope?: "all" | "unassigned" | "mine" | "needs_reply" | "unread";
+                    channel?: "whatsapp" | "instagram" | "messenger";
+                    status?: "open" | "closed";
+                    q?: string;
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            serverNow: string;
+                            totalUnreadConversations: number;
+                            nextCursor: string | null;
+                            hasMore: boolean;
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                channel: "whatsapp" | "instagram" | "messenger";
+                                /** @enum {string} */
+                                adapterMode: "live" | "simulated" | "not_connected";
+                                /** @enum {string} */
+                                status: "open" | "closed";
+                                /** Format: uuid */
+                                leadId: string | null;
+                                leadName: string | null;
+                                /** @enum {string|null} */
+                                leadStage: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost" | null;
+                                contact: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    fullName: string;
+                                    phone: string | null;
+                                    email: string | null;
+                                    isMasked: boolean;
+                                    isDemoSeed: boolean;
+                                };
+                                assignedUserId: string | null;
+                                assignedUserName: string | null;
+                                lastInboundAt: string | null;
+                                lastMessageAt: string;
+                                lastMessagePreview: string | null;
+                                /** @enum {string|null} */
+                                lastMessageDirection: "inbound" | "outbound" | "internal_note" | null;
+                                unreadMessagesCount: number;
+                                needsReply: boolean;
+                                serviceWindow: {
+                                    hasInbound: boolean;
+                                    isOpen: boolean;
+                                    expiresAt: string | null;
+                                    remainingSeconds: number;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conversation detail, lead context, service window, and cursor-paginated messages */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            serverNow: string;
+                            isDemoMode: boolean;
+                            conversation: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                channel: "whatsapp" | "instagram" | "messenger";
+                                /** @enum {string} */
+                                adapterMode: "live" | "simulated" | "not_connected";
+                                /** @enum {string} */
+                                status: "open" | "closed";
+                                /** Format: uuid */
+                                leadId: string | null;
+                                leadName: string | null;
+                                /** @enum {string|null} */
+                                leadStage: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost" | null;
+                                contact: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    fullName: string;
+                                    phone: string | null;
+                                    email: string | null;
+                                    isMasked: boolean;
+                                    isDemoSeed: boolean;
+                                };
+                                assignedUserId: string | null;
+                                assignedUserName: string | null;
+                                lastInboundAt: string | null;
+                                lastMessageAt: string;
+                                lastMessagePreview: string | null;
+                                /** @enum {string|null} */
+                                lastMessageDirection: "inbound" | "outbound" | "internal_note" | null;
+                                unreadMessagesCount: number;
+                                needsReply: boolean;
+                                serviceWindow: {
+                                    hasInbound: boolean;
+                                    isOpen: boolean;
+                                    expiresAt: string | null;
+                                    remainingSeconds: number;
+                                };
+                            };
+                            leadContext: {
+                                /** Format: uuid */
+                                leadId: string;
+                                fullName: string;
+                                /** @enum {string} */
+                                stage: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost";
+                                lostReason: string | null;
+                                score: number;
+                                /** @enum {string} */
+                                scoreBand: "hot" | "warm" | "cold";
+                                scoreReasons: string[];
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                locality: string | null;
+                                /** @enum {string} */
+                                preferredLanguage: "en" | "kn" | "hi";
+                                budgetMinInr: number | null;
+                                budgetMaxInr: number | null;
+                                source: string;
+                                /** Format: uuid */
+                                projectId: string | null;
+                                projectName: string | null;
+                                /** @enum {string|null} */
+                                projectReraStatus: "registered" | "not_applicable" | null;
+                                projectReraNumber: string | null;
+                                projectReraDeclaration: string | null;
+                                campaignName: string | null;
+                                utmSummary: string | null;
+                                /** @enum {string} */
+                                consentStatus: "granted" | "legacy_unverified" | "revoked" | "missing";
+                                marketingConsentAllowed: boolean;
+                                marketingConsentReason: string | null;
+                                enquiryConsentAllowed: boolean;
+                                enquiryConsentReason: string | null;
+                                heldPlots: {
+                                    /** Format: uuid */
+                                    holdId: string;
+                                    assetLabel: string;
+                                    expiresAt: string;
+                                }[];
+                                interestedPlots: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    plotNumber: string;
+                                    areaSqft: number;
+                                    status: string;
+                                }[];
+                                tasks: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                    taskType: string;
+                                    status: string;
+                                    dueAt: string;
+                                    assignedToName: string | null;
+                                }[];
+                            } | null;
+                            messages: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                conversationId: string;
+                                /** @enum {string} */
+                                channel: "whatsapp" | "instagram" | "messenger";
+                                /** @enum {string} */
+                                direction: "inbound" | "outbound" | "internal_note";
+                                /** @enum {string} */
+                                kind: "text" | "template" | "internal_note" | "system";
+                                /** @enum {string} */
+                                status: "queued" | "sent" | "delivered" | "read" | "failed";
+                                body: string;
+                                /** Format: uuid */
+                                templateId: string | null;
+                                templateName: string | null;
+                                renderedVariables: {
+                                    [key: string]: unknown;
+                                } | null;
+                                providerMessageId: string | null;
+                                clientMessageId: string | null;
+                                errorCode: string | null;
+                                errorMessage: string | null;
+                                sentByUserId: string | null;
+                                sentByUserName: string | null;
+                                isSimulated: boolean;
+                                sentAt: string | null;
+                                deliveredAt: string | null;
+                                readAt: string | null;
+                                createdAt: string;
+                            }[];
+                            nextMessageCursor: string | null;
+                            hasMoreMessages: boolean;
+                            assignableUsers: {
+                                id: string;
+                                name: string;
+                                role: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/leads/{leadId}/conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fetch or initialize conversation thread for a lead detail view */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    leadId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            serverNow: string;
+                            isDemoMode: boolean;
+                            conversation: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                channel: "whatsapp" | "instagram" | "messenger";
+                                /** @enum {string} */
+                                adapterMode: "live" | "simulated" | "not_connected";
+                                /** @enum {string} */
+                                status: "open" | "closed";
+                                /** Format: uuid */
+                                leadId: string | null;
+                                leadName: string | null;
+                                /** @enum {string|null} */
+                                leadStage: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost" | null;
+                                contact: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    fullName: string;
+                                    phone: string | null;
+                                    email: string | null;
+                                    isMasked: boolean;
+                                    isDemoSeed: boolean;
+                                };
+                                assignedUserId: string | null;
+                                assignedUserName: string | null;
+                                lastInboundAt: string | null;
+                                lastMessageAt: string;
+                                lastMessagePreview: string | null;
+                                /** @enum {string|null} */
+                                lastMessageDirection: "inbound" | "outbound" | "internal_note" | null;
+                                unreadMessagesCount: number;
+                                needsReply: boolean;
+                                serviceWindow: {
+                                    hasInbound: boolean;
+                                    isOpen: boolean;
+                                    expiresAt: string | null;
+                                    remainingSeconds: number;
+                                };
+                            };
+                            leadContext: {
+                                /** Format: uuid */
+                                leadId: string;
+                                fullName: string;
+                                /** @enum {string} */
+                                stage: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost";
+                                lostReason: string | null;
+                                score: number;
+                                /** @enum {string} */
+                                scoreBand: "hot" | "warm" | "cold";
+                                scoreReasons: string[];
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                locality: string | null;
+                                /** @enum {string} */
+                                preferredLanguage: "en" | "kn" | "hi";
+                                budgetMinInr: number | null;
+                                budgetMaxInr: number | null;
+                                source: string;
+                                /** Format: uuid */
+                                projectId: string | null;
+                                projectName: string | null;
+                                /** @enum {string|null} */
+                                projectReraStatus: "registered" | "not_applicable" | null;
+                                projectReraNumber: string | null;
+                                projectReraDeclaration: string | null;
+                                campaignName: string | null;
+                                utmSummary: string | null;
+                                /** @enum {string} */
+                                consentStatus: "granted" | "legacy_unverified" | "revoked" | "missing";
+                                marketingConsentAllowed: boolean;
+                                marketingConsentReason: string | null;
+                                enquiryConsentAllowed: boolean;
+                                enquiryConsentReason: string | null;
+                                heldPlots: {
+                                    /** Format: uuid */
+                                    holdId: string;
+                                    assetLabel: string;
+                                    expiresAt: string;
+                                }[];
+                                interestedPlots: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    plotNumber: string;
+                                    areaSqft: number;
+                                    status: string;
+                                }[];
+                                tasks: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    title: string;
+                                    taskType: string;
+                                    status: string;
+                                    dueAt: string;
+                                    assignedToName: string | null;
+                                }[];
+                            } | null;
+                            messages: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                conversationId: string;
+                                /** @enum {string} */
+                                channel: "whatsapp" | "instagram" | "messenger";
+                                /** @enum {string} */
+                                direction: "inbound" | "outbound" | "internal_note";
+                                /** @enum {string} */
+                                kind: "text" | "template" | "internal_note" | "system";
+                                /** @enum {string} */
+                                status: "queued" | "sent" | "delivered" | "read" | "failed";
+                                body: string;
+                                /** Format: uuid */
+                                templateId: string | null;
+                                templateName: string | null;
+                                renderedVariables: {
+                                    [key: string]: unknown;
+                                } | null;
+                                providerMessageId: string | null;
+                                clientMessageId: string | null;
+                                errorCode: string | null;
+                                errorMessage: string | null;
+                                sentByUserId: string | null;
+                                sentByUserName: string | null;
+                                isSimulated: boolean;
+                                sentAt: string | null;
+                                deliveredAt: string | null;
+                                readAt: string | null;
+                                createdAt: string;
+                            }[];
+                            nextMessageCursor: string | null;
+                            hasMoreMessages: boolean;
+                            assignableUsers: {
+                                id: string;
+                                name: string;
+                                role: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/conversations/{id}/messages/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send plain-text reply (enforces 24h window, prior inbound, consent & clientMessageId idempotency) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        body: string;
+                        clientMessageId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            deduplicated: boolean;
+                            message: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                conversationId: string;
+                                /** @enum {string} */
+                                channel: "whatsapp" | "instagram" | "messenger";
+                                /** @enum {string} */
+                                direction: "inbound" | "outbound" | "internal_note";
+                                /** @enum {string} */
+                                kind: "text" | "template" | "internal_note" | "system";
+                                /** @enum {string} */
+                                status: "queued" | "sent" | "delivered" | "read" | "failed";
+                                body: string;
+                                /** Format: uuid */
+                                templateId: string | null;
+                                templateName: string | null;
+                                renderedVariables: {
+                                    [key: string]: unknown;
+                                } | null;
+                                providerMessageId: string | null;
+                                clientMessageId: string | null;
+                                errorCode: string | null;
+                                errorMessage: string | null;
+                                sentByUserId: string | null;
+                                sentByUserName: string | null;
+                                isSimulated: boolean;
+                                sentAt: string | null;
+                                deliveredAt: string | null;
+                                readAt: string | null;
+                                createdAt: string;
+                            };
+                            serviceWindow: {
+                                hasInbound: boolean;
+                                isOpen: boolean;
+                                expiresAt: string | null;
+                                remainingSeconds: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/conversations/{id}/messages/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send approved template message (enforces RERA footer, consent gate & clientMessageId idempotency) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        templateId: string;
+                        /** @default {} */
+                        variables?: {
+                            [key: string]: string;
+                        };
+                        clientMessageId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            deduplicated: boolean;
+                            message: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                conversationId: string;
+                                /** @enum {string} */
+                                channel: "whatsapp" | "instagram" | "messenger";
+                                /** @enum {string} */
+                                direction: "inbound" | "outbound" | "internal_note";
+                                /** @enum {string} */
+                                kind: "text" | "template" | "internal_note" | "system";
+                                /** @enum {string} */
+                                status: "queued" | "sent" | "delivered" | "read" | "failed";
+                                body: string;
+                                /** Format: uuid */
+                                templateId: string | null;
+                                templateName: string | null;
+                                renderedVariables: {
+                                    [key: string]: unknown;
+                                } | null;
+                                providerMessageId: string | null;
+                                clientMessageId: string | null;
+                                errorCode: string | null;
+                                errorMessage: string | null;
+                                sentByUserId: string | null;
+                                sentByUserName: string | null;
+                                isSimulated: boolean;
+                                sentAt: string | null;
+                                deliveredAt: string | null;
+                                readAt: string | null;
+                                createdAt: string;
+                            };
+                            serviceWindow: {
+                                hasInbound: boolean;
+                                isOpen: boolean;
+                                expiresAt: string | null;
+                                remainingSeconds: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/conversations/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add staff-only internal note (never transmitted via channel adapter) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        body: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            message: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                conversationId: string;
+                                /** @enum {string} */
+                                channel: "whatsapp" | "instagram" | "messenger";
+                                /** @enum {string} */
+                                direction: "inbound" | "outbound" | "internal_note";
+                                /** @enum {string} */
+                                kind: "text" | "template" | "internal_note" | "system";
+                                /** @enum {string} */
+                                status: "queued" | "sent" | "delivered" | "read" | "failed";
+                                body: string;
+                                /** Format: uuid */
+                                templateId: string | null;
+                                templateName: string | null;
+                                renderedVariables: {
+                                    [key: string]: unknown;
+                                } | null;
+                                providerMessageId: string | null;
+                                clientMessageId: string | null;
+                                errorCode: string | null;
+                                errorMessage: string | null;
+                                sentByUserId: string | null;
+                                sentByUserName: string | null;
+                                isSimulated: boolean;
+                                sentAt: string | null;
+                                deliveredAt: string | null;
+                                readAt: string | null;
+                                createdAt: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/conversations/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign or unassign conversation (Owner/Manager only, audited) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        assignedUserId: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            assignedUserId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/conversations/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close or reopen conversation (audited) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "open" | "closed";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            /** @enum {string} */
+                            status: "open" | "closed";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/conversations/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark conversation read for current user */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/conversations/{id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create follow-up task for the linked lead from Inbox */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title: string;
+                        description?: string | null;
+                        /** @default follow_up */
+                        taskType?: string;
+                        /** Format: date-time */
+                        dueAt: string;
+                        assignedToId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/conversations/{id}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update linked lead stage from Inbox (enforces Lost/Booked guards) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        stage: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost";
+                        lostReason?: string | null;
+                        lostNote?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/inbox/conversations/{id}/simulate-reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEMO_MODE + Owner only: simulate an inbound customer reply in EN, KN, HI, or Hinglish */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @default en
+                         * @enum {string}
+                         */
+                        language?: "en" | "kn" | "hi" | "hinglish";
+                        body?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            deduplicated: boolean;
+                            message: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                conversationId: string;
+                                /** @enum {string} */
+                                channel: "whatsapp" | "instagram" | "messenger";
+                                /** @enum {string} */
+                                direction: "inbound" | "outbound" | "internal_note";
+                                /** @enum {string} */
+                                kind: "text" | "template" | "internal_note" | "system";
+                                /** @enum {string} */
+                                status: "queued" | "sent" | "delivered" | "read" | "failed";
+                                body: string;
+                                /** Format: uuid */
+                                templateId: string | null;
+                                templateName: string | null;
+                                renderedVariables: {
+                                    [key: string]: unknown;
+                                } | null;
+                                providerMessageId: string | null;
+                                clientMessageId: string | null;
+                                errorCode: string | null;
+                                errorMessage: string | null;
+                                sentByUserId: string | null;
+                                sentByUserName: string | null;
+                                isSimulated: boolean;
+                                sentAt: string | null;
+                                deliveredAt: string | null;
+                                readAt: string | null;
+                                createdAt: string;
+                            };
+                            serviceWindow: {
+                                hasInbound: boolean;
+                                isOpen: boolean;
+                                expiresAt: string | null;
+                                remainingSeconds: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/saved-replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List shared & personal saved quick replies */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                ownerUserId: string | null;
+                                isShared: boolean;
+                                title: string;
+                                body: string;
+                                createdAt: string;
+                                updatedAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create saved reply */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title: string;
+                        body: string;
+                        /** @default false */
+                        isShared?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            ownerUserId: string | null;
+                            isShared: boolean;
+                            title: string;
+                            body: string;
+                            createdAt: string;
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/saved-replies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete saved reply */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update saved reply */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title?: string;
+                        body?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            ownerUserId: string | null;
+                            isShared: boolean;
+                            title: string;
+                            body: string;
+                            createdAt: string;
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/inbox/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List EN/KN WhatsApp & Inbox message templates */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                category: "marketing" | "utility" | "authentication";
+                                /** @enum {string} */
+                                language: "en" | "kn" | "hi";
+                                body: string;
+                                variables: string[];
+                                isReraRequired: boolean;
+                                needsNativeReview: boolean;
+                                providerTemplateName: string | null;
+                                createdAt: string;
+                                updatedAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create message template (Owner/Manager only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @enum {string} */
+                        category: "marketing" | "utility" | "authentication";
+                        /** @enum {string} */
+                        language: "en" | "kn" | "hi";
+                        body: string;
+                        /** @default [] */
+                        variables?: string[];
+                        /** @default false */
+                        isReraRequired?: boolean;
+                        /** @default false */
+                        needsNativeReview?: boolean;
+                        providerTemplateName?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            category: "marketing" | "utility" | "authentication";
+                            /** @enum {string} */
+                            language: "en" | "kn" | "hi";
+                            body: string;
+                            variables: string[];
+                            isReraRequired: boolean;
+                            needsNativeReview: boolean;
+                            providerTemplateName: string | null;
+                            createdAt: string;
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete message template (Owner/Manager only) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update message template (Owner/Manager only) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        /** @enum {string} */
+                        category?: "marketing" | "utility" | "authentication";
+                        /** @enum {string} */
+                        language?: "en" | "kn" | "hi";
+                        body?: string;
+                        /** @default [] */
+                        variables?: string[];
+                        /** @default false */
+                        isReraRequired?: boolean;
+                        /** @default false */
+                        needsNativeReview?: boolean;
+                        providerTemplateName?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            category: "marketing" | "utility" | "authentication";
+                            /** @enum {string} */
+                            language: "en" | "kn" | "hi";
+                            body: string;
+                            variables: string[];
+                            isReraRequired: boolean;
+                            needsNativeReview: boolean;
+                            providerTemplateName: string | null;
+                            createdAt: string;
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/integrations/status": {
         parameters: {
             query?: never;

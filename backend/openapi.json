@@ -19461,6 +19461,3642 @@
         }
       }
     },
+    "/api/inbox/unread-count": {
+      "get": {
+        "summary": "Per-user unread inbox conversation & message counts",
+        "tags": [
+          "Inbox"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unreadConversations": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "unreadMessages": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "unreadConversations",
+                    "unreadMessages"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations": {
+      "get": {
+        "summary": "List conversations with filters, search & cursor pagination",
+        "tags": [
+          "Inbox"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "all",
+              "type": "string",
+              "enum": [
+                "all",
+                "unassigned",
+                "mine",
+                "needs_reply",
+                "unread"
+              ]
+            },
+            "in": "query",
+            "name": "scope",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "whatsapp",
+                "instagram",
+                "messenger"
+              ]
+            },
+            "in": "query",
+            "name": "channel",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "serverNow": {
+                      "type": "string"
+                    },
+                    "totalUnreadConversations": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "nextCursor": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hasMore": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "channel": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "instagram",
+                              "messenger"
+                            ]
+                          },
+                          "adapterMode": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "simulated",
+                              "not_connected"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "closed"
+                            ]
+                          },
+                          "leadId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "leadName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "leadStage": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "new",
+                              "contacted",
+                              "qualified",
+                              "visit_scheduled",
+                              "visited",
+                              "negotiation",
+                              "booked",
+                              "lost"
+                            ]
+                          },
+                          "contact": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "fullName": {
+                                "type": "string"
+                              },
+                              "phone": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "email": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "isMasked": {
+                                "type": "boolean"
+                              },
+                              "isDemoSeed": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "fullName",
+                              "phone",
+                              "email",
+                              "isMasked",
+                              "isDemoSeed"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "assignedUserId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "assignedUserName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "lastInboundAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "lastMessageAt": {
+                            "type": "string"
+                          },
+                          "lastMessagePreview": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "lastMessageDirection": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "inbound",
+                              "outbound",
+                              "internal_note"
+                            ]
+                          },
+                          "unreadMessagesCount": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "needsReply": {
+                            "type": "boolean"
+                          },
+                          "serviceWindow": {
+                            "type": "object",
+                            "properties": {
+                              "hasInbound": {
+                                "type": "boolean"
+                              },
+                              "isOpen": {
+                                "type": "boolean"
+                              },
+                              "expiresAt": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "remainingSeconds": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "hasInbound",
+                              "isOpen",
+                              "expiresAt",
+                              "remainingSeconds"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "channel",
+                          "adapterMode",
+                          "status",
+                          "leadId",
+                          "leadName",
+                          "leadStage",
+                          "contact",
+                          "assignedUserId",
+                          "assignedUserName",
+                          "lastInboundAt",
+                          "lastMessageAt",
+                          "lastMessagePreview",
+                          "lastMessageDirection",
+                          "unreadMessagesCount",
+                          "needsReply",
+                          "serviceWindow"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "serverNow",
+                    "totalUnreadConversations",
+                    "nextCursor",
+                    "hasMore",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations/{id}": {
+      "get": {
+        "summary": "Conversation detail, lead context, service window, and cursor-paginated messages",
+        "tags": [
+          "Inbox"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "serverNow": {
+                      "type": "string"
+                    },
+                    "isDemoMode": {
+                      "type": "boolean"
+                    },
+                    "conversation": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "instagram",
+                            "messenger"
+                          ]
+                        },
+                        "adapterMode": {
+                          "type": "string",
+                          "enum": [
+                            "live",
+                            "simulated",
+                            "not_connected"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "closed"
+                          ]
+                        },
+                        "leadId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "leadName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "leadStage": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "new",
+                            "contacted",
+                            "qualified",
+                            "visit_scheduled",
+                            "visited",
+                            "negotiation",
+                            "booked",
+                            "lost"
+                          ]
+                        },
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "fullName": {
+                              "type": "string"
+                            },
+                            "phone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "email": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "isMasked": {
+                              "type": "boolean"
+                            },
+                            "isDemoSeed": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "fullName",
+                            "phone",
+                            "email",
+                            "isMasked",
+                            "isDemoSeed"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "assignedUserId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "assignedUserName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastInboundAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastMessageAt": {
+                          "type": "string"
+                        },
+                        "lastMessagePreview": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastMessageDirection": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "inbound",
+                            "outbound",
+                            "internal_note"
+                          ]
+                        },
+                        "unreadMessagesCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "needsReply": {
+                          "type": "boolean"
+                        },
+                        "serviceWindow": {
+                          "type": "object",
+                          "properties": {
+                            "hasInbound": {
+                              "type": "boolean"
+                            },
+                            "isOpen": {
+                              "type": "boolean"
+                            },
+                            "expiresAt": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "remainingSeconds": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "hasInbound",
+                            "isOpen",
+                            "expiresAt",
+                            "remainingSeconds"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "channel",
+                        "adapterMode",
+                        "status",
+                        "leadId",
+                        "leadName",
+                        "leadStage",
+                        "contact",
+                        "assignedUserId",
+                        "assignedUserName",
+                        "lastInboundAt",
+                        "lastMessageAt",
+                        "lastMessagePreview",
+                        "lastMessageDirection",
+                        "unreadMessagesCount",
+                        "needsReply",
+                        "serviceWindow"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "leadContext": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "leadId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "fullName": {
+                          "type": "string"
+                        },
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "new",
+                            "contacted",
+                            "qualified",
+                            "visit_scheduled",
+                            "visited",
+                            "negotiation",
+                            "booked",
+                            "lost"
+                          ]
+                        },
+                        "lostReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "scoreBand": {
+                          "type": "string",
+                          "enum": [
+                            "hot",
+                            "warm",
+                            "cold"
+                          ]
+                        },
+                        "scoreReasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "locality": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "preferredLanguage": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "kn",
+                            "hi"
+                          ]
+                        },
+                        "budgetMinInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "budgetMaxInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "projectName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectReraStatus": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "registered",
+                            "not_applicable"
+                          ]
+                        },
+                        "projectReraNumber": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectReraDeclaration": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmSummary": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "consentStatus": {
+                          "type": "string",
+                          "enum": [
+                            "granted",
+                            "legacy_unverified",
+                            "revoked",
+                            "missing"
+                          ]
+                        },
+                        "marketingConsentAllowed": {
+                          "type": "boolean"
+                        },
+                        "marketingConsentReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "enquiryConsentAllowed": {
+                          "type": "boolean"
+                        },
+                        "enquiryConsentReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "heldPlots": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "holdId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "assetLabel": {
+                                "type": "string"
+                              },
+                              "expiresAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "holdId",
+                              "assetLabel",
+                              "expiresAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "interestedPlots": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "plotNumber": {
+                                "type": "string"
+                              },
+                              "areaSqft": {
+                                "type": "number"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "plotNumber",
+                              "areaSqft",
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "tasks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "taskType": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "dueAt": {
+                                "type": "string"
+                              },
+                              "assignedToName": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "taskType",
+                              "status",
+                              "dueAt",
+                              "assignedToName"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "leadId",
+                        "fullName",
+                        "stage",
+                        "lostReason",
+                        "score",
+                        "scoreBand",
+                        "scoreReasons",
+                        "ownerId",
+                        "ownerName",
+                        "locality",
+                        "preferredLanguage",
+                        "budgetMinInr",
+                        "budgetMaxInr",
+                        "source",
+                        "projectId",
+                        "projectName",
+                        "projectReraStatus",
+                        "projectReraNumber",
+                        "projectReraDeclaration",
+                        "campaignName",
+                        "utmSummary",
+                        "consentStatus",
+                        "marketingConsentAllowed",
+                        "marketingConsentReason",
+                        "enquiryConsentAllowed",
+                        "enquiryConsentReason",
+                        "heldPlots",
+                        "interestedPlots",
+                        "tasks"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "conversationId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "channel": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "instagram",
+                              "messenger"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "inbound",
+                              "outbound",
+                              "internal_note"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "text",
+                              "template",
+                              "internal_note",
+                              "system"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "queued",
+                              "sent",
+                              "delivered",
+                              "read",
+                              "failed"
+                            ]
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "templateId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "templateName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "renderedVariables": {
+                            "nullable": true,
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "providerMessageId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "clientMessageId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "errorCode": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "errorMessage": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "sentByUserId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "sentByUserName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "isSimulated": {
+                            "type": "boolean"
+                          },
+                          "sentAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "deliveredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "readAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "conversationId",
+                          "channel",
+                          "direction",
+                          "kind",
+                          "status",
+                          "body",
+                          "templateId",
+                          "templateName",
+                          "renderedVariables",
+                          "providerMessageId",
+                          "clientMessageId",
+                          "errorCode",
+                          "errorMessage",
+                          "sentByUserId",
+                          "sentByUserName",
+                          "isSimulated",
+                          "sentAt",
+                          "deliveredAt",
+                          "readAt",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextMessageCursor": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hasMoreMessages": {
+                      "type": "boolean"
+                    },
+                    "assignableUsers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "role"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "serverNow",
+                    "isDemoMode",
+                    "conversation",
+                    "leadContext",
+                    "messages",
+                    "nextMessageCursor",
+                    "hasMoreMessages",
+                    "assignableUsers"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/leads/{leadId}/conversation": {
+      "get": {
+        "summary": "Fetch or initialize conversation thread for a lead detail view",
+        "tags": [
+          "Inbox"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "in": "query",
+            "name": "cursor",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "leadId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "serverNow": {
+                      "type": "string"
+                    },
+                    "isDemoMode": {
+                      "type": "boolean"
+                    },
+                    "conversation": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "instagram",
+                            "messenger"
+                          ]
+                        },
+                        "adapterMode": {
+                          "type": "string",
+                          "enum": [
+                            "live",
+                            "simulated",
+                            "not_connected"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "open",
+                            "closed"
+                          ]
+                        },
+                        "leadId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "leadName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "leadStage": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "new",
+                            "contacted",
+                            "qualified",
+                            "visit_scheduled",
+                            "visited",
+                            "negotiation",
+                            "booked",
+                            "lost"
+                          ]
+                        },
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "fullName": {
+                              "type": "string"
+                            },
+                            "phone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "email": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "isMasked": {
+                              "type": "boolean"
+                            },
+                            "isDemoSeed": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "fullName",
+                            "phone",
+                            "email",
+                            "isMasked",
+                            "isDemoSeed"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "assignedUserId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "assignedUserName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastInboundAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastMessageAt": {
+                          "type": "string"
+                        },
+                        "lastMessagePreview": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastMessageDirection": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "inbound",
+                            "outbound",
+                            "internal_note"
+                          ]
+                        },
+                        "unreadMessagesCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "needsReply": {
+                          "type": "boolean"
+                        },
+                        "serviceWindow": {
+                          "type": "object",
+                          "properties": {
+                            "hasInbound": {
+                              "type": "boolean"
+                            },
+                            "isOpen": {
+                              "type": "boolean"
+                            },
+                            "expiresAt": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "remainingSeconds": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "hasInbound",
+                            "isOpen",
+                            "expiresAt",
+                            "remainingSeconds"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "channel",
+                        "adapterMode",
+                        "status",
+                        "leadId",
+                        "leadName",
+                        "leadStage",
+                        "contact",
+                        "assignedUserId",
+                        "assignedUserName",
+                        "lastInboundAt",
+                        "lastMessageAt",
+                        "lastMessagePreview",
+                        "lastMessageDirection",
+                        "unreadMessagesCount",
+                        "needsReply",
+                        "serviceWindow"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "leadContext": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "leadId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "fullName": {
+                          "type": "string"
+                        },
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "new",
+                            "contacted",
+                            "qualified",
+                            "visit_scheduled",
+                            "visited",
+                            "negotiation",
+                            "booked",
+                            "lost"
+                          ]
+                        },
+                        "lostReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "scoreBand": {
+                          "type": "string",
+                          "enum": [
+                            "hot",
+                            "warm",
+                            "cold"
+                          ]
+                        },
+                        "scoreReasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "locality": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "preferredLanguage": {
+                          "type": "string",
+                          "enum": [
+                            "en",
+                            "kn",
+                            "hi"
+                          ]
+                        },
+                        "budgetMinInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "budgetMaxInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "projectName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectReraStatus": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "registered",
+                            "not_applicable"
+                          ]
+                        },
+                        "projectReraNumber": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectReraDeclaration": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmSummary": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "consentStatus": {
+                          "type": "string",
+                          "enum": [
+                            "granted",
+                            "legacy_unverified",
+                            "revoked",
+                            "missing"
+                          ]
+                        },
+                        "marketingConsentAllowed": {
+                          "type": "boolean"
+                        },
+                        "marketingConsentReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "enquiryConsentAllowed": {
+                          "type": "boolean"
+                        },
+                        "enquiryConsentReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "heldPlots": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "holdId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "assetLabel": {
+                                "type": "string"
+                              },
+                              "expiresAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "holdId",
+                              "assetLabel",
+                              "expiresAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "interestedPlots": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "plotNumber": {
+                                "type": "string"
+                              },
+                              "areaSqft": {
+                                "type": "number"
+                              },
+                              "status": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "plotNumber",
+                              "areaSqft",
+                              "status"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "tasks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "taskType": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "dueAt": {
+                                "type": "string"
+                              },
+                              "assignedToName": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title",
+                              "taskType",
+                              "status",
+                              "dueAt",
+                              "assignedToName"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "leadId",
+                        "fullName",
+                        "stage",
+                        "lostReason",
+                        "score",
+                        "scoreBand",
+                        "scoreReasons",
+                        "ownerId",
+                        "ownerName",
+                        "locality",
+                        "preferredLanguage",
+                        "budgetMinInr",
+                        "budgetMaxInr",
+                        "source",
+                        "projectId",
+                        "projectName",
+                        "projectReraStatus",
+                        "projectReraNumber",
+                        "projectReraDeclaration",
+                        "campaignName",
+                        "utmSummary",
+                        "consentStatus",
+                        "marketingConsentAllowed",
+                        "marketingConsentReason",
+                        "enquiryConsentAllowed",
+                        "enquiryConsentReason",
+                        "heldPlots",
+                        "interestedPlots",
+                        "tasks"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "conversationId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "channel": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "instagram",
+                              "messenger"
+                            ]
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "inbound",
+                              "outbound",
+                              "internal_note"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "text",
+                              "template",
+                              "internal_note",
+                              "system"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "queued",
+                              "sent",
+                              "delivered",
+                              "read",
+                              "failed"
+                            ]
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "templateId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "templateName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "renderedVariables": {
+                            "nullable": true,
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "providerMessageId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "clientMessageId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "errorCode": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "errorMessage": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "sentByUserId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "sentByUserName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "isSimulated": {
+                            "type": "boolean"
+                          },
+                          "sentAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "deliveredAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "readAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "conversationId",
+                          "channel",
+                          "direction",
+                          "kind",
+                          "status",
+                          "body",
+                          "templateId",
+                          "templateName",
+                          "renderedVariables",
+                          "providerMessageId",
+                          "clientMessageId",
+                          "errorCode",
+                          "errorMessage",
+                          "sentByUserId",
+                          "sentByUserName",
+                          "isSimulated",
+                          "sentAt",
+                          "deliveredAt",
+                          "readAt",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextMessageCursor": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "hasMoreMessages": {
+                      "type": "boolean"
+                    },
+                    "assignableUsers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "role"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "serverNow",
+                    "isDemoMode",
+                    "conversation",
+                    "leadContext",
+                    "messages",
+                    "nextMessageCursor",
+                    "hasMoreMessages",
+                    "assignableUsers"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations/{id}/messages/text": {
+      "post": {
+        "summary": "Send plain-text reply (enforces 24h window, prior inbound, consent & clientMessageId idempotency)",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "clientMessageId": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deduplicated": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "conversationId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "instagram",
+                            "messenger"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "inbound",
+                            "outbound",
+                            "internal_note"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "template",
+                            "internal_note",
+                            "system"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "queued",
+                            "sent",
+                            "delivered",
+                            "read",
+                            "failed"
+                          ]
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "templateId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "templateName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "renderedVariables": {
+                          "nullable": true,
+                          "type": "object",
+                          "additionalProperties": {}
+                        },
+                        "providerMessageId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "clientMessageId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "errorCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "errorMessage": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sentByUserId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sentByUserName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "isSimulated": {
+                          "type": "boolean"
+                        },
+                        "sentAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "deliveredAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "readAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "conversationId",
+                        "channel",
+                        "direction",
+                        "kind",
+                        "status",
+                        "body",
+                        "templateId",
+                        "templateName",
+                        "renderedVariables",
+                        "providerMessageId",
+                        "clientMessageId",
+                        "errorCode",
+                        "errorMessage",
+                        "sentByUserId",
+                        "sentByUserName",
+                        "isSimulated",
+                        "sentAt",
+                        "deliveredAt",
+                        "readAt",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "serviceWindow": {
+                      "type": "object",
+                      "properties": {
+                        "hasInbound": {
+                          "type": "boolean"
+                        },
+                        "isOpen": {
+                          "type": "boolean"
+                        },
+                        "expiresAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "remainingSeconds": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "hasInbound",
+                        "isOpen",
+                        "expiresAt",
+                        "remainingSeconds"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "deduplicated",
+                    "message",
+                    "serviceWindow"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations/{id}/messages/template": {
+      "post": {
+        "summary": "Send approved template message (enforces RERA footer, consent gate & clientMessageId idempotency)",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templateId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "variables": {
+                    "default": {},
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "clientMessageId": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "templateId"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deduplicated": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "conversationId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "instagram",
+                            "messenger"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "inbound",
+                            "outbound",
+                            "internal_note"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "template",
+                            "internal_note",
+                            "system"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "queued",
+                            "sent",
+                            "delivered",
+                            "read",
+                            "failed"
+                          ]
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "templateId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "templateName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "renderedVariables": {
+                          "nullable": true,
+                          "type": "object",
+                          "additionalProperties": {}
+                        },
+                        "providerMessageId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "clientMessageId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "errorCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "errorMessage": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sentByUserId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sentByUserName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "isSimulated": {
+                          "type": "boolean"
+                        },
+                        "sentAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "deliveredAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "readAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "conversationId",
+                        "channel",
+                        "direction",
+                        "kind",
+                        "status",
+                        "body",
+                        "templateId",
+                        "templateName",
+                        "renderedVariables",
+                        "providerMessageId",
+                        "clientMessageId",
+                        "errorCode",
+                        "errorMessage",
+                        "sentByUserId",
+                        "sentByUserName",
+                        "isSimulated",
+                        "sentAt",
+                        "deliveredAt",
+                        "readAt",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "serviceWindow": {
+                      "type": "object",
+                      "properties": {
+                        "hasInbound": {
+                          "type": "boolean"
+                        },
+                        "isOpen": {
+                          "type": "boolean"
+                        },
+                        "expiresAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "remainingSeconds": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "hasInbound",
+                        "isOpen",
+                        "expiresAt",
+                        "remainingSeconds"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "deduplicated",
+                    "message",
+                    "serviceWindow"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations/{id}/notes": {
+      "post": {
+        "summary": "Add staff-only internal note (never transmitted via channel adapter)",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "conversationId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "instagram",
+                            "messenger"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "inbound",
+                            "outbound",
+                            "internal_note"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "template",
+                            "internal_note",
+                            "system"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "queued",
+                            "sent",
+                            "delivered",
+                            "read",
+                            "failed"
+                          ]
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "templateId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "templateName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "renderedVariables": {
+                          "nullable": true,
+                          "type": "object",
+                          "additionalProperties": {}
+                        },
+                        "providerMessageId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "clientMessageId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "errorCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "errorMessage": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sentByUserId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sentByUserName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "isSimulated": {
+                          "type": "boolean"
+                        },
+                        "sentAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "deliveredAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "readAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "conversationId",
+                        "channel",
+                        "direction",
+                        "kind",
+                        "status",
+                        "body",
+                        "templateId",
+                        "templateName",
+                        "renderedVariables",
+                        "providerMessageId",
+                        "clientMessageId",
+                        "errorCode",
+                        "errorMessage",
+                        "sentByUserId",
+                        "sentByUserName",
+                        "isSimulated",
+                        "sentAt",
+                        "deliveredAt",
+                        "readAt",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations/{id}/assign": {
+      "post": {
+        "summary": "Assign or unassign conversation (Owner/Manager only, audited)",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assignedUserId": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "assignedUserId"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "assignedUserId": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "assignedUserId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations/{id}/status": {
+      "post": {
+        "summary": "Close or reopen conversation (audited)",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "closed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations/{id}/read": {
+      "post": {
+        "summary": "Mark conversation read for current user",
+        "tags": [
+          "Inbox"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations/{id}/tasks": {
+      "post": {
+        "summary": "Create follow-up task for the linked lead from Inbox",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "taskType": {
+                    "default": "follow_up",
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "assignedToId": {
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "dueAt"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations/{id}/stage": {
+      "patch": {
+        "summary": "Update linked lead stage from Inbox (enforces Lost/Booked guards)",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "contacted",
+                      "qualified",
+                      "visit_scheduled",
+                      "visited",
+                      "negotiation",
+                      "booked",
+                      "lost"
+                    ]
+                  },
+                  "lostReason": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "lostNote": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/conversations/{id}/simulate-reply": {
+      "post": {
+        "summary": "DEMO_MODE + Owner only: simulate an inbound customer reply in EN, KN, HI, or Hinglish",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "language": {
+                    "default": "en",
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "kn",
+                      "hi",
+                      "hinglish"
+                    ]
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deduplicated": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "conversationId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "instagram",
+                            "messenger"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "inbound",
+                            "outbound",
+                            "internal_note"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "template",
+                            "internal_note",
+                            "system"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "queued",
+                            "sent",
+                            "delivered",
+                            "read",
+                            "failed"
+                          ]
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "templateId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "templateName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "renderedVariables": {
+                          "nullable": true,
+                          "type": "object",
+                          "additionalProperties": {}
+                        },
+                        "providerMessageId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "clientMessageId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "errorCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "errorMessage": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sentByUserId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sentByUserName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "isSimulated": {
+                          "type": "boolean"
+                        },
+                        "sentAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "deliveredAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "readAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "conversationId",
+                        "channel",
+                        "direction",
+                        "kind",
+                        "status",
+                        "body",
+                        "templateId",
+                        "templateName",
+                        "renderedVariables",
+                        "providerMessageId",
+                        "clientMessageId",
+                        "errorCode",
+                        "errorMessage",
+                        "sentByUserId",
+                        "sentByUserName",
+                        "isSimulated",
+                        "sentAt",
+                        "deliveredAt",
+                        "readAt",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "serviceWindow": {
+                      "type": "object",
+                      "properties": {
+                        "hasInbound": {
+                          "type": "boolean"
+                        },
+                        "isOpen": {
+                          "type": "boolean"
+                        },
+                        "expiresAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "remainingSeconds": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "hasInbound",
+                        "isOpen",
+                        "expiresAt",
+                        "remainingSeconds"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "deduplicated",
+                    "message",
+                    "serviceWindow"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/saved-replies": {
+      "get": {
+        "summary": "List shared & personal saved quick replies",
+        "tags": [
+          "Inbox"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "ownerUserId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "isShared": {
+                            "type": "boolean"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "ownerUserId",
+                          "isShared",
+                          "title",
+                          "body",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create saved reply",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 4096
+                  },
+                  "isShared": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "title",
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "ownerUserId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "isShared": {
+                      "type": "boolean"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "ownerUserId",
+                    "isShared",
+                    "title",
+                    "body",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/saved-replies/{id}": {
+      "patch": {
+        "summary": "Update saved reply",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 4096
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "ownerUserId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "isShared": {
+                      "type": "boolean"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "ownerUserId",
+                    "isShared",
+                    "title",
+                    "body",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete saved reply",
+        "tags": [
+          "Inbox"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/templates": {
+      "get": {
+        "summary": "List EN/KN WhatsApp & Inbox message templates",
+        "tags": [
+          "Inbox"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string",
+                            "enum": [
+                              "marketing",
+                              "utility",
+                              "authentication"
+                            ]
+                          },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "en",
+                              "kn",
+                              "hi"
+                            ]
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "variables": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "isReraRequired": {
+                            "type": "boolean"
+                          },
+                          "needsNativeReview": {
+                            "type": "boolean"
+                          },
+                          "providerTemplateName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "category",
+                          "language",
+                          "body",
+                          "variables",
+                          "isReraRequired",
+                          "needsNativeReview",
+                          "providerTemplateName",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create message template (Owner/Manager only)",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "marketing",
+                      "utility",
+                      "authentication"
+                    ]
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "kn",
+                      "hi"
+                    ]
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 1024
+                  },
+                  "variables": {
+                    "default": [],
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "isReraRequired": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "needsNativeReview": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "providerTemplateName": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "name",
+                  "category",
+                  "language",
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "marketing",
+                        "utility",
+                        "authentication"
+                      ]
+                    },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "kn",
+                        "hi"
+                      ]
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "variables": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "isReraRequired": {
+                      "type": "boolean"
+                    },
+                    "needsNativeReview": {
+                      "type": "boolean"
+                    },
+                    "providerTemplateName": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "category",
+                    "language",
+                    "body",
+                    "variables",
+                    "isReraRequired",
+                    "needsNativeReview",
+                    "providerTemplateName",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inbox/templates/{id}": {
+      "patch": {
+        "summary": "Update message template (Owner/Manager only)",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "marketing",
+                      "utility",
+                      "authentication"
+                    ]
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "kn",
+                      "hi"
+                    ]
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 1024
+                  },
+                  "variables": {
+                    "default": [],
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    }
+                  },
+                  "isReraRequired": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "needsNativeReview": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "providerTemplateName": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "marketing",
+                        "utility",
+                        "authentication"
+                      ]
+                    },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "kn",
+                        "hi"
+                      ]
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "variables": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "isReraRequired": {
+                      "type": "boolean"
+                    },
+                    "needsNativeReview": {
+                      "type": "boolean"
+                    },
+                    "providerTemplateName": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "category",
+                    "language",
+                    "body",
+                    "variables",
+                    "isReraRequired",
+                    "needsNativeReview",
+                    "providerTemplateName",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete message template (Owner/Manager only)",
+        "tags": [
+          "Inbox"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/integrations/status": {
       "get": {
         "summary": "Integration hub status cards from adapter mode() + 7-day counts",

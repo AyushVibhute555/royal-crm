@@ -77,6 +77,11 @@ export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
       "Invalid environment configuration: META_CAPI_MODE=live is refused in M4b; set META_CAPI_MODE=simulated.",
     );
   }
+  if (data.WHATSAPP_MODE === "live") {
+    throw new Error(
+      "Invalid environment configuration: WHATSAPP_MODE=live is refused in M5a (live WhatsApp Cloud API arrives in M5b); set WHATSAPP_MODE=simulated.",
+    );
+  }
   const webhooksEnabled =
     data.WEBHOOKS_ENABLED !== undefined
       ? data.WEBHOOKS_ENABLED === "true" || data.WEBHOOKS_ENABLED === "1"

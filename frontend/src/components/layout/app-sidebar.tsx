@@ -8,6 +8,7 @@ import { canAccessRoute, type UserRole } from "@/lib/permissions";
 import { BrandLogo } from "./brand-logo";
 import { CRM_NAV_GROUPS } from "./nav-config";
 import { Button } from "@/components/ui/button";
+import { useInboxUnreadCountQuery } from "@/features/inbox/queries";
 import {
   Tooltip,
   TooltipContent,
@@ -30,6 +31,8 @@ export function SidebarNavContent({
   showCollapseButton = false,
 }: SidebarNavContentProps) {
   const pathname = usePathname();
+  const unreadQuery = useInboxUnreadCountQuery(role !== "marketing");
+  const inboxUnreadCount = unreadQuery.data?.unreadConversations ?? 0;
 
   const visibleGroups = CRM_NAV_GROUPS.map((group) => ({
     ...group,
@@ -123,11 +126,18 @@ export function SidebarNavContent({
                     {!collapsed && (
                       <>
                         <span className="flex-1 truncate">{item.title}</span>
-                        {item.badge && (
+                        {item.href === "/inbox" && inboxUnreadCount > 0 ? (
+                          <span
+                            className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground"
+                            data-testid="sidebar-inbox-unread-badge"
+                          >
+                            {inboxUnreadCount}
+                          </span>
+                        ) : item.badge ? (
                           <span className="rounded bg-accent/20 px-1.5 py-0.5 text-[10px] font-medium text-accent">
                             {item.badge}
                           </span>
-                        )}
+                        ) : null}
                       </>
                     )}
                   </Link>

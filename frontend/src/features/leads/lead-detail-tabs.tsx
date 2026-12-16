@@ -7,7 +7,6 @@ import {
   Clock,
   Lock,
   MapPin,
-  MessageSquare,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -19,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NativeSelect, Textarea } from "@/components/ui/textarea";
 import { LeadBookingsAndDocsCard } from "@/features/bookings/lead-documents-card";
+import { LeadConversationTab } from "@/features/inbox/lead-conversation-tab";
 import type { LeadDetailResponse } from "@/lib/api-client";
 import { formatIndianCompact } from "@/lib/format";
 import { useHoldCountdown } from "@/lib/units";
@@ -70,6 +70,7 @@ function HeldUnitRow({
 
 interface LeadDetailTabsProps {
   detail: LeadDetailResponse;
+  userRole?: string;
   onOpenCostSheet?: () => void;
 }
 
@@ -85,6 +86,7 @@ function formatDateTimeIN(iso: string): string {
 
 export function LeadDetailTabs({
   detail,
+  userRole,
   onOpenCostSheet,
 }: LeadDetailTabsProps) {
   const { lead } = detail;
@@ -339,16 +341,10 @@ export function LeadDetailTabs({
       </TabsContent>
 
       <TabsContent value="conversation">
-        <div className="rounded-md border border-dashed border-border bg-muted/20 p-6 text-center text-sm">
-          <MessageSquare className="mx-auto mb-2 h-6 w-6 text-muted-foreground" />
-          <div className="font-medium text-foreground">
-            WhatsApp &amp; Meta Inbox arrives in M3
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Two-way WhatsApp conversations, templates, and consent history for
-            this buyer will render here in the next milestone.
-          </p>
-        </div>
+        <LeadConversationTab
+          leadId={lead.id}
+          userRole={userRole ?? "agent"}
+        />
       </TabsContent>
 
       <TabsContent value="tasks" className="space-y-4">

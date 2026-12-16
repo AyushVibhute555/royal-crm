@@ -132,6 +132,18 @@ export const templateCategoryEnum = pgEnum("template_category", [
   "authentication",
 ]);
 
+export const conversationStatusEnum = pgEnum("conversation_status", [
+  "open",
+  "closed",
+]);
+
+export const messageKindEnum = pgEnum("message_kind", [
+  "text",
+  "template",
+  "internal_note",
+  "system",
+]);
+
 export const taskStatusEnum = pgEnum("task_status", [
   "open",
   "completed",

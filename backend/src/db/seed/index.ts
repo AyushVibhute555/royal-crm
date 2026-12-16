@@ -9,6 +9,7 @@ import {
   capiEvents,
   consentRecords,
   contactIdentities,
+  conversationReads,
   conversations,
   creatives,
   documents,
@@ -24,6 +25,7 @@ import {
   messageTemplates,
   notifications,
   payments,
+  savedReplies,
   savedViews,
   scheduledJobs,
   settings,
@@ -68,6 +70,8 @@ async function clearOrgDemoDomainData(orgId: string) {
   await db.delete(siteVisits).where(eq(siteVisits.orgId, orgId));
   await db.delete(eventRegistrations).where(eq(eventRegistrations.orgId, orgId));
   await db.delete(events).where(eq(events.orgId, orgId));
+  await db.delete(conversationReads).where(eq(conversationReads.orgId, orgId));
+  await db.delete(savedReplies).where(eq(savedReplies.orgId, orgId));
   await db.delete(messages).where(eq(messages.orgId, orgId));
   await db.delete(messageTemplates).where(eq(messageTemplates.orgId, orgId));
   await db.delete(conversations).where(eq(conversations.orgId, orgId));
@@ -148,6 +152,7 @@ export async function runDemoSeed() {
   const inboxResult = await seedInboxAndTemplates(
     db,
     usersResult.orgId,
+    usersResult,
     leadsResult,
     rng,
     seedAnchor,
@@ -205,6 +210,9 @@ export async function runDemoSeed() {
     installments: Number(instRow?.value ?? 0),
     payments: Number(payRow?.value ?? 0),
     conversations: inboxResult.conversationsCount,
+    messages: inboxResult.messagesCount,
+    templates: inboxResult.templatesCount,
+    savedReplies: inboxResult.savedRepliesCount,
     events: evResult.eventsCount,
     visits: evResult.visitsCount,
     integrationEvents: Number(intEvRow?.value ?? 0),
