@@ -15,6 +15,8 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/royalcrm_ci
       BETTER_AUTH_SECRET: ci-placeholder-secret-at-least-32-chars-long
+      PUBLIC_FORM_SECRET: ci-placeholder-public-form-secret-at-least-32
+      TRUSTED_PROXY_HOPS: "0"
       FRONTEND_URL: http://localhost:3000
       DEMO_MODE: "true"
       WHATSAPP_MODE: simulated
@@ -74,6 +76,8 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/royalcrm_e2e
       BETTER_AUTH_SECRET: ci-e2e-secret-at-least-32-characters-long
+      PUBLIC_FORM_SECRET: ci-e2e-public-form-secret-at-least-32-chars
+      TRUSTED_PROXY_HOPS: "1"
       FRONTEND_URL: http://localhost:3000
       BETTER_AUTH_URL: http://localhost:3000
       BACKEND_URL: http://localhost:4000

@@ -7,6 +7,23 @@ import { Toaster } from "sonner";
 import { Tooltip } from "radix-ui";
 
 export function Providers({ children }: { children: ReactNode }) {
+  return <ThemeWrapper>{children}</ThemeWrapper>;
+}
+
+export function ThemeWrapper({ children }: { children: ReactNode }) {
+  return (
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem
+      disableTransitionOnChange
+    >
+      {children}
+    </ThemeProvider>
+  );
+}
+
+export function CrmProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -21,18 +38,11 @@ export function Providers({ children }: { children: ReactNode }) {
   );
 
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="light"
-      enableSystem
-      disableTransitionOnChange
-    >
-      <QueryClientProvider client={queryClient}>
-        <Tooltip.Provider delayDuration={200}>
-          {children}
-          <Toaster richColors position="bottom-right" closeButton />
-        </Tooltip.Provider>
-      </QueryClientProvider>
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <Tooltip.Provider delayDuration={200}>
+        {children}
+        <Toaster richColors position="bottom-right" closeButton />
+      </Tooltip.Provider>
+    </QueryClientProvider>
   );
 }

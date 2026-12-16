@@ -57,6 +57,20 @@
       "when": 1797416132802,
       "tag": "0007_m3b_bookings_payments_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797418698727,
+      "tag": "0008_consent_purpose",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797418857049,
+      "tag": "0009_m4a_campaigns_landing_pages",
+      "breakpoints": true
     }
   ]
 }

@@ -20,6 +20,7 @@ import {
 } from "./mutations.repository.js";
 import { normalizePhoneE164 } from "./phone.js";
 import {
+  countLeadsSince,
   createSavedViewRow,
   deleteSavedViewRow,
   findLeadDetailById,
@@ -36,6 +37,7 @@ import type {
   createLeadBodySchema,
   createSavedViewBodySchema,
   createTaskBodySchema,
+  leadsSinceQuerySchema,
   listLeadsQuerySchema,
   mergeLeadBodySchema,
   updateLeadBodySchema,
@@ -90,6 +92,7 @@ export async function listLeadsService(
     campaignId: query.campaignId,
     projectId: query.projectId,
     ownerId: query.ownerId,
+    unassigned: query.unassigned,
     locality: query.locality,
     tag: query.tag,
     dateFrom: query.dateFrom,
@@ -1104,4 +1107,24 @@ export async function deleteSavedViewService(
     throw new AuthorizationError("Saved view not found or not owned by you", 404);
   }
   return { ok: true };
+}
+
+export async function getLeadsSinceService(
+  user: AuthUserContext,
+  query: z.infer<typeof leadsSinceQuerySchema>,
+) {
+  const { orgId, ownerOnlyUserId } = assertLeadAccess(user);
+  const since = new Date(query.ts);
+  if (Number.isNaN(since.getTime())) {
+    throw new AuthorizationError("Invalid timestamp parameter", 400);
+  }
+  const newCount = await countLeadsSince({
+    orgId,
+    since,
+    ownerOnlyUserId,
+  });
+  return {
+    count: newCount,
+    serverNow: new Date().toISOString(),
+  };
 }

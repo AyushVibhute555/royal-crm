@@ -10,6 +10,7 @@ describe("demo seed guards and determinism", () => {
     const env = parseEnv({
       DATABASE_URL: "postgresql://user:pass@localhost:5432/royalcrm",
       BETTER_AUTH_SECRET: "a-very-secure-secret-key-at-least-16-chars",
+      PUBLIC_FORM_SECRET: "test-public-form-secret-at-least-16-chars",
       DEMO_MODE: "false",
       DEMO_PASSWORD: "DemoPassword123!",
     });
@@ -21,6 +22,7 @@ describe("demo seed guards and determinism", () => {
     const env = parseEnv({
       DATABASE_URL: "postgresql://user:pass@localhost:5432/royalcrm",
       BETTER_AUTH_SECRET: "a-very-secure-secret-key-at-least-16-chars",
+      PUBLIC_FORM_SECRET: "test-public-form-secret-at-least-16-chars",
       DEMO_MODE: "true",
       DEMO_PASSWORD: "short",
     });

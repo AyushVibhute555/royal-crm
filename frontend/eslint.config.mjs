@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
   ]),
   {
     rules: {
+      "react/no-danger": "error",
       "no-restricted-imports": [
         "error",
         {

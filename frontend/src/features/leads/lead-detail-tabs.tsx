@@ -229,8 +229,24 @@ export function LeadDetailTabs({
                 {detail.attribution.utmSource ?? "—"} /{" "}
                 {detail.attribution.utmMedium ?? "—"} /{" "}
                 {detail.attribution.utmCampaign ?? "—"}
+                {detail.attribution.utmContent
+                  ? ` / ${detail.attribution.utmContent}`
+                  : ""}
               </span>
             </div>
+            {(detail.attribution.fbclid || detail.attribution.gclid) && (
+              <div className="truncate text-[11px] text-muted-foreground">
+                {detail.attribution.fbclid
+                  ? `fbclid: ${detail.attribution.fbclid}`
+                  : ""}
+                {detail.attribution.fbclid && detail.attribution.gclid
+                  ? " • "
+                  : ""}
+                {detail.attribution.gclid
+                  ? `gclid: ${detail.attribution.gclid}`
+                  : ""}
+              </div>
+            )}
           </div>
         </div>
 

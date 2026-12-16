@@ -21,12 +21,14 @@ import { NativeSelect } from "@/components/ui/textarea";
 import type { PipelineCardItem } from "@/lib/api-client";
 import { LEAD_SOURCES } from "../leads/constants";
 import { LeadDetailDrawer } from "../leads/lead-detail-drawer";
+import { NewLeadsBanner } from "../leads/new-leads-banner";
 import { useLeadOptionsQuery } from "../leads/queries";
 import { BookingWizardDialog } from "@/features/bookings/booking-wizard-dialog";
 import { PipelineCard } from "./pipeline-card";
 import { PipelineColumn } from "./pipeline-column";
 import { LostReasonDialog } from "./pipeline-dialogs";
 import {
+  pipelineKeys,
   useLoadMoreColumnMutation,
   useMovePipelineStageMutation,
   usePipelineBoardQuery,
@@ -131,6 +133,8 @@ export function PipelineWorkspace({ userRole }: PipelineWorkspaceProps) {
           Table view
         </Link>
       </div>
+
+      <NewLeadsBanner queryKeysToInvalidate={[pipelineKeys.all]} />
 
       <div className="grid grid-cols-1 gap-2 rounded-lg border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-7">
         <div className="relative lg:col-span-2">

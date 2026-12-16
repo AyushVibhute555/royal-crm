@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { closePool, getDb, getPool } from "../src/db/client.js";
+import { formatMigrationError } from "../src/db/migration-error.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Works from both `scripts/migrate.ts` (dev) and `dist/scripts/migrate.js` (prod)
@@ -29,10 +30,7 @@ main()
     process.exit(0);
   })
   .catch(async (error) => {
-    console.error(
-      "Migration failed:",
-      error instanceof Error ? error.message : error,
-    );
+    console.error("Migration failed:", formatMigrationError(error));
     await closePool().catch(() => {});
     process.exit(1);
   });

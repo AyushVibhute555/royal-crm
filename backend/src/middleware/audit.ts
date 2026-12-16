@@ -6,10 +6,6 @@ import {
 import type { AuthUserContext } from "./authz.js";
 
 export function getClientIp(request: FastifyRequest): string | null {
-  const xff = request.headers["x-forwarded-for"];
-  if (typeof xff === "string" && xff.trim().length > 0) {
-    return xff.split(",")[0]?.trim() ?? null;
-  }
   return request.ip ?? null;
 }
 

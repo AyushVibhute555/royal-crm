@@ -20,6 +20,10 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z
     .string()
     .min(16, "BETTER_AUTH_SECRET must be at least 16 characters"),
+  PUBLIC_FORM_SECRET: z
+    .string()
+    .min(16, "PUBLIC_FORM_SECRET must be at least 16 characters"),
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   DEMO_MODE: booleanFromEnv,
   DEMO_PASSWORD: z.preprocess(emptyToUndefined, z.string().optional()),
   DEMO_TIME_SCALE: z.coerce.number().positive().default(1),

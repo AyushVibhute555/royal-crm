@@ -4,15 +4,45 @@ import { getDb } from "../client.js";
 import { assertSeedAllowed, runDemoSeed } from "./index.js";
 
 /**
- * Full DEMO_MODE-only reset & reseed using `TRUNCATE ... CASCADE`.
- * Row-level append-only triggers (`payments_append_only_trg`,
- * `booking_installments_immutable_trg`, `audit_logs_append_only_trg`) block
- * UPDATE/DELETE, whereas TRUNCATE clears demo tables cleanly inside a
- * controlled reset without exposing any destructive route on the public API.
+ * Extracts only the PostgreSQL database name from DATABASE_URL without logging
+ * hostnames, usernames, or passwords.
  */
-export async function resetAndReseedDemoData() {
+export function extractDatabaseName(databaseUrl: string): string {
+  try {
+    const parsed = new URL(databaseUrl);
+    const name = parsed.pathname.replace(/^\/+/, "").trim();
+    if (name) return name;
+  } catch {
+    // Fallback regex for non-standard URI variants
+    const match = databaseUrl.match(/\/([^/?#]+)(?:\?|$)/);
+    if (match?.[1]) return match[1].trim();
+  }
+  throw new Error("Could not determine target database name from DATABASE_URL");
+}
+
+export interface ResetDemoOptions {
+  confirmDatabase?: string;
+}
+
+/**
+ * Full DEMO_MODE-only reset & reseed using `TRUNCATE ... CASCADE`.
+ * Requires `confirmDatabase` matching the target database name in DATABASE_URL
+ * (`--confirm=<dbName>` on CLI) and is never mounted on normal app routes.
+ */
+export async function resetAndReseedDemoData(
+  options: ResetDemoOptions = {},
+) {
   const env = getEnv();
   assertSeedAllowed(env);
+
+  const targetDb = extractDatabaseName(env.DATABASE_URL);
+  console.log(`Reset target database: ${targetDb}`);
+
+  if (options.confirmDatabase !== targetDb) {
+    throw new Error(
+      `Refusing reset: pass --confirm=${targetDb} (confirmDatabase="${targetDb}") to confirm resetting database "${targetDb}".`,
+    );
+  }
 
   const db = getDb();
   await db.execute(
@@ -46,6 +76,7 @@ export async function resetAndReseedDemoData() {
         "creatives",
         "landing_pages",
         "campaigns",
+        "public_submission_rate_limits",
         "inventory_holds",
         "plots",
         "parcels",

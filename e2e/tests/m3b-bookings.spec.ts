@@ -11,15 +11,22 @@ const SCREENSHOT_DIR = path.resolve(
 );
 
 const BACKEND_DIR = path.resolve(__dirname, "../../backend");
+const DB_NAME = new URL(process.env.DATABASE_URL!).pathname.replace(/^\/+/, "");
 
 test.describe("M3b Bookings, Append-Only Payments, PDFs & RBAC", () => {
   test.beforeAll(() => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-    execSync("npm run db:seed:reset", { cwd: BACKEND_DIR, stdio: "inherit" });
+    execSync(`npm run db:seed:reset -- --confirm=${DB_NAME}`, {
+      cwd: BACKEND_DIR,
+      stdio: "inherit",
+    });
   });
 
   test.afterAll(() => {
-    execSync("npm run db:seed:reset", { cwd: BACKEND_DIR, stdio: "inherit" });
+    execSync(`npm run db:seed:reset -- --confirm=${DB_NAME}`, {
+      cwd: BACKEND_DIR,
+      stdio: "inherit",
+    });
   });
 
   test("Owner books a held plot end-to-end, sees exact schedule & PDF, records payment, opens Kanban booking wizard, and captures role + PDF screenshots", async ({

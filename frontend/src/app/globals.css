@@ -111,6 +111,7 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-kannada: var(--font-kannada), var(--font-inter), sans-serif;
 }
 
 * {
@@ -130,4 +131,8 @@ body {
 .sidebar-scroll {
   scrollbar-width: thin;
   scrollbar-color: #4d483f transparent;
+}
+
+.font-kannada {
+  font-family: var(--font-kannada), var(--font-inter), sans-serif;
 }

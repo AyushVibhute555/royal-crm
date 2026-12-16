@@ -9,6 +9,7 @@ import type {
   createSavedViewBodySchema,
   createTaskBodySchema,
   leadIdParamsSchema,
+  leadsSinceQuerySchema,
   listLeadsQuerySchema,
   mergeLeadBodySchema,
   revealContactBodySchema,
@@ -28,6 +29,7 @@ import {
   getLeadDetailService,
   getLeadDuplicatesService,
   getLeadOptionsService,
+  getLeadsSinceService,
   listLeadsService,
   listLeadTasksService,
   listSavedViewsService,
@@ -43,6 +45,15 @@ export async function handleListLeads(
 ) {
   const session = await requireSession(request);
   const result = await listLeadsService(session.user, request.query);
+  return reply.status(200).send(result);
+}
+
+export async function handleGetLeadsSince(
+  request: FastifyRequest<{ Querystring: z.infer<typeof leadsSinceQuerySchema> }>,
+  reply: FastifyReply,
+) {
+  const session = await requireSession(request);
+  const result = await getLeadsSinceService(session.user, request.query);
   return reply.status(200).send(result);
 }
 

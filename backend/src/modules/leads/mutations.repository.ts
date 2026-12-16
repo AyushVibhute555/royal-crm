@@ -86,6 +86,7 @@ export async function insertLeadWithContact(params: {
       leadId: lead!.id,
       source: params.source,
       channel: "crm_manual",
+      purpose: "enquiry_contact",
       noticeVersion: "v1.0-2026",
       noticeText: "Consent recorded by CRM advisor at lead creation.",
     });

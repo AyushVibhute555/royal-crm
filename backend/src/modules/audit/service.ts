@@ -25,7 +25,16 @@ export type AuditAction =
   | "booking_cancelled"
   | "payment_recorded"
   | "payment_reversed"
-  | "document_generated";
+  | "document_generated"
+  | "campaign_created"
+  | "campaign_updated"
+  | "ad_spend_imported"
+  | "ad_spend_sync_mock"
+  | "landing_page_created"
+  | "landing_page_updated"
+  | "landing_page_published"
+  | "landing_page_unpublished"
+  | "public_landing_settings_updated";
 
 export interface RecordAuditLogInput {
   orgId: string;

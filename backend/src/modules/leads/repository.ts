@@ -4,6 +4,7 @@ import {
   count,
   desc,
   eq,
+  gt,
   gte,
   inArray,
   isNull,
@@ -44,6 +45,7 @@ export interface LeadListFilters {
   campaignId?: string;
   projectId?: string;
   ownerId?: string;
+  unassigned?: boolean;
   locality?: string;
   tag?: string;
   dateFrom?: string;
@@ -59,7 +61,10 @@ function buildLeadWhereConditions(filters: LeadListFilters): SQL[] {
   }
   if (filters.ownerOnlyUserId) {
     conditions.push(eq(leads.ownerId, filters.ownerOnlyUserId));
-  } else if (filters.ownerId === "unassigned") {
+    if (filters.unassigned) {
+      conditions.push(isNull(leads.ownerId));
+    }
+  } else if (filters.unassigned || filters.ownerId === "unassigned") {
     conditions.push(isNull(leads.ownerId));
   } else if (filters.ownerId) {
     conditions.push(eq(leads.ownerId, filters.ownerId));
@@ -517,4 +522,24 @@ export async function deleteSavedViewRow(
     )
     .returning({ id: savedViews.id });
   return Boolean(deleted);
+}
+
+export async function countLeadsSince(params: {
+  orgId: string;
+  since: Date;
+  ownerOnlyUserId?: string;
+}): Promise<number> {
+  const db = getDb();
+  const conditions: SQL[] = [
+    eq(leads.orgId, params.orgId),
+    gt(leads.createdAt, params.since),
+  ];
+  if (params.ownerOnlyUserId) {
+    conditions.push(eq(leads.ownerId, params.ownerOnlyUserId));
+  }
+  const [row] = await db
+    .select({ value: count() })
+    .from(leads)
+    .where(and(...conditions));
+  return Number(row?.value ?? 0);
 }

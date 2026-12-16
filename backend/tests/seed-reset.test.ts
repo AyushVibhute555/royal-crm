@@ -1,8 +1,11 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { parseEnv } from "../src/config/env.js";
+import { getEnv, parseEnv } from "../src/config/env.js";
 import { closePool } from "../src/db/client.js";
 import { runDemoSeed } from "../src/db/seed/index.js";
-import { resetAndReseedDemoData } from "../src/db/seed/reset.js";
+import {
+  extractDatabaseName,
+  resetAndReseedDemoData,
+} from "../src/db/seed/reset.js";
 import { resolveSeedAnchor } from "../src/db/seed/rng.js";
 
 describe("Dynamic SEED_ANCHOR, Idempotent Seed, and DEMO_MODE TRUNCATE Reset", () => {
@@ -15,6 +18,7 @@ describe("Dynamic SEED_ANCHOR, Idempotent Seed, and DEMO_MODE TRUNCATE Reset", (
     const defaultEnv = parseEnv({
       DATABASE_URL: "postgresql://user:pass@localhost:5432/royalcrm",
       BETTER_AUTH_SECRET: "a-very-secure-secret-key-at-least-16-chars",
+      PUBLIC_FORM_SECRET: "test-public-form-secret-at-least-16-chars",
       DEMO_MODE: "true",
       DEMO_PASSWORD: "DemoPassword123!",
     });
@@ -26,6 +30,7 @@ describe("Dynamic SEED_ANCHOR, Idempotent Seed, and DEMO_MODE TRUNCATE Reset", (
     const fixedEnv = parseEnv({
       DATABASE_URL: "postgresql://user:pass@localhost:5432/royalcrm",
       BETTER_AUTH_SECRET: "a-very-secure-secret-key-at-least-16-chars",
+      PUBLIC_FORM_SECRET: "test-public-form-secret-at-least-16-chars",
       DEMO_MODE: "true",
       DEMO_PASSWORD: "DemoPassword123!",
       SEED_ANCHOR_DATE: "2026-12-15T10:00:00.000Z",
@@ -35,8 +40,21 @@ describe("Dynamic SEED_ANCHOR, Idempotent Seed, and DEMO_MODE TRUNCATE Reset", (
     );
   });
 
-  it("resets append-only tables cleanly via TRUNCATE under DEMO_MODE and returns identical counts across reseeds", async () => {
-    const resetSummary = await resetAndReseedDemoData();
+  it("refuses resetAndReseedDemoData when confirmDatabase does not match target DB", async () => {
+    await expect(
+      resetAndReseedDemoData({ confirmDatabase: undefined }),
+    ).rejects.toThrow(/--confirm=/i);
+
+    await expect(
+      resetAndReseedDemoData({ confirmDatabase: "wrong_db_name" }),
+    ).rejects.toThrow(/--confirm=/i);
+  });
+
+  it("resets append-only tables cleanly via TRUNCATE under DEMO_MODE + --confirm and returns identical counts across reseeds", async () => {
+    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
+    const resetSummary = await resetAndReseedDemoData({
+      confirmDatabase: dbName,
+    });
     const repeatSummary = await runDemoSeed();
 
     expect(resetSummary.users).toBe(9);

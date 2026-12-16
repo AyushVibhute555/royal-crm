@@ -15,19 +15,26 @@ import { registerSecurityMiddleware } from "./middleware/security.js";
 import { registerAuditRoutes } from "./modules/audit/index.js";
 import { registerAuthRoutes } from "./modules/auth/index.js";
 import { registerBookingsRoutes } from "./modules/bookings/index.js";
+import { registerCampaignsRoutes } from "./modules/campaigns/index.js";
 import { registerDashboardRoutes } from "./modules/dashboard/index.js";
 import { registerDocumentsRoutes } from "./modules/documents/index.js";
 import { registerHealthRoutes } from "./modules/health/index.js";
 import { registerInventoryRoutes } from "./modules/inventory/index.js";
+import { registerLandingPagesRoutes } from "./modules/landing-pages/index.js";
 import { registerLeadsRoutes } from "./modules/leads/index.js";
 import { registerPipelineRoutes } from "./modules/pipeline/index.js";
+import { registerPublicCaptureRoutes } from "./modules/public-capture/index.js";
 import { registerWebhookRoutes } from "./modules/webhooks/index.js";
 
 export async function buildApp(): Promise<FastifyInstance> {
   const env = getEnv();
 
   const app = Fastify({
-    trustProxy: true,
+    trustProxy:
+      env.TRUSTED_PROXY_HOPS > 0
+        ? (_address: string, hop: number) => hop < env.TRUSTED_PROXY_HOPS
+        : false,
+    bodyLimit: 2 * 1024 * 1024,
     genReqId: (req) => {
       const incoming = req.headers["x-request-id"];
       return typeof incoming === "string" && incoming.trim().length > 0
@@ -81,6 +88,9 @@ export async function buildApp(): Promise<FastifyInstance> {
   await registerBookingsRoutes(app);
   await registerDocumentsRoutes(app);
   await registerPipelineRoutes(app);
+  await registerCampaignsRoutes(app);
+  await registerLandingPagesRoutes(app);
+  await registerPublicCaptureRoutes(app);
   await registerAuditRoutes(app);
   await registerWebhookRoutes(app);
 

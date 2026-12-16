@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
+import { getEnv } from "../src/config/env.js";
 import { closePool, getDb, getPool } from "../src/db/client.js";
 import {
   auditLogs,
@@ -12,7 +13,10 @@ import {
   plots,
   projects,
 } from "../src/db/schema/index.js";
-import { resetAndReseedDemoData } from "../src/db/seed/reset.js";
+import {
+  extractDatabaseName,
+  resetAndReseedDemoData,
+} from "../src/db/seed/reset.js";
 
 function extractCookie(setCookie: string | string[] | undefined): string {
   const arr = Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : [];
@@ -52,13 +56,15 @@ describe("M3b Bookings, Append-Only Payments, Reversals, Cancellations & PDFs In
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    await resetAndReseedDemoData();
+    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
+    await resetAndReseedDemoData({ confirmDatabase: dbName });
     app = await buildApp();
     await app.ready();
   }, 30_000);
 
   afterAll(async () => {
-    await resetAndReseedDemoData();
+    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
+    await resetAndReseedDemoData({ confirmDatabase: dbName });
     await app.close();
     await closePool();
   }, 30_000);
@@ -495,6 +501,19 @@ describe("M3b Bookings, Append-Only Payments, Reversals, Cancellations & PDFs In
       },
     });
     expect(tooManyCharges.statusCode).toBe(400);
+
+    const tooLongChargeLabel = await app.inject({
+      method: "POST",
+      url: "/api/documents/cost-sheet",
+      headers: { cookie: owner.cookie },
+      payload: {
+        assetType: "plot",
+        assetId: plotRow!.id,
+        leadId: ownLead!.id,
+        otherCharges: [{ label: "A".repeat(81), amountInr: 1000 }],
+      },
+    });
+    expect(tooLongChargeLabel.statusCode).toBe(400);
 
     const foreignCostSheet = await app.inject({
       method: "POST",

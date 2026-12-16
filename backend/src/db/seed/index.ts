@@ -1,4 +1,4 @@
-import { count, eq } from "drizzle-orm";
+import { count, eq, sql } from "drizzle-orm";
 import { closePool, getDb } from "../client.js";
 import {
   adSpendDaily,
@@ -18,6 +18,7 @@ import {
   inventoryHolds,
   landingPages,
   leadEvents,
+  leads,
   messages,
   messageTemplates,
   notifications,
@@ -114,6 +115,32 @@ export async function runDemoSeed() {
     rng,
     seedAnchor,
   );
+
+  // Sync published landing page submission & view counts to match seeded landing-page leads
+  const linkedLpCounts = await db
+    .select({
+      landingPageId: leads.landingPageId,
+      cnt: count(),
+    })
+    .from(leads)
+    .where(eq(leads.orgId, usersResult.orgId))
+    .groupBy(leads.landingPageId);
+  const lpSubMap = new Map(
+    linkedLpCounts
+      .filter((r) => Boolean(r.landingPageId))
+      .map((r) => [r.landingPageId!, Number(r.cnt)]),
+  );
+  for (const [slug, lpId] of campaignsResult.landingPageIdsBySlug.entries()) {
+    const subs = lpSubMap.get(lpId) ?? 0;
+    const isDraft = slug.endsWith("-draft");
+    await db
+      .update(landingPages)
+      .set({
+        submissionsCount: isDraft ? 0 : subs,
+        viewsCount: isDraft ? 0 : Math.max(subs * 24, 180),
+      })
+      .where(sql`${landingPages.id} = ${lpId}`);
+  }
   const inboxResult = await seedInboxAndTemplates(
     db,
     usersResult.orgId,
@@ -157,6 +184,10 @@ export async function runDemoSeed() {
     plots: projectsResult.totalPlots,
     parcels: projectsResult.totalParcels,
     activeHolds: leadsResult.activeHoldsCount,
+    campaigns: campaignsResult.campaignsCount,
+    creatives: campaignsResult.creativesCount,
+    adSpendRows: campaignsResult.adSpendCount,
+    landingPages: campaignsResult.landingPagesCount,
     leads: leadsResult.leadsList.length,
     bookings: leadsResult.bookedCount,
     installments: Number(instRow?.value ?? 0),

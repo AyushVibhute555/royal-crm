@@ -12,6 +12,7 @@ import {
   handleGetLeadDetail,
   handleGetLeadDuplicates,
   handleGetLeadOptions,
+  handleGetLeadsSince,
   handleListLeads,
   handleListLeadTasks,
   handleListSavedViews,
@@ -42,6 +43,8 @@ import {
   leadEventItemSchema,
   leadIdParamsSchema,
   leadOptionsResponseSchema,
+  leadsSinceQuerySchema,
+  leadsSinceResponseSchema,
   listLeadsQuerySchema,
   listLeadsResponseSchema,
   mergeLeadBodySchema,
@@ -97,6 +100,19 @@ export async function registerLeadsRoutes(app: FastifyInstance): Promise<void> {
       },
     },
     handleGetLeadOptions,
+  );
+
+  typed.get(
+    "/api/leads/since",
+    {
+      schema: {
+        tags: ["Leads"],
+        summary: "Count new leads visible to the caller created since timestamp (zero PII)",
+        querystring: leadsSinceQuerySchema,
+        response: { 200: leadsSinceResponseSchema },
+      },
+    },
+    handleGetLeadsSince,
   );
 
   typed.get(

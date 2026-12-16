@@ -28,7 +28,9 @@ import { CsvExportDialog } from "./csv-export-dialog";
 import { CsvImportDialog } from "./csv-import-dialog";
 import { LeadDetailDrawer } from "./lead-detail-drawer";
 import { LeadsFilters } from "./leads-filters";
+import { NewLeadsBanner } from "./new-leads-banner";
 import {
+  leadsKeys,
   useLeadOptionsQuery,
   useLeadsListQuery,
   useSavedViewsQuery,
@@ -233,12 +235,31 @@ export function LeadsWorkspace({ userRole }: LeadsWorkspaceProps) {
               Export CSV
             </Button>
           )}
+          {!isAgent && (
+            <Button
+              type="button"
+              variant={
+                filters.ownerId === "unassigned" ? "default" : "outline"
+              }
+              onClick={() =>
+                handlePatchFilters({
+                  ownerId:
+                    filters.ownerId === "unassigned" ? undefined : "unassigned",
+                  page: 1,
+                })
+              }
+            >
+              Unassigned
+            </Button>
+          )}
           <Button type="button" onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" />
             New lead
           </Button>
         </div>
       </div>
+
+      <NewLeadsBanner queryKeysToInvalidate={[leadsKeys.all]} />
 
       <SavedViewsBar
         views={viewsQuery.data ?? []}

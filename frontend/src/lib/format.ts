@@ -25,3 +25,14 @@ export function formatIndianCompact(amount: number): string {
   }
   return formatINR(amount);
 }
+
+const paiseInrFormatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+export function formatPaiseINR(paise: number): string {
+  return paiseInrFormatter.format(paise / 100);
+}

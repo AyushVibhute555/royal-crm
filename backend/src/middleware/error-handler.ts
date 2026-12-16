@@ -25,6 +25,16 @@ export function registerErrorHandler(app: FastifyInstance): void {
       });
     }
 
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "statusCode" in error &&
+      error.statusCode === 429 &&
+      "error" in error
+    ) {
+      return reply.status(429).send({ error: (error as { error: unknown }).error });
+    }
+
     const statusCode =
       "statusCode" in error && typeof error.statusCode === "number"
         ? error.statusCode
@@ -36,7 +46,12 @@ export function registerErrorHandler(app: FastifyInstance): void {
 
     return reply.status(statusCode).send({
       error: {
-        code: statusCode >= 500 ? "INTERNAL_ERROR" : "REQUEST_ERROR",
+        code:
+          statusCode >= 500
+            ? "INTERNAL_ERROR"
+            : "code" in error && typeof error.code === "string"
+              ? error.code
+              : "REQUEST_ERROR",
         message:
           statusCode >= 500
             ? "Internal server error"

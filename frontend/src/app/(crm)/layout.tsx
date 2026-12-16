@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { fetchServerSession } from "@/lib/server-api";
 import { normalizeRole } from "@/lib/permissions";
+import { CrmProviders } from "@/components/providers";
 import { CrmShell } from "@/components/layout/crm-shell";
 
 export const dynamic = "force-dynamic";
@@ -19,5 +20,9 @@ export default async function CrmLayout({ children }: { children: ReactNode }) {
     role: normalizeRole(session.user.role),
   };
 
-  return <CrmShell user={user}>{children}</CrmShell>;
+  return (
+    <CrmProviders>
+      <CrmShell user={user}>{children}</CrmShell>
+    </CrmProviders>
+  );
 }

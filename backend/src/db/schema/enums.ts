@@ -176,3 +176,8 @@ export const consentStatusEnum = pgEnum("consent_status", [
   "legacy_unverified",
   "revoked",
 ]);
+
+export const consentPurposeEnum = pgEnum("consent_purpose", [
+  "enquiry_contact",
+  "marketing_updates",
+]);

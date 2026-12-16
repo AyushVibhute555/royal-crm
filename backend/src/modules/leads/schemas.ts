@@ -43,6 +43,7 @@ export const listLeadsQuerySchema = z.object({
   campaignId: z.string().uuid().optional(),
   projectId: z.string().uuid().optional(),
   ownerId: z.string().trim().optional(),
+  unassigned: z.coerce.boolean().optional(),
   locality: z.string().trim().optional(),
   tag: z.string().trim().optional(),
   dateFrom: z.string().trim().optional(),
@@ -349,6 +350,15 @@ export const createSavedViewBodySchema = z.object({
     sortBy: z.string(),
     sortDir: z.enum(["asc", "desc"]),
   }),
+});
+
+export const leadsSinceQuerySchema = z.object({
+  ts: z.string().trim().datetime({ offset: true }),
+});
+
+export const leadsSinceResponseSchema = z.object({
+  count: z.number(),
+  serverNow: z.string(),
 });
 
 export const csvPreviewRowSchema = z.object({

@@ -10,6 +10,9 @@ import {
   settings,
 } from "../schema/index.js";
 import {
+  DEFAULT_CONSENT_NOTICE,
+} from "../../modules/landing-pages/service.js";
+import {
   DEFAULT_BOOKING_ACK_TERMS,
   DEFAULT_SCHEDULE_TEMPLATES,
 } from "../../modules/bookings/pricing-schedule.js";
@@ -148,6 +151,7 @@ export async function seedGovernanceAndAutomations(
           : lead.source === "whatsapp"
             ? "whatsapp"
             : "web_form",
+        purpose: "marketing_updates" as const,
         status: isLegacy ? ("legacy_unverified" as const) : ("granted" as const),
         noticeVersion: "v1.0-2026",
         noticeText: isLegacy
@@ -242,6 +246,8 @@ export async function seedGovernanceAndAutomations(
       },
     },
     { key: "booking_ack_terms", value: DEFAULT_BOOKING_ACK_TERMS },
+    { key: "public_whatsapp_number", value: { number: "+918040009000" } },
+    { key: "public_consent_notice", value: DEFAULT_CONSENT_NOTICE },
   ];
   for (const entry of settingEntries) {
     await db.insert(settings).values({

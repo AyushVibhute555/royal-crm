@@ -131,6 +131,7 @@ export const leads = pgTable(
     utmTerm: text("utm_term"),
     fbclid: text("fbclid"),
     gclid: text("gclid"),
+    referrer: text("referrer"),
     tags: text("tags").array().notNull().default([]),
     score: integer("score").notNull().default(20),
     scoreBand: scoreBandEnum("score_band").notNull().default("warm"),

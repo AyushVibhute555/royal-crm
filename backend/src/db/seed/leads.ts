@@ -58,7 +58,7 @@ export async function seedLeadsAndBookings(
   const { orgId, agentIds } = usersResult;
   const campaignList = Array.from(campaignsResult.campaignsByKey.values());
   const projectList = Array.from(projectsResult.projectsByKey.values());
-  const lpList = Array.from(campaignsResult.landingPageIdsBySlug.values());
+  const lpList = campaignsResult.publishedLandingPageIds;
 
   const contactRows: (typeof contacts.$inferInsert)[] = [];
   const identityRows: (typeof contactIdentities.$inferInsert)[] = [];

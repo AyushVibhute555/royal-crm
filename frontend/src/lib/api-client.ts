@@ -86,6 +86,29 @@ export type CostSheetBody = NonNullable<
 
 export type AuditLogsListResponse =
   paths["/api/audit-logs"]["get"]["responses"]["200"]["content"]["application/json"];
+export type LeadsSinceResponse =
+  paths["/api/leads/since"]["get"]["responses"]["200"]["content"]["application/json"];
+export type CampaignsListResponse =
+  paths["/api/campaigns"]["get"]["responses"]["200"]["content"]["application/json"];
+export type CampaignItem = CampaignsListResponse["items"][number];
+export type CampaignDetailResponse =
+  paths["/api/campaigns/{campaignId}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type CampaignPerformanceResponse =
+  paths["/api/campaigns/performance"]["get"]["responses"]["200"]["content"]["application/json"];
+export type AdSpendPreviewResponse =
+  paths["/api/campaigns/ad-spend/import/preview"]["post"]["responses"]["200"]["content"]["application/json"];
+export type LandingPagesListResponse =
+  paths["/api/landing-pages"]["get"]["responses"]["200"]["content"]["application/json"];
+export type LandingPageSummaryItem = LandingPagesListResponse["items"][number];
+export type LandingPageDetailResponse =
+  paths["/api/landing-pages/{id}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type LandingPageContent = LandingPageDetailResponse["contentJson"];
+export type PublicLandingRenderResponse =
+  paths["/api/public/landing-pages/{slug}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type PublicLandingSettingsResponse =
+  paths["/api/landing-pages/settings"]["get"]["responses"]["200"]["content"]["application/json"];
+export type PublicLegalResponse =
+  paths["/api/public/legal"]["get"]["responses"]["200"]["content"]["application/json"];
 export type ApiComponents = components;
 
 export function createBrowserApiClient() {

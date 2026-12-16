@@ -1,4 +1,4 @@
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { getDb } from "../../db/client.js";
 import {
   consentRecords,
@@ -248,6 +248,7 @@ export async function confirmCsvImportService(
           leadId: lead!.id,
           source: "import",
           channel: "csv_import",
+          purpose: "marketing_updates",
           status: "legacy_unverified",
           noticeVersion: "v1.0-2026",
           noticeText:
@@ -374,6 +375,26 @@ export async function exportLeadsCsvService(
     serializeLeadForRole(row, serializationRole),
   );
 
+  const db = getDb();
+  const utmRows =
+    serialized.length > 0
+      ? await db
+          .select({
+            id: leads.id,
+            utmSource: leads.utmSource,
+            utmCampaign: leads.utmCampaign,
+            utmContent: leads.utmContent,
+          })
+          .from(leads)
+          .where(
+            inArray(
+              leads.id,
+              serialized.map((s) => s.id),
+            ),
+          )
+      : [];
+  const utmByLeadId = new Map(utmRows.map((u) => [u.id, u]));
+
   await recordAuditLog({
     orgId,
     actorUserId: user.id,
@@ -403,25 +424,34 @@ export async function exportLeadsCsvService(
       "Budget Min (INR)",
       "Budget Max (INR)",
       "Score",
+      "UTM Source",
+      "UTM Campaign",
+      "UTM Content",
       "Created At",
     ],
-    serialized.map((item) => [
-      item.id,
-      item.fullName ?? "",
-      (body.includeUnmasked ? item.contact.phone : item.contact.maskedPhone) ??
-        "",
-      (body.includeUnmasked ? item.contact.email : item.contact.maskedEmail) ??
-        "",
-      item.stage,
-      item.source,
-      item.projectName ?? "",
-      item.locality ?? "",
-      item.ownerName ?? "Unassigned",
-      item.budgetMinInr ?? "",
-      item.budgetMaxInr ?? "",
-      `${item.score} (${item.scoreBand})`,
-      item.createdAt,
-    ]),
+    serialized.map((item) => {
+      const utm = utmByLeadId.get(item.id);
+      return [
+        item.id,
+        item.fullName ?? "",
+        (body.includeUnmasked ? item.contact.phone : item.contact.maskedPhone) ??
+          "",
+        (body.includeUnmasked ? item.contact.email : item.contact.maskedEmail) ??
+          "",
+        item.stage,
+        item.source,
+        item.projectName ?? "",
+        item.locality ?? "",
+        item.ownerName ?? "Unassigned",
+        item.budgetMinInr ?? "",
+        item.budgetMaxInr ?? "",
+        `${item.score} (${item.scoreBand})`,
+        utm?.utmSource ?? "",
+        utm?.utmCampaign ?? "",
+        utm?.utmContent ?? "",
+        item.createdAt,
+      ];
+    }),
   );
 
   const stamp = new Date().toISOString().slice(0, 10);

@@ -57,7 +57,7 @@ export async function fetchDashboardCounts(params: {
 
   const [spendSumRow] = await db
     .select({
-      total: sql<string>`coalesce(sum(${adSpendDaily.spendInr}), 0)`,
+      totalPaise: sql<string>`coalesce(sum(${adSpendDaily.spendPaise}), 0)`,
     })
     .from(adSpendDaily);
 
@@ -80,7 +80,7 @@ export async function fetchDashboardCounts(params: {
     bookedRevenueInr: Number(bookingSumRow?.total ?? 0),
     bookedCount: Number(bookingSumRow?.cnt ?? 0),
     activeCampaigns: Number(campaignCountRow?.value ?? 0),
-    totalAdSpendInr: Number(spendSumRow?.total ?? 0),
+    totalAdSpendInr: Math.round(Number(spendSumRow?.totalPaise ?? 0) / 100),
     projects: projectRows,
   };
 }

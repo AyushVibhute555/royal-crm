@@ -365,6 +365,7 @@ export interface paths {
                     campaignId?: string;
                     projectId?: string;
                     ownerId?: string;
+                    unassigned?: boolean;
                     locality?: string;
                     tag?: string;
                     dateFrom?: string;
@@ -635,6 +636,47 @@ export interface paths {
                             }[];
                             localities: string[];
                             tags: string[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/since": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count new leads visible to the caller created since timestamp (zero PII) */
+        get: {
+            parameters: {
+                query: {
+                    ts: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            count: number;
+                            serverNow: string;
                         };
                     };
                 };
@@ -3758,6 +3800,2606 @@ export interface paths {
                                     slaWarning: boolean;
                                 }[];
                             }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** SQL campaign, creative & locality performance metrics (zero PII) */
+        get: {
+            parameters: {
+                query?: {
+                    dateFrom?: string;
+                    dateTo?: string;
+                    projectId?: string;
+                    campaignId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            dateFrom: string;
+                            dateTo: string;
+                            totals: {
+                                spendPaise: number;
+                                impressions: number;
+                                clicks: number;
+                                leads: number;
+                                qualifiedLeads: number;
+                                visits: number;
+                                bookings: number;
+                                cplPaise: number | null;
+                                cpqPaise: number | null;
+                                cpvPaise: number | null;
+                                cpbPaise: number | null;
+                            };
+                            byCampaign: {
+                                spendPaise: number;
+                                impressions: number;
+                                clicks: number;
+                                leads: number;
+                                qualifiedLeads: number;
+                                visits: number;
+                                bookings: number;
+                                cplPaise: number | null;
+                                cpqPaise: number | null;
+                                cpvPaise: number | null;
+                                cpbPaise: number | null;
+                                /** Format: uuid */
+                                campaignId: string;
+                                campaignName: string;
+                                utmKey: string;
+                                channel: string;
+                            }[];
+                            byCreative: {
+                                spendPaise: number;
+                                impressions: number;
+                                clicks: number;
+                                leads: number;
+                                qualifiedLeads: number;
+                                visits: number;
+                                bookings: number;
+                                cplPaise: number | null;
+                                cpqPaise: number | null;
+                                cpvPaise: number | null;
+                                cpbPaise: number | null;
+                                /** Format: uuid */
+                                creativeId: string;
+                                creativeName: string;
+                                /** Format: uuid */
+                                campaignId: string;
+                                campaignName: string;
+                            }[];
+                            byLocality: {
+                                locality: string;
+                                leads: number;
+                                qualifiedLeads: number;
+                                visits: number;
+                                bookings: number;
+                            }[];
+                            isSampleData: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List campaigns with UTM keys and external IDs */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                utmKey: string;
+                                /** @enum {string} */
+                                channel: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral" | "import";
+                                objective: string;
+                                budgetInr: number;
+                                targetLocalities: string[];
+                                /** Format: uuid */
+                                projectId: string | null;
+                                projectName: string | null;
+                                externalId: string | null;
+                                status: string;
+                                startsAt: string | null;
+                                endsAt: string | null;
+                                creativesCount: number;
+                                createdAt: string;
+                            }[];
+                            isDemoMode: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a campaign (Owner/Manager/Marketing) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        utmKey: string;
+                        /** @enum {string} */
+                        channel: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral" | "import";
+                        objective: string;
+                        budgetInr: number;
+                        /** @default [] */
+                        targetLocalities?: string[];
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        externalId?: string | null;
+                        /**
+                         * @default active
+                         * @enum {string}
+                         */
+                        status?: "active" | "paused" | "completed";
+                        /** Format: date-time */
+                        startsAt?: string | null;
+                        /** Format: date-time */
+                        endsAt?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            campaign: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                utmKey: string;
+                                /** @enum {string} */
+                                channel: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral" | "import";
+                                objective: string;
+                                budgetInr: number;
+                                targetLocalities: string[];
+                                /** Format: uuid */
+                                projectId: string | null;
+                                projectName: string | null;
+                                externalId: string | null;
+                                status: string;
+                                startsAt: string | null;
+                                endsAt: string | null;
+                                creativesCount: number;
+                                createdAt: string;
+                            };
+                            creatives: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                campaignId: string;
+                                name: string;
+                                format: string;
+                                headline: string;
+                                /** @enum {string} */
+                                language: "en" | "kn" | "hi";
+                                externalId: string | null;
+                                createdAt: string;
+                            }[];
+                            recentSpend: {
+                                /** Format: uuid */
+                                id: string;
+                                spendDate: string;
+                                spendPaise: number;
+                                impressions: number;
+                                clicks: number;
+                                source: string;
+                                noteLabel: string | null;
+                                creativeName: string | null;
+                            }[];
+                            isDemoMode: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get campaign detail, creatives, and recent daily spend */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            campaign: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                utmKey: string;
+                                /** @enum {string} */
+                                channel: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral" | "import";
+                                objective: string;
+                                budgetInr: number;
+                                targetLocalities: string[];
+                                /** Format: uuid */
+                                projectId: string | null;
+                                projectName: string | null;
+                                externalId: string | null;
+                                status: string;
+                                startsAt: string | null;
+                                endsAt: string | null;
+                                creativesCount: number;
+                                createdAt: string;
+                            };
+                            creatives: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                campaignId: string;
+                                name: string;
+                                format: string;
+                                headline: string;
+                                /** @enum {string} */
+                                language: "en" | "kn" | "hi";
+                                externalId: string | null;
+                                createdAt: string;
+                            }[];
+                            recentSpend: {
+                                /** Format: uuid */
+                                id: string;
+                                spendDate: string;
+                                spendPaise: number;
+                                impressions: number;
+                                clicks: number;
+                                source: string;
+                                noteLabel: string | null;
+                                creativeName: string | null;
+                            }[];
+                            isDemoMode: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update campaign fields or utmKey */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        utmKey?: string;
+                        /** @enum {string} */
+                        channel?: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral" | "import";
+                        objective?: string;
+                        budgetInr?: number;
+                        /** @default [] */
+                        targetLocalities?: string[];
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        externalId?: string | null;
+                        /**
+                         * @default active
+                         * @enum {string}
+                         */
+                        status?: "active" | "paused" | "completed";
+                        /** Format: date-time */
+                        startsAt?: string | null;
+                        /** Format: date-time */
+                        endsAt?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            campaign: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                utmKey: string;
+                                /** @enum {string} */
+                                channel: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral" | "import";
+                                objective: string;
+                                budgetInr: number;
+                                targetLocalities: string[];
+                                /** Format: uuid */
+                                projectId: string | null;
+                                projectName: string | null;
+                                externalId: string | null;
+                                status: string;
+                                startsAt: string | null;
+                                endsAt: string | null;
+                                creativesCount: number;
+                                createdAt: string;
+                            };
+                            creatives: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                campaignId: string;
+                                name: string;
+                                format: string;
+                                headline: string;
+                                /** @enum {string} */
+                                language: "en" | "kn" | "hi";
+                                externalId: string | null;
+                                createdAt: string;
+                            }[];
+                            recentSpend: {
+                                /** Format: uuid */
+                                id: string;
+                                spendDate: string;
+                                spendPaise: number;
+                                impressions: number;
+                                clicks: number;
+                                source: string;
+                                noteLabel: string | null;
+                                creativeName: string | null;
+                            }[];
+                            isDemoMode: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/campaigns/{campaignId}/creatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add creative variant under a campaign */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    campaignId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /**
+                         * @default image
+                         * @enum {string}
+                         */
+                        format?: "image" | "video" | "carousel" | "text";
+                        headline: string;
+                        /**
+                         * @default en
+                         * @enum {string}
+                         */
+                        language?: "en" | "kn" | "hi";
+                        externalId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            campaignId: string;
+                            name: string;
+                            format: string;
+                            headline: string;
+                            /** @enum {string} */
+                            language: "en" | "kn" | "hi";
+                            externalId: string | null;
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/ad-spend/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview daily ad-spend CSV import (2 MB cap, in-memory) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            totalRows: number;
+                            validRowsCount: number;
+                            errorRowsCount: number;
+                            validRows: {
+                                spendDate: string;
+                                /** Format: uuid */
+                                campaignId: string;
+                                /** Format: uuid */
+                                creativeId: string | null;
+                                impressions: number;
+                                clicks: number;
+                                spendPaise: number;
+                                rowNumber: number;
+                                utmKey: string;
+                                creativeName: string | null;
+                            }[];
+                            errors: {
+                                rowNumber: number;
+                                message: string;
+                            }[];
+                            errorCsv: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/ad-spend/import/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idempotently upsert validated ad-spend rows (paise) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        rows: {
+                            spendDate: string;
+                            /** Format: uuid */
+                            campaignId: string;
+                            /** Format: uuid */
+                            creativeId: string | null;
+                            impressions: number;
+                            clicks: number;
+                            spendPaise: number;
+                        }[];
+                        filename?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            upsertedCount: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campaigns/ad-spend/sync-mock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEMO_MODE-only simulated daily spend sync */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            upserted: number;
+                            spendDate: string;
+                            /** @enum {string} */
+                            label: "Simulated";
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landing-pages/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get public WhatsApp number and consent notice settings */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            publicWhatsappNumber: string | null;
+                            consentNotice: {
+                                version: string;
+                                enquiryText: string;
+                                marketingText: string;
+                                noticeHash: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        /** Update public WhatsApp number and consent notice settings */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        publicWhatsappNumber?: string | null;
+                        consentVersion?: string;
+                        enquiryNoticeText?: string;
+                        marketingNoticeText?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            publicWhatsappNumber: string | null;
+                            consentNotice: {
+                                version: string;
+                                enquiryText: string;
+                                marketingText: string;
+                                noticeHash: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landing-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List landing pages with view/submission analytics */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                slug: string;
+                                title: string;
+                                publishedTitle: string | null;
+                                /** @enum {string} */
+                                template: "plotted_layout" | "farm_land" | "nri_investor";
+                                language: string;
+                                projectId: string | null;
+                                projectName: string | null;
+                                projectReraStatus: string | null;
+                                projectReraNumber: string | null;
+                                campaignId: string | null;
+                                campaignName: string | null;
+                                campaignUtmKey: string | null;
+                                viewsCount: number;
+                                submissionsCount: number;
+                                conversionRatePct: number | null;
+                                isPublished: boolean;
+                                publishedAt: string | null;
+                                unpublishedAt: string | null;
+                                updatedAt: string;
+                                createdAt: string;
+                            }[];
+                            placeholderImages: ("hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk")[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a draft landing page (structured JSON only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        slug: string;
+                        title: string;
+                        /**
+                         * @default plotted_layout
+                         * @enum {string}
+                         */
+                        template?: "plotted_layout" | "farm_land" | "nri_investor";
+                        /**
+                         * @default en
+                         * @enum {string}
+                         */
+                        language?: "en" | "kn" | "hi";
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        /** Format: uuid */
+                        campaignId?: string | null;
+                        contentJson: {
+                            /**
+                             * @default emerald
+                             * @enum {string}
+                             */
+                            themeAccent?: "emerald" | "amber" | "slate";
+                            hero: {
+                                eyebrow: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                headline: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                subheadline: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                ctaLabel: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                /** @enum {string} */
+                                imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                ctaSecondaryHref?: string;
+                            };
+                            emiDefaults: {
+                                /** @default true */
+                                enabled?: boolean;
+                                defaultPriceInr: number;
+                                /** @default 20 */
+                                defaultDownPaymentPercent?: number;
+                                /** @default 8.75 */
+                                defaultInterestRatePct?: number;
+                                /** @default 15 */
+                                defaultTenureYears?: number;
+                            };
+                            formConfig: {
+                                title: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                subtitle: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                submitLabel: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                thankYouTitle: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                thankYouMessage: {
+                                    en: string;
+                                    kn: string;
+                                };
+                            };
+                            /** @default Needs native-speaker review before final print/external launch */
+                            kannadaReviewNote?: string;
+                            sections: {
+                                id: string;
+                                /** @enum {string} */
+                                type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                heading: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                body: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                items: {
+                                    en: string;
+                                    kn: string;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            slug: string;
+                            title: string;
+                            publishedTitle: string | null;
+                            /** @enum {string} */
+                            template: "plotted_layout" | "farm_land" | "nri_investor";
+                            language: string;
+                            projectId: string | null;
+                            projectName: string | null;
+                            projectReraStatus: string | null;
+                            projectReraNumber: string | null;
+                            campaignId: string | null;
+                            campaignName: string | null;
+                            campaignUtmKey: string | null;
+                            viewsCount: number;
+                            submissionsCount: number;
+                            conversionRatePct: number | null;
+                            isPublished: boolean;
+                            publishedAt: string | null;
+                            unpublishedAt: string | null;
+                            updatedAt: string;
+                            createdAt: string;
+                            contentJson: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            };
+                            publishedContentJson: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            } | null;
+                            reraLine: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landing-pages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get draft and published landing page detail */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            slug: string;
+                            title: string;
+                            publishedTitle: string | null;
+                            /** @enum {string} */
+                            template: "plotted_layout" | "farm_land" | "nri_investor";
+                            language: string;
+                            projectId: string | null;
+                            projectName: string | null;
+                            projectReraStatus: string | null;
+                            projectReraNumber: string | null;
+                            campaignId: string | null;
+                            campaignName: string | null;
+                            campaignUtmKey: string | null;
+                            viewsCount: number;
+                            submissionsCount: number;
+                            conversionRatePct: number | null;
+                            isPublished: boolean;
+                            publishedAt: string | null;
+                            unpublishedAt: string | null;
+                            updatedAt: string;
+                            createdAt: string;
+                            contentJson: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            };
+                            publishedContentJson: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            } | null;
+                            reraLine: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save draft updates (never changes live public snapshot) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        slug?: string;
+                        title?: string;
+                        /** @enum {string} */
+                        template?: "plotted_layout" | "farm_land" | "nri_investor";
+                        /** @enum {string} */
+                        language?: "en" | "kn" | "hi";
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        /** Format: uuid */
+                        campaignId?: string | null;
+                        contentJson?: {
+                            /**
+                             * @default emerald
+                             * @enum {string}
+                             */
+                            themeAccent?: "emerald" | "amber" | "slate";
+                            hero: {
+                                eyebrow: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                headline: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                subheadline: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                ctaLabel: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                /** @enum {string} */
+                                imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                ctaSecondaryHref?: string;
+                            };
+                            emiDefaults: {
+                                /** @default true */
+                                enabled?: boolean;
+                                defaultPriceInr: number;
+                                /** @default 20 */
+                                defaultDownPaymentPercent?: number;
+                                /** @default 8.75 */
+                                defaultInterestRatePct?: number;
+                                /** @default 15 */
+                                defaultTenureYears?: number;
+                            };
+                            formConfig: {
+                                title: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                subtitle: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                submitLabel: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                thankYouTitle: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                thankYouMessage: {
+                                    en: string;
+                                    kn: string;
+                                };
+                            };
+                            /** @default Needs native-speaker review before final print/external launch */
+                            kannadaReviewNote?: string;
+                            sections: {
+                                id: string;
+                                /** @enum {string} */
+                                type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                heading: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                body: {
+                                    en: string;
+                                    kn: string;
+                                };
+                                items: {
+                                    en: string;
+                                    kn: string;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            slug: string;
+                            title: string;
+                            publishedTitle: string | null;
+                            /** @enum {string} */
+                            template: "plotted_layout" | "farm_land" | "nri_investor";
+                            language: string;
+                            projectId: string | null;
+                            projectName: string | null;
+                            projectReraStatus: string | null;
+                            projectReraNumber: string | null;
+                            campaignId: string | null;
+                            campaignName: string | null;
+                            campaignUtmKey: string | null;
+                            viewsCount: number;
+                            submissionsCount: number;
+                            conversionRatePct: number | null;
+                            isPublished: boolean;
+                            publishedAt: string | null;
+                            unpublishedAt: string | null;
+                            updatedAt: string;
+                            createdAt: string;
+                            contentJson: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            };
+                            publishedContentJson: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            } | null;
+                            reraLine: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/landing-pages/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Authenticated draft preview payload for the shared landing renderer */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            slug: string;
+                            title: string;
+                            /** @enum {string} */
+                            template: "plotted_layout" | "farm_land" | "nri_investor";
+                            defaultLanguage: string;
+                            isPublished: boolean;
+                            isPreview: boolean;
+                            project: {
+                                id: string;
+                                name: string;
+                                city: string;
+                                locality: string;
+                                reraStatus: string;
+                                reraNumber: string | null;
+                                reraLine: string;
+                            } | null;
+                            campaignUtmKey: string | null;
+                            content: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            };
+                            whatsappNumber: string | null;
+                            consentNotice: {
+                                version: string;
+                                enquiryText: string;
+                                marketingText: string;
+                                noticeHash: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landing-pages/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish current draft to public snapshot (with RERA guard) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            slug: string;
+                            title: string;
+                            publishedTitle: string | null;
+                            /** @enum {string} */
+                            template: "plotted_layout" | "farm_land" | "nri_investor";
+                            language: string;
+                            projectId: string | null;
+                            projectName: string | null;
+                            projectReraStatus: string | null;
+                            projectReraNumber: string | null;
+                            campaignId: string | null;
+                            campaignName: string | null;
+                            campaignUtmKey: string | null;
+                            viewsCount: number;
+                            submissionsCount: number;
+                            conversionRatePct: number | null;
+                            isPublished: boolean;
+                            publishedAt: string | null;
+                            unpublishedAt: string | null;
+                            updatedAt: string;
+                            createdAt: string;
+                            contentJson: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            };
+                            publishedContentJson: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            } | null;
+                            reraLine: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/landing-pages/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unpublish landing page */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            slug: string;
+                            title: string;
+                            publishedTitle: string | null;
+                            /** @enum {string} */
+                            template: "plotted_layout" | "farm_land" | "nri_investor";
+                            language: string;
+                            projectId: string | null;
+                            projectName: string | null;
+                            projectReraStatus: string | null;
+                            projectReraNumber: string | null;
+                            campaignId: string | null;
+                            campaignName: string | null;
+                            campaignUtmKey: string | null;
+                            viewsCount: number;
+                            submissionsCount: number;
+                            conversionRatePct: number | null;
+                            isPublished: boolean;
+                            publishedAt: string | null;
+                            unpublishedAt: string | null;
+                            updatedAt: string;
+                            createdAt: string;
+                            contentJson: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            };
+                            publishedContentJson: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            } | null;
+                            reraLine: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/landing-pages/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get published landing page snapshot (never drafts; cacheable 60s) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            slug: string;
+                            title: string;
+                            /** @enum {string} */
+                            template: "plotted_layout" | "farm_land" | "nri_investor";
+                            defaultLanguage: string;
+                            isPublished: boolean;
+                            isPreview: boolean;
+                            project: {
+                                id: string;
+                                name: string;
+                                city: string;
+                                locality: string;
+                                reraStatus: string;
+                                reraNumber: string | null;
+                                reraLine: string;
+                            } | null;
+                            campaignUtmKey: string | null;
+                            content: {
+                                /**
+                                 * @default emerald
+                                 * @enum {string}
+                                 */
+                                themeAccent: "emerald" | "amber" | "slate";
+                                hero: {
+                                    eyebrow: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    headline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subheadline: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    ctaLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    /** @enum {string} */
+                                    imageKey: "hero-plotted-layout" | "hero-farm-land" | "hero-nri-investor" | "clubhouse-avenue" | "green-orchard" | "plot-masterplan" | "nri-desk";
+                                    ctaSecondaryHref?: string;
+                                };
+                                emiDefaults: {
+                                    /** @default true */
+                                    enabled: boolean;
+                                    defaultPriceInr: number;
+                                    /** @default 20 */
+                                    defaultDownPaymentPercent: number;
+                                    /** @default 8.75 */
+                                    defaultInterestRatePct: number;
+                                    /** @default 15 */
+                                    defaultTenureYears: number;
+                                };
+                                formConfig: {
+                                    title: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    subtitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    submitLabel: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouTitle: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    thankYouMessage: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                };
+                                /** @default Needs native-speaker review before final print/external launch */
+                                kannadaReviewNote: string;
+                                sections: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    type: "hero_highlights" | "amenities" | "location_advantages" | "plot_sizes" | "faq" | "trust_band" | "testimonial_quote" | "nri_process";
+                                    heading: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    body: {
+                                        en: string;
+                                        kn: string;
+                                    };
+                                    items: {
+                                        en: string;
+                                        kn: string;
+                                    }[];
+                                }[];
+                            };
+                            whatsappNumber: string | null;
+                            consentNotice: {
+                                version: string;
+                                enquiryText: string;
+                                marketingText: string;
+                                noticeHash: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/landing-pages/{slug}/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue HMAC-signed anti-abuse form token (no-store) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            token: string;
+                            expiresAt: string;
+                            minSubmitDelayMs: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/landing-pages/{slug}/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count landing page view (ignores bots, rate-limited per IP and slug) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            counted: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/landing-pages/{slug}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Public lead enquiry capture (10 KB max, IP + DB phone rate limits, dedupe, zero PII response) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        formToken: string;
+                        fullName: string;
+                        phone: string;
+                        email?: (string | "") | null;
+                        /**
+                         * @default en
+                         * @enum {string}
+                         */
+                        preferredLanguage?: "en" | "kn" | "hi";
+                        city?: string | null;
+                        locality?: string | null;
+                        note?: string | null;
+                        consentEnquiry: boolean;
+                        /** @default false */
+                        consentMarketing?: boolean;
+                        /** @default  */
+                        website?: string;
+                        utmSource?: string | null;
+                        utmMedium?: string | null;
+                        utmCampaign?: string | null;
+                        utmContent?: string | null;
+                        utmTerm?: string | null;
+                        fbclid?: string | null;
+                        gclid?: string | null;
+                        referrer?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            ok: true;
+                            message: string;
+                            redirectTo: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/legal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public privacy & terms template text with current notice version */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            companyName: string;
+                            legalNoticeLabel: string;
+                            consentNotice: {
+                                version: string;
+                                enquiryText: string;
+                                marketingText: string;
+                                noticeHash: string;
+                            };
+                            privacySections: {
+                                heading: string;
+                                body: string;
+                            }[];
+                            termsSections: {
+                                heading: string;
+                                body: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/demo/client-ip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** DEMO_MODE diagnostic: shows client IP seen by Fastify and TRUSTED_PROXY_HOPS */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            clientIp: string;
+                            trustedProxyHops: number;
+                            xForwardedForPresent: boolean;
                         };
                     };
                 };

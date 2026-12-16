@@ -1,7 +1,10 @@
 import { closePool } from "../src/db/client.js";
 import { resetAndReseedDemoData } from "../src/db/seed/reset.js";
 
-resetAndReseedDemoData()
+const confirmArg = process.argv.find((arg) => arg.startsWith("--confirm="));
+const confirmDatabase = confirmArg ? confirmArg.slice("--confirm=".length) : undefined;
+
+resetAndReseedDemoData({ confirmDatabase })
   .then(async (summary) => {
     console.log("Demo reset & reseed complete:", JSON.stringify(summary));
     await closePool();

@@ -192,8 +192,11 @@ describe("M3b Amount-in-Words (Indian Numbering) & Embedded PDF Font", () => {
     expect(formatAmountInWordsINR(10_000_000)).toBe("One Crore Rupees Only");
     expect(formatAmountInWordsINR(MAX_SUPPORTED_INR)).toContain("Crore");
 
+    expect(MAX_SUPPORTED_INR).toBe(9_999_999_999);
     expect(() => formatAmountInWordsINR(-1)).toThrow(RangeError);
     expect(() => formatAmountInWordsINR(12.5)).toThrow(RangeError);
+    expect(() => formatAmountInWordsINR(Number.NaN)).toThrow(RangeError);
+    expect(() => formatAmountInWordsINR(Number.POSITIVE_INFINITY)).toThrow(RangeError);
     expect(() => formatAmountInWordsINR(MAX_SUPPORTED_INR + 1)).toThrow(RangeError);
   });
 
