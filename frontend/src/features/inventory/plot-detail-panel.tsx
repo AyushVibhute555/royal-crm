@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Compass, Edit3, Lock, Unlock } from "lucide-react";
+import { Clock, Compass, Edit3, FileText, Lock, ReceiptIndianRupee, Unlock } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,11 +23,27 @@ interface PlotDetailPanelProps {
   areaUnit: AreaUnit;
   serverNow: string;
   isOwnerAdmin: boolean;
+  canBookUnits?: boolean;
   onHoldExpired: () => void;
   onOpenHoldDialog: (target: {
     assetType: "plot" | "parcel";
     assetId: string;
     unitLabel: string;
+  }) => void;
+  onOpenBookDialog?: (target: {
+    assetType: "plot" | "parcel";
+    assetId: string;
+    label: string;
+    basePriceInr: number;
+    heldLeadId?: string | null;
+    heldLeadName?: string | null;
+  }) => void;
+  onOpenCostSheetDialog?: (target: {
+    assetType: "plot" | "parcel";
+    assetId: string;
+    label: string;
+    areaSqft: number;
+    basicCostInr: number;
   }) => void;
   onOpenReleaseDialog: (hold: { holdId: string; unitLabel: string }) => void;
   onOpenExtendDialog: (hold: { holdId: string; unitLabel: string }) => void;
@@ -43,8 +59,11 @@ export function PlotDetailPanel({
   areaUnit,
   serverNow,
   isOwnerAdmin,
+  canBookUnits = false,
   onHoldExpired,
   onOpenHoldDialog,
+  onOpenBookDialog,
+  onOpenCostSheetDialog,
   onOpenReleaseDialog,
   onOpenExtendDialog,
   onOpenEditPrice,
@@ -248,6 +267,49 @@ export function PlotDetailPanel({
               </Button>
             )}
           </>
+        )}
+
+        {canBookUnits &&
+          onOpenBookDialog &&
+          (d.status === "available" || (d.status === "hold" && d.holdLeadId)) && (
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              onClick={() =>
+                onOpenBookDialog({
+                  assetType: selected.kind,
+                  assetId: d.id,
+                  label,
+                  basePriceInr: d.totalPriceInr,
+                  heldLeadId: d.status === "hold" ? d.holdLeadId : null,
+                  heldLeadName: d.status === "hold" ? d.holdLeadName : null,
+                })
+              }
+            >
+              <ReceiptIndianRupee className="h-4 w-4" />
+              {d.status === "hold" ? "Convert hold to booking" : "Book this unit"}
+            </Button>
+          )}
+
+        {onOpenCostSheetDialog && (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={() =>
+              onOpenCostSheetDialog({
+                assetType: selected.kind,
+                assetId: d.id,
+                label,
+                areaSqft: d.areaSqft,
+                basicCostInr: d.totalPriceInr,
+              })
+            }
+          >
+            <FileText className="h-4 w-4" />
+            Generate cost sheet
+          </Button>
         )}
       </div>
     </Card>

@@ -21,6 +21,12 @@ import {
   type AreaUnit,
 } from "@/lib/units";
 import {
+  BookingWizardDialog,
+  type BookingWizardAssetPreset,
+} from "@/features/bookings/booking-wizard-dialog";
+import { CostSheetDialog } from "@/features/bookings/cost-sheet-dialog";
+import { ProjectSampleDocsCard } from "@/features/bookings/project-sample-docs-card";
+import {
   EditPlotPriceDialog,
   EditReraDialog,
   ExtendHoldDialog,
@@ -47,6 +53,7 @@ export function ProjectBoardView({
   defaultUnit,
 }: ProjectBoardViewProps) {
   const isOwnerAdmin = userRole === "owner_admin";
+  const canBookUnits = isOwnerAdmin || userRole === "manager";
 
   const [filters, setFilters] = useState<InventoryBoardFilters>({});
   const [areaUnit, setAreaUnit] = useState<AreaUnit>(() =>
@@ -72,6 +79,16 @@ export function ProjectBoardView({
     id: string;
     plotNumber: string;
     pricePerSqft: number;
+  } | null>(null);
+  const [bookingPreset, setBookingPreset] =
+    useState<BookingWizardAssetPreset | null>(null);
+  const [costSheetUnit, setCostSheetUnit] = useState<{
+    assetType: "plot" | "parcel";
+    assetId: string;
+    projectId: string;
+    label: string;
+    areaSqft: number;
+    basicCostInr: number;
   } | null>(null);
 
   const boardQuery = useProjectDetailQuery(projectId, filters);
@@ -314,14 +331,23 @@ export function ProjectBoardView({
             areaUnit={areaUnit}
             serverNow={data.serverNow}
             isOwnerAdmin={isOwnerAdmin}
+            canBookUnits={canBookUnits}
             onHoldExpired={handleHoldExpired}
             onOpenHoldDialog={setHoldTarget}
+            onOpenBookDialog={(target) =>
+              setBookingPreset({ ...target, projectId: proj.id })
+            }
+            onOpenCostSheetDialog={(target) =>
+              setCostSheetUnit({ ...target, projectId: proj.id })
+            }
             onOpenReleaseDialog={setReleaseTarget}
             onOpenExtendDialog={setExtendTarget}
             onOpenEditPrice={setEditPricePlot}
           />
         </div>
       </div>
+
+      <ProjectSampleDocsCard projectId={proj.id} />
 
       <HoldAssetDialog
         target={holdTarget}
@@ -343,6 +369,22 @@ export function ProjectBoardView({
       <EditPlotPriceDialog
         plot={editPricePlot}
         onClose={() => setEditPricePlot(null)}
+      />
+      <BookingWizardDialog
+        open={Boolean(bookingPreset)}
+        onClose={() => setBookingPreset(null)}
+        userRole={userRole}
+        assetPreset={bookingPreset}
+        onBooked={() => {
+          setBookingPreset(null);
+          void refetch();
+        }}
+      />
+      <CostSheetDialog
+        open={Boolean(costSheetUnit)}
+        onClose={() => setCostSheetUnit(null)}
+        defaultAsset={costSheetUnit}
+        defaultAreaUnit={areaUnit}
       />
     </div>
   );

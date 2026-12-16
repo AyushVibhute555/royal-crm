@@ -57,6 +57,33 @@ export type ParcelItem = ProjectDetailResponse["parcels"][number];
 export type HoldMutationResponse =
   paths["/api/inventory/holds"]["post"]["responses"]["201"]["content"]["application/json"];
 
+export type BookingsListResponse =
+  paths["/api/bookings"]["get"]["responses"]["200"]["content"]["application/json"];
+export type BookingSummaryItem = BookingsListResponse["items"][number];
+export type BookingDetailResponse =
+  paths["/api/bookings/{bookingId}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type BookingInstallmentItem = BookingDetailResponse["installments"][number];
+export type PaymentLedgerRow = BookingDetailResponse["payments"][number];
+export type BookingSettingsResponse =
+  paths["/api/bookings/settings"]["get"]["responses"]["200"]["content"]["application/json"];
+export type CreateBookingBody = NonNullable<
+  paths["/api/bookings"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type RecordPaymentBody = NonNullable<
+  paths["/api/bookings/{bookingId}/payments"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type ReversePaymentBody = NonNullable<
+  paths["/api/bookings/{bookingId}/payments/{paymentId}/reverse"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type CancelBookingBody = NonNullable<
+  paths["/api/bookings/{bookingId}/cancel"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type LeadDocumentsListResponse =
+  paths["/api/documents/leads/{leadId}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type CostSheetBody = NonNullable<
+  paths["/api/documents/cost-sheet"]["post"]["requestBody"]
+>["content"]["application/json"];
+
 export type AuditLogsListResponse =
   paths["/api/audit-logs"]["get"]["responses"]["200"]["content"]["application/json"];
 export type ApiComponents = components;

@@ -38,10 +38,12 @@ export function useProjectsListQuery() {
 export function useProjectDetailQuery(
   projectId: string,
   filters: InventoryBoardFilters,
+  enabled = true,
 ) {
   const api = createBrowserApiClient();
   return useQuery({
     queryKey: inventoryKeys.projectBoard(projectId, filters),
+    enabled: Boolean(projectId) && enabled,
     queryFn: async () => {
       const { data, error } = await api.GET("/api/inventory/projects/{projectId}", {
         params: {

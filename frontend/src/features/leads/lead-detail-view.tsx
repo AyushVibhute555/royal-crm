@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NativeSelect } from "@/components/ui/textarea";
+import { BookingWizardDialog } from "@/features/bookings/booking-wizard-dialog";
+import { CostSheetDialog } from "@/features/bookings/cost-sheet-dialog";
 import type { LeadOptionsResponse } from "@/lib/api-client";
 import {
   LEAD_STAGES,
@@ -59,6 +61,8 @@ export function LeadDetailView({
   const [lostError, setLostError] = useState<string | null>(null);
   const [newTag, setNewTag] = useState("");
   const [mergeOpen, setMergeOpen] = useState(false);
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [costSheetOpen, setCostSheetOpen] = useState(false);
 
   if (detailQuery.isLoading) {
     return (
@@ -105,6 +109,14 @@ export function LeadDetailView({
 
   const handleStageChange = async (nextStage: string) => {
     setLostError(null);
+    if (nextStage === "booked") {
+      if (isAgent) {
+        toast.error("Only owners and managers can create bookings");
+        return;
+      }
+      setWizardOpen(true);
+      return;
+    }
     if (nextStage === "lost") {
       setPendingLostStage(true);
       return;
@@ -230,6 +242,27 @@ export function LeadDetailView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {!isAgent &&
+              lead.stage !== "lost" &&
+              (lead.bookingDetailsPending || lead.stage !== "booked") && (
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-8 gap-1.5 text-xs"
+                  onClick={() => setWizardOpen(true)}
+                >
+                  {lead.bookingDetailsPending ? "Complete booking" : "Book plot"}
+                </Button>
+              )}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-8 gap-1.5 text-xs"
+              onClick={() => setCostSheetOpen(true)}
+            >
+              Cost sheet
+            </Button>
             <Button
               type="button"
               size="sm"
@@ -400,12 +433,37 @@ export function LeadDetailView({
         </div>
       </div>
 
-      <LeadDetailTabs detail={detail} />
+      <LeadDetailTabs
+        detail={detail}
+        onOpenCostSheet={() => setCostSheetOpen(true)}
+      />
 
       <MergeLeadDialog
         open={mergeOpen}
         onOpenChange={setMergeOpen}
         detail={detail}
+      />
+
+      <BookingWizardDialog
+        open={wizardOpen}
+        onClose={() => setWizardOpen(false)}
+        userRole={isAgent ? "agent" : "owner_admin"}
+        leadPreset={{
+          leadId: lead.id,
+          leadName: lead.fullName ?? "Lead",
+          projectId: lead.projectId,
+        }}
+        onBooked={() => {
+          setWizardOpen(false);
+          void detailQuery.refetch();
+        }}
+      />
+
+      <CostSheetDialog
+        open={costSheetOpen}
+        onClose={() => setCostSheetOpen(false)}
+        defaultLeadId={lead.id}
+        defaultLeadName={lead.fullName ?? "Lead"}
       />
     </div>
   );

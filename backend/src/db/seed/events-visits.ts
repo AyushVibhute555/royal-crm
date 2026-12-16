@@ -8,7 +8,7 @@ import {
 import type { SeededCampaignsResult } from "./campaigns.js";
 import type { SeededLeadsResult } from "./leads.js";
 import type { SeededProjectsResult } from "./projects.js";
-import { DAY_MS, deterministicUuid, HOUR_MS, SEED_ANCHOR, type SeedRng } from "./rng.js";
+import { DAY_MS, deterministicUuid, HOUR_MS, type SeedRng } from "./rng.js";
 
 export async function seedEventsAndVisits(
   db: Database,
@@ -17,6 +17,7 @@ export async function seedEventsAndVisits(
   campaignsResult: SeededCampaignsResult,
   leadsResult: SeededLeadsResult,
   rng: SeedRng,
+  seedAnchor: Date,
 ): Promise<{ eventsCount: number; visitsCount: number }> {
   const eventCampaignId =
     campaignsResult.campaignsByKey.get("property-expos")?.id ?? null;
@@ -40,7 +41,7 @@ export async function seedEventsAndVisits(
   for (let i = 0; i < eventDefs.length; i += 1) {
     const def = eventDefs[i]!;
     const eventId = deterministicUuid(`event:${i + 1}`);
-    const startsAt = new Date(SEED_ANCHOR.getTime() + def.dayOffset * DAY_MS);
+    const startsAt = new Date(seedAnchor.getTime() + def.dayOffset * DAY_MS);
 
     await db.insert(events).values({
       id: eventId,
@@ -82,7 +83,7 @@ export async function seedEventsAndVisits(
     const isUpcoming = i < 14;
     const dayShift = isUpcoming ? rng.int(1, 10) : -rng.int(1, 65);
     const scheduledAt = new Date(
-      SEED_ANCHOR.getTime() + dayShift * DAY_MS + (i % 2 === 0 ? 0 : 4 * HOUR_MS),
+      seedAnchor.getTime() + dayShift * DAY_MS + (i % 2 === 0 ? 0 : 4 * HOUR_MS),
     );
     const outcome: "scheduled" | "attended" | "no_show" | "rescheduled" =
       isUpcoming

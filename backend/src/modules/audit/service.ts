@@ -20,7 +20,12 @@ export type AuditAction =
   | "hold_extended"
   | "hold_expired"
   | "inventory_price_updated"
-  | "project_rera_updated";
+  | "project_rera_updated"
+  | "booking_created"
+  | "booking_cancelled"
+  | "payment_recorded"
+  | "payment_reversed"
+  | "document_generated";
 
 export interface RecordAuditLogInput {
   orgId: string;

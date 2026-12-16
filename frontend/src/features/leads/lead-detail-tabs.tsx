@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NativeSelect, Textarea } from "@/components/ui/textarea";
+import { LeadBookingsAndDocsCard } from "@/features/bookings/lead-documents-card";
 import type { LeadDetailResponse } from "@/lib/api-client";
 import { formatIndianCompact } from "@/lib/format";
 import { useHoldCountdown } from "@/lib/units";
@@ -69,6 +70,7 @@ function HeldUnitRow({
 
 interface LeadDetailTabsProps {
   detail: LeadDetailResponse;
+  onOpenCostSheet?: () => void;
 }
 
 function formatDateTimeIN(iso: string): string {
@@ -81,7 +83,10 @@ function formatDateTimeIN(iso: string): string {
   });
 }
 
-export function LeadDetailTabs({ detail }: LeadDetailTabsProps) {
+export function LeadDetailTabs({
+  detail,
+  onOpenCostSheet,
+}: LeadDetailTabsProps) {
   const { lead } = detail;
   const qc = useQueryClient();
 
@@ -310,6 +315,11 @@ export function LeadDetailTabs({ detail }: LeadDetailTabsProps) {
             </div>
           ) : null}
         </div>
+
+        <LeadBookingsAndDocsCard
+          leadId={lead.id}
+          onOpenCostSheet={() => onOpenCostSheet?.()}
+        />
       </TabsContent>
 
       <TabsContent value="conversation">

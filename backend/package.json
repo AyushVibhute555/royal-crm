@@ -18,6 +18,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:migrate:prod": "node dist/scripts/migrate.js",
     "db:seed": "tsx scripts/seed.ts",
+    "db:seed:reset": "tsx scripts/seed-reset.ts",
     "db:create-user": "tsx scripts/create-user.ts",
     "openapi:export": "tsx scripts/export-openapi.ts"
   },
@@ -33,6 +34,7 @@
     "fastify": "5.12.9",
     "fastify-type-provider-zod": "7.0.0",
     "papaparse": "5.7.2",
+    "pdfkit": "0.21.0",
     "pg": "8.23.1",
     "pino": "10.4.0",
     "zod": "4.6.7"
@@ -41,6 +43,7 @@
     "@eslint/js": "9.39.5",
     "@types/node": "22.20.8",
     "@types/papaparse": "5.5.3",
+    "@types/pdfkit": "0.17.7",
     "@types/pg": "8.23.1",
     "drizzle-kit": "0.31.11",
     "eslint": "9.39.5",

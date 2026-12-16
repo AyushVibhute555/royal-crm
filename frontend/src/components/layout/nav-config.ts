@@ -3,6 +3,7 @@ import {
   Building2,
   CalendarClock,
   CalendarDays,
+  FileCheck2,
   FileCode2,
   GitBranch,
   Kanban,
@@ -42,6 +43,7 @@ export const CRM_NAV_GROUPS: NavGroup[] = [
     items: [
       { title: "Leads", href: "/leads", icon: Users },
       { title: "Pipeline", href: "/pipeline", icon: Kanban },
+      { title: "Bookings", href: "/bookings", icon: FileCheck2 },
       { title: "Inventory", href: "/inventory", icon: Building2 },
     ],
   },

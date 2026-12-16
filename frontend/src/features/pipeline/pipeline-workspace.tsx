@@ -22,9 +22,10 @@ import type { PipelineCardItem } from "@/lib/api-client";
 import { LEAD_SOURCES } from "../leads/constants";
 import { LeadDetailDrawer } from "../leads/lead-detail-drawer";
 import { useLeadOptionsQuery } from "../leads/queries";
+import { BookingWizardDialog } from "@/features/bookings/booking-wizard-dialog";
 import { PipelineCard } from "./pipeline-card";
 import { PipelineColumn } from "./pipeline-column";
-import { BookedConfirmDialog, LostReasonDialog } from "./pipeline-dialogs";
+import { LostReasonDialog } from "./pipeline-dialogs";
 import {
   useLoadMoreColumnMutation,
   useMovePipelineStageMutation,
@@ -347,18 +348,22 @@ export function PipelineWorkspace({ userRole }: PipelineWorkspaceProps) {
         }}
       />
 
-      <BookedConfirmDialog
-        card={pendingBookedCard}
+      <BookingWizardDialog
+        open={Boolean(pendingBookedCard)}
         onClose={() => setPendingBookedCard(null)}
-        submitting={moveMutation.isPending}
-        onConfirm={() => {
-          const target = pendingBookedCard;
-          if (!target) return;
+        userRole={userRole}
+        leadPreset={
+          pendingBookedCard
+            ? {
+                leadId: pendingBookedCard.id,
+                leadName: pendingBookedCard.fullName ?? "Lead",
+                projectId: pendingBookedCard.projectId,
+              }
+            : null
+        }
+        onBooked={() => {
           setPendingBookedCard(null);
-          void moveMutation.mutateAsync({
-            leadId: target.id,
-            stage: "booked",
-          });
+          void boardQuery.refetch();
         }}
       />
     </div>

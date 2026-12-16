@@ -6,13 +6,14 @@ import {
 } from "../schema/index.js";
 import { CONVERSATION_SCRIPTS } from "./data.js";
 import type { SeededLeadsResult } from "./leads.js";
-import { deterministicUuid, HOUR_MS, SEED_ANCHOR, type SeedRng } from "./rng.js";
+import { deterministicUuid, HOUR_MS, type SeedRng } from "./rng.js";
 
 export async function seedInboxAndTemplates(
   db: Database,
   orgId: string,
   leadsResult: SeededLeadsResult,
   rng: SeedRng,
+  seedAnchor: Date,
 ): Promise<{ conversationsCount: number }> {
   const templates: (typeof messageTemplates.$inferInsert)[] = [
     {
@@ -78,7 +79,7 @@ export async function seedInboxAndTemplates(
       i % 6 === 0 ? "instagram" : i % 9 === 0 ? "messenger" : "whatsapp";
 
     const baseTime = new Date(
-      SEED_ANCHOR.getTime() - rng.int(1, 36) * HOUR_MS,
+      seedAnchor.getTime() - rng.int(1, 36) * HOUR_MS,
     );
     const convId = deterministicUuid(`conversation:${i + 1}`);
 

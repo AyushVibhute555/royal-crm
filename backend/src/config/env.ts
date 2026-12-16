@@ -23,6 +23,15 @@ const envSchema = z.object({
   DEMO_MODE: booleanFromEnv,
   DEMO_PASSWORD: z.preprocess(emptyToUndefined, z.string().optional()),
   DEMO_TIME_SCALE: z.coerce.number().positive().default(1),
+  SEED_ANCHOR_DATE: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .refine((v) => !Number.isNaN(Date.parse(v)), {
+        message: "SEED_ANCHOR_DATE must be a valid ISO date or timestamp",
+      })
+      .optional(),
+  ),
   CRON_SECRET: z.preprocess(emptyToUndefined, z.string().optional()),
   WHATSAPP_MODE: z.enum(["simulated", "live"]).default("simulated"),
   WHATSAPP_PHONE_NUMBER_ID: z.preprocess(emptyToUndefined, z.string().optional()),

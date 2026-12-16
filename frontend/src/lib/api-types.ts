@@ -2521,6 +2521,1156 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bookings/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Booking templates, discount policy cap (bps), and terms template */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            bookingNumberPrefix: string;
+                            managerDiscountCapBps: number;
+                            costSheetValidityDays: number;
+                            scheduleTemplatesNote: string;
+                            scheduleTemplates: {
+                                /** @enum {string} */
+                                id: "full_30d" | "phased" | "loan_assisted";
+                                name: string;
+                                description: string;
+                                isEditableTemplate: boolean;
+                                milestones: {
+                                    milestoneName: string;
+                                    percentBps: number;
+                                    offsetDays: number;
+                                }[];
+                            }[];
+                            bookingAckTerms: {
+                                isTemplate: boolean;
+                                notice: string;
+                                clauses: string[];
+                            };
+                            allowedPaymentModes: ("upi" | "neft_rtgs" | "cheque" | "card" | "other")[];
+                            excludedModesNotice: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List bookings with KPIs, filters, and FIFO overdue calculation */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "confirmed" | "cancelled";
+                    projectId?: string;
+                    leadId?: string;
+                    overdue?: "true" | "false";
+                    q?: string;
+                    dateFrom?: string;
+                    dateTo?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            role: string;
+                            serverDateIST: string;
+                            page: number;
+                            pageSize: number;
+                            total: number;
+                            kpis: {
+                                confirmedCount: number;
+                                overdueCount: number;
+                                totalBookedValueInr: number;
+                                totalCollectedInr: number;
+                                totalOutstandingInr: number;
+                                totalOverdueInr: number;
+                            };
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                bookingNumber: string;
+                                /** @enum {string} */
+                                status: "confirmed" | "cancelled";
+                                /** @enum {string} */
+                                assetType: "plot" | "parcel";
+                                /** Format: uuid */
+                                projectId: string;
+                                projectName: string;
+                                /** Format: uuid */
+                                unitId: string | null;
+                                unitLabel: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                leadName: string;
+                                leadPhone: string | null;
+                                leadEmail: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                basePriceInr: number;
+                                discountInr: number;
+                                agreedPriceInr: number;
+                                tokenAmountInr: number;
+                                collectedInr: number;
+                                reversedInr: number;
+                                netPaidInr: number;
+                                outstandingInr: number;
+                                overdueInr: number;
+                                nextDueDate: string | null;
+                                nextDueAmountInr: number | null;
+                                isOverdue: boolean;
+                                bookedAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create booking atomically (Owner/Manager only; converts matching holds) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assetType: "plot" | "parcel";
+                        /** Format: uuid */
+                        assetId: string;
+                        /** Format: uuid */
+                        leadId: string;
+                        /** @default 0 */
+                        discountInr?: number;
+                        discountReason?: string;
+                        /**
+                         * @default phased
+                         * @enum {string}
+                         */
+                        scheduleTemplate?: "full_30d" | "phased" | "loan_assisted" | "custom";
+                        tokenAmountInr?: number;
+                        milestones?: {
+                            milestoneName: string;
+                            dueDate: string;
+                            amountInr: number;
+                        }[];
+                        tokenPayment?: {
+                            /** @enum {string} */
+                            paymentMode: "upi" | "neft_rtgs" | "cheque" | "card" | "other";
+                            referenceNo: string;
+                            /** Format: date-time */
+                            paidAt?: string;
+                        };
+                        idempotencyKey?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            role: string;
+                            serverDateIST: string;
+                            replayed?: boolean;
+                            booking: {
+                                /** Format: uuid */
+                                id: string;
+                                bookingNumber: string;
+                                /** @enum {string} */
+                                status: "confirmed" | "cancelled";
+                                /** @enum {string} */
+                                assetType: "plot" | "parcel";
+                                /** Format: uuid */
+                                projectId: string;
+                                projectName: string;
+                                /** Format: uuid */
+                                unitId: string | null;
+                                unitLabel: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                leadName: string;
+                                leadPhone: string | null;
+                                leadEmail: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                basePriceInr: number;
+                                discountInr: number;
+                                agreedPriceInr: number;
+                                tokenAmountInr: number;
+                                collectedInr: number;
+                                reversedInr: number;
+                                netPaidInr: number;
+                                outstandingInr: number;
+                                overdueInr: number;
+                                nextDueDate: string | null;
+                                nextDueAmountInr: number | null;
+                                isOverdue: boolean;
+                                bookedAt: string;
+                                discountReason: string | null;
+                                scheduleTemplate: string;
+                                reraLine: string;
+                                projectCity: string;
+                                projectLocality: string;
+                                unitAreaSqft: number;
+                                unitFacing: string | null;
+                                unitRatePerSqft: number;
+                                cancelledAt: string | null;
+                                cancelledByName: string | null;
+                                cancelReason: string | null;
+                                bookedByName: string | null;
+                                refundNotice: string;
+                            };
+                            installments: {
+                                /** Format: uuid */
+                                id: string;
+                                sortOrder: number;
+                                milestoneName: string;
+                                dueDate: string;
+                                amountInr: number;
+                                paidInr: number;
+                                remainingInr: number;
+                                /** @enum {string} */
+                                status: "paid" | "partial" | "pending" | "overdue";
+                            }[];
+                            payments: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                installmentId: string | null;
+                                /** @enum {string} */
+                                entryType: "payment" | "reversal";
+                                /** Format: uuid */
+                                reversesPaymentId: string | null;
+                                isReversed: boolean;
+                                amountInr: number;
+                                /** @enum {string} */
+                                paymentMode: "upi" | "neft_rtgs" | "cheque" | "card" | "other";
+                                referenceNo: string;
+                                reason: string | null;
+                                paidAt: string;
+                                recordedById: string | null;
+                                recordedByName: string | null;
+                                createdAt: string;
+                            }[];
+                            documents: {
+                                /** Format: uuid */
+                                id: string;
+                                documentNumber: string;
+                                documentType: string;
+                                title: string;
+                                isSample: boolean;
+                                generatedAt: string;
+                                generatedByName: string | null;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            role: string;
+                            serverDateIST: string;
+                            replayed?: boolean;
+                            booking: {
+                                /** Format: uuid */
+                                id: string;
+                                bookingNumber: string;
+                                /** @enum {string} */
+                                status: "confirmed" | "cancelled";
+                                /** @enum {string} */
+                                assetType: "plot" | "parcel";
+                                /** Format: uuid */
+                                projectId: string;
+                                projectName: string;
+                                /** Format: uuid */
+                                unitId: string | null;
+                                unitLabel: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                leadName: string;
+                                leadPhone: string | null;
+                                leadEmail: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                basePriceInr: number;
+                                discountInr: number;
+                                agreedPriceInr: number;
+                                tokenAmountInr: number;
+                                collectedInr: number;
+                                reversedInr: number;
+                                netPaidInr: number;
+                                outstandingInr: number;
+                                overdueInr: number;
+                                nextDueDate: string | null;
+                                nextDueAmountInr: number | null;
+                                isOverdue: boolean;
+                                bookedAt: string;
+                                discountReason: string | null;
+                                scheduleTemplate: string;
+                                reraLine: string;
+                                projectCity: string;
+                                projectLocality: string;
+                                unitAreaSqft: number;
+                                unitFacing: string | null;
+                                unitRatePerSqft: number;
+                                cancelledAt: string | null;
+                                cancelledByName: string | null;
+                                cancelReason: string | null;
+                                bookedByName: string | null;
+                                refundNotice: string;
+                            };
+                            installments: {
+                                /** Format: uuid */
+                                id: string;
+                                sortOrder: number;
+                                milestoneName: string;
+                                dueDate: string;
+                                amountInr: number;
+                                paidInr: number;
+                                remainingInr: number;
+                                /** @enum {string} */
+                                status: "paid" | "partial" | "pending" | "overdue";
+                            }[];
+                            payments: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                installmentId: string | null;
+                                /** @enum {string} */
+                                entryType: "payment" | "reversal";
+                                /** Format: uuid */
+                                reversesPaymentId: string | null;
+                                isReversed: boolean;
+                                amountInr: number;
+                                /** @enum {string} */
+                                paymentMode: "upi" | "neft_rtgs" | "cheque" | "card" | "other";
+                                referenceNo: string;
+                                reason: string | null;
+                                paidAt: string;
+                                recordedById: string | null;
+                                recordedByName: string | null;
+                                createdAt: string;
+                            }[];
+                            documents: {
+                                /** Format: uuid */
+                                id: string;
+                                documentNumber: string;
+                                documentType: string;
+                                title: string;
+                                isSample: boolean;
+                                generatedAt: string;
+                                generatedByName: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{bookingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Booking detail with schedule, append-only ledger, and documents */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bookingId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            role: string;
+                            serverDateIST: string;
+                            replayed?: boolean;
+                            booking: {
+                                /** Format: uuid */
+                                id: string;
+                                bookingNumber: string;
+                                /** @enum {string} */
+                                status: "confirmed" | "cancelled";
+                                /** @enum {string} */
+                                assetType: "plot" | "parcel";
+                                /** Format: uuid */
+                                projectId: string;
+                                projectName: string;
+                                /** Format: uuid */
+                                unitId: string | null;
+                                unitLabel: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                leadName: string;
+                                leadPhone: string | null;
+                                leadEmail: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                basePriceInr: number;
+                                discountInr: number;
+                                agreedPriceInr: number;
+                                tokenAmountInr: number;
+                                collectedInr: number;
+                                reversedInr: number;
+                                netPaidInr: number;
+                                outstandingInr: number;
+                                overdueInr: number;
+                                nextDueDate: string | null;
+                                nextDueAmountInr: number | null;
+                                isOverdue: boolean;
+                                bookedAt: string;
+                                discountReason: string | null;
+                                scheduleTemplate: string;
+                                reraLine: string;
+                                projectCity: string;
+                                projectLocality: string;
+                                unitAreaSqft: number;
+                                unitFacing: string | null;
+                                unitRatePerSqft: number;
+                                cancelledAt: string | null;
+                                cancelledByName: string | null;
+                                cancelReason: string | null;
+                                bookedByName: string | null;
+                                refundNotice: string;
+                            };
+                            installments: {
+                                /** Format: uuid */
+                                id: string;
+                                sortOrder: number;
+                                milestoneName: string;
+                                dueDate: string;
+                                amountInr: number;
+                                paidInr: number;
+                                remainingInr: number;
+                                /** @enum {string} */
+                                status: "paid" | "partial" | "pending" | "overdue";
+                            }[];
+                            payments: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                installmentId: string | null;
+                                /** @enum {string} */
+                                entryType: "payment" | "reversal";
+                                /** Format: uuid */
+                                reversesPaymentId: string | null;
+                                isReversed: boolean;
+                                amountInr: number;
+                                /** @enum {string} */
+                                paymentMode: "upi" | "neft_rtgs" | "cheque" | "card" | "other";
+                                referenceNo: string;
+                                reason: string | null;
+                                paidAt: string;
+                                recordedById: string | null;
+                                recordedByName: string | null;
+                                createdAt: string;
+                            }[];
+                            documents: {
+                                /** Format: uuid */
+                                id: string;
+                                documentNumber: string;
+                                documentType: string;
+                                title: string;
+                                isSample: boolean;
+                                generatedAt: string;
+                                generatedByName: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{bookingId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record append-only payment (Owner/Manager only; no cash option) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bookingId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        amountInr: number;
+                        /** @enum {string} */
+                        paymentMode: "upi" | "neft_rtgs" | "cheque" | "card" | "other";
+                        referenceNo: string;
+                        /** Format: date-time */
+                        paidAt?: string;
+                        /** Format: uuid */
+                        installmentId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            role: string;
+                            serverDateIST: string;
+                            replayed?: boolean;
+                            booking: {
+                                /** Format: uuid */
+                                id: string;
+                                bookingNumber: string;
+                                /** @enum {string} */
+                                status: "confirmed" | "cancelled";
+                                /** @enum {string} */
+                                assetType: "plot" | "parcel";
+                                /** Format: uuid */
+                                projectId: string;
+                                projectName: string;
+                                /** Format: uuid */
+                                unitId: string | null;
+                                unitLabel: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                leadName: string;
+                                leadPhone: string | null;
+                                leadEmail: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                basePriceInr: number;
+                                discountInr: number;
+                                agreedPriceInr: number;
+                                tokenAmountInr: number;
+                                collectedInr: number;
+                                reversedInr: number;
+                                netPaidInr: number;
+                                outstandingInr: number;
+                                overdueInr: number;
+                                nextDueDate: string | null;
+                                nextDueAmountInr: number | null;
+                                isOverdue: boolean;
+                                bookedAt: string;
+                                discountReason: string | null;
+                                scheduleTemplate: string;
+                                reraLine: string;
+                                projectCity: string;
+                                projectLocality: string;
+                                unitAreaSqft: number;
+                                unitFacing: string | null;
+                                unitRatePerSqft: number;
+                                cancelledAt: string | null;
+                                cancelledByName: string | null;
+                                cancelReason: string | null;
+                                bookedByName: string | null;
+                                refundNotice: string;
+                            };
+                            installments: {
+                                /** Format: uuid */
+                                id: string;
+                                sortOrder: number;
+                                milestoneName: string;
+                                dueDate: string;
+                                amountInr: number;
+                                paidInr: number;
+                                remainingInr: number;
+                                /** @enum {string} */
+                                status: "paid" | "partial" | "pending" | "overdue";
+                            }[];
+                            payments: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                installmentId: string | null;
+                                /** @enum {string} */
+                                entryType: "payment" | "reversal";
+                                /** Format: uuid */
+                                reversesPaymentId: string | null;
+                                isReversed: boolean;
+                                amountInr: number;
+                                /** @enum {string} */
+                                paymentMode: "upi" | "neft_rtgs" | "cheque" | "card" | "other";
+                                referenceNo: string;
+                                reason: string | null;
+                                paidAt: string;
+                                recordedById: string | null;
+                                recordedByName: string | null;
+                                createdAt: string;
+                            }[];
+                            documents: {
+                                /** Format: uuid */
+                                id: string;
+                                documentNumber: string;
+                                documentType: string;
+                                title: string;
+                                isSample: boolean;
+                                generatedAt: string;
+                                generatedByName: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{bookingId}/payments/{paymentId}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create exact negative reversal entry for a payment (Owner only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bookingId: string;
+                    paymentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            role: string;
+                            serverDateIST: string;
+                            replayed?: boolean;
+                            booking: {
+                                /** Format: uuid */
+                                id: string;
+                                bookingNumber: string;
+                                /** @enum {string} */
+                                status: "confirmed" | "cancelled";
+                                /** @enum {string} */
+                                assetType: "plot" | "parcel";
+                                /** Format: uuid */
+                                projectId: string;
+                                projectName: string;
+                                /** Format: uuid */
+                                unitId: string | null;
+                                unitLabel: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                leadName: string;
+                                leadPhone: string | null;
+                                leadEmail: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                basePriceInr: number;
+                                discountInr: number;
+                                agreedPriceInr: number;
+                                tokenAmountInr: number;
+                                collectedInr: number;
+                                reversedInr: number;
+                                netPaidInr: number;
+                                outstandingInr: number;
+                                overdueInr: number;
+                                nextDueDate: string | null;
+                                nextDueAmountInr: number | null;
+                                isOverdue: boolean;
+                                bookedAt: string;
+                                discountReason: string | null;
+                                scheduleTemplate: string;
+                                reraLine: string;
+                                projectCity: string;
+                                projectLocality: string;
+                                unitAreaSqft: number;
+                                unitFacing: string | null;
+                                unitRatePerSqft: number;
+                                cancelledAt: string | null;
+                                cancelledByName: string | null;
+                                cancelReason: string | null;
+                                bookedByName: string | null;
+                                refundNotice: string;
+                            };
+                            installments: {
+                                /** Format: uuid */
+                                id: string;
+                                sortOrder: number;
+                                milestoneName: string;
+                                dueDate: string;
+                                amountInr: number;
+                                paidInr: number;
+                                remainingInr: number;
+                                /** @enum {string} */
+                                status: "paid" | "partial" | "pending" | "overdue";
+                            }[];
+                            payments: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                installmentId: string | null;
+                                /** @enum {string} */
+                                entryType: "payment" | "reversal";
+                                /** Format: uuid */
+                                reversesPaymentId: string | null;
+                                isReversed: boolean;
+                                amountInr: number;
+                                /** @enum {string} */
+                                paymentMode: "upi" | "neft_rtgs" | "cheque" | "card" | "other";
+                                referenceNo: string;
+                                reason: string | null;
+                                paidAt: string;
+                                recordedById: string | null;
+                                recordedByName: string | null;
+                                createdAt: string;
+                            }[];
+                            documents: {
+                                /** Format: uuid */
+                                id: string;
+                                documentNumber: string;
+                                documentType: string;
+                                title: string;
+                                isSample: boolean;
+                                generatedAt: string;
+                                generatedByName: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{bookingId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel booking, restore unit to Available, leave payments untouched (Owner only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bookingId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            role: string;
+                            serverDateIST: string;
+                            replayed?: boolean;
+                            booking: {
+                                /** Format: uuid */
+                                id: string;
+                                bookingNumber: string;
+                                /** @enum {string} */
+                                status: "confirmed" | "cancelled";
+                                /** @enum {string} */
+                                assetType: "plot" | "parcel";
+                                /** Format: uuid */
+                                projectId: string;
+                                projectName: string;
+                                /** Format: uuid */
+                                unitId: string | null;
+                                unitLabel: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                leadName: string;
+                                leadPhone: string | null;
+                                leadEmail: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                basePriceInr: number;
+                                discountInr: number;
+                                agreedPriceInr: number;
+                                tokenAmountInr: number;
+                                collectedInr: number;
+                                reversedInr: number;
+                                netPaidInr: number;
+                                outstandingInr: number;
+                                overdueInr: number;
+                                nextDueDate: string | null;
+                                nextDueAmountInr: number | null;
+                                isOverdue: boolean;
+                                bookedAt: string;
+                                discountReason: string | null;
+                                scheduleTemplate: string;
+                                reraLine: string;
+                                projectCity: string;
+                                projectLocality: string;
+                                unitAreaSqft: number;
+                                unitFacing: string | null;
+                                unitRatePerSqft: number;
+                                cancelledAt: string | null;
+                                cancelledByName: string | null;
+                                cancelReason: string | null;
+                                bookedByName: string | null;
+                                refundNotice: string;
+                            };
+                            installments: {
+                                /** Format: uuid */
+                                id: string;
+                                sortOrder: number;
+                                milestoneName: string;
+                                dueDate: string;
+                                amountInr: number;
+                                paidInr: number;
+                                remainingInr: number;
+                                /** @enum {string} */
+                                status: "paid" | "partial" | "pending" | "overdue";
+                            }[];
+                            payments: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                installmentId: string | null;
+                                /** @enum {string} */
+                                entryType: "payment" | "reversal";
+                                /** Format: uuid */
+                                reversesPaymentId: string | null;
+                                isReversed: boolean;
+                                amountInr: number;
+                                /** @enum {string} */
+                                paymentMode: "upi" | "neft_rtgs" | "cheque" | "card" | "other";
+                                referenceNo: string;
+                                reason: string | null;
+                                paidAt: string;
+                                recordedById: string | null;
+                                recordedByName: string | null;
+                                createdAt: string;
+                            }[];
+                            documents: {
+                                /** Format: uuid */
+                                id: string;
+                                documentNumber: string;
+                                documentType: string;
+                                title: string;
+                                isSample: boolean;
+                                generatedAt: string;
+                                generatedByName: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/cost-sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate indicative Cost Sheet PDF in memory (Owner/Manager/Agent own leads) */
+        post: {
+            parameters: {
+                query?: {
+                    download?: "0" | "1" | "true" | "false";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assetType: "plot" | "parcel";
+                        /** Format: uuid */
+                        assetId: string;
+                        /** Format: uuid */
+                        leadId: string;
+                        /**
+                         * @default sqft
+                         * @enum {string}
+                         */
+                        areaUnit?: "sqft" | "sqyd" | "sqm" | "gunta" | "cent" | "acre";
+                        /** @default [] */
+                        otherCharges?: {
+                            label: string;
+                            amountInr: number;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/bookings/{bookingId}/acknowledgement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Generate Booking Acknowledgement PDF in memory (Owner/Manager only) */
+        get: {
+            parameters: {
+                query?: {
+                    download?: "0" | "1" | "true" | "false";
+                };
+                header?: never;
+                path: {
+                    bookingId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/projects/{projectId}/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Generate SAMPLE project document PDF in memory (Owner/Manager/Agent) */
+        get: {
+            parameters: {
+                query?: {
+                    download?: "0" | "1" | "true" | "false";
+                };
+                header?: never;
+                path: {
+                    projectId: string;
+                    kind: "brochure" | "layout-sheet" | "approvals-checklist";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/documents/leads/{leadId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List generated document metadata history for a lead */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    leadId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                documentNumber: string;
+                                documentType: string;
+                                title: string;
+                                isSample: boolean;
+                                /** Format: uuid */
+                                bookingId: string | null;
+                                /** Format: uuid */
+                                projectId: string | null;
+                                /** Format: uuid */
+                                plotId: string | null;
+                                /** Format: uuid */
+                                parcelId: string | null;
+                                generatedAt: string;
+                                generatedByName: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pipeline": {
         parameters: {
             query?: never;

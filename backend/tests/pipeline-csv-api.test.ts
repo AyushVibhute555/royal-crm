@@ -158,13 +158,15 @@ describe("M2b Pipeline Kanban & CSV Import/Export API", () => {
     createdLeadIds.push(testLeadId);
     createdContactIds.push(createRes.json().item.contact.id as string);
 
+    // Stage 'booked' is refused on PATCH and bulk for all roles (only set via booking transaction)
     const agentBookRes = await app.inject({
       method: "PATCH",
       url: `/api/leads/${testLeadId}`,
       headers: { cookie: agent.cookie },
       payload: { stage: "booked" },
     });
-    expect(agentBookRes.statusCode).toBe(403);
+    expect(agentBookRes.statusCode).toBe(400);
+    expect(agentBookRes.json().error.message).toMatch(/booking flow/i);
 
     const agentBulkBook = await app.inject({
       method: "POST",
@@ -172,7 +174,8 @@ describe("M2b Pipeline Kanban & CSV Import/Export API", () => {
       headers: { cookie: agent.cookie },
       payload: { leadIds: [testLeadId], action: "change_stage", stage: "booked" },
     });
-    expect(agentBulkBook.statusCode).toBe(403);
+    expect(agentBulkBook.statusCode).toBe(400);
+    expect(agentBulkBook.json().error.message).toMatch(/booking flow/i);
 
     const mgrBookRes = await app.inject({
       method: "PATCH",
@@ -180,9 +183,8 @@ describe("M2b Pipeline Kanban & CSV Import/Export API", () => {
       headers: { cookie: manager.cookie },
       payload: { stage: "booked" },
     });
-    expect(mgrBookRes.statusCode).toBe(200);
-    expect(mgrBookRes.json().lead.stage).toBe("booked");
-    expect(mgrBookRes.json().lead.bookingDetailsPending).toBe(true);
+    expect(mgrBookRes.statusCode).toBe(400);
+    expect(mgrBookRes.json().error.message).toMatch(/booking flow/i);
   });
 
   it("supports permissioned CSV import (BOM/semicolon/dedupe/error report) and refuses Agent/Marketing", async () => {

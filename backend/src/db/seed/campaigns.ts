@@ -6,7 +6,7 @@ import {
   landingPages,
 } from "../schema/index.js";
 import type { SeededProjectsResult } from "./projects.js";
-import { DAY_MS, deterministicUuid, SEED_ANCHOR, type SeedRng } from "./rng.js";
+import { DAY_MS, deterministicUuid, type SeedRng } from "./rng.js";
 
 export interface SeededCampaignInfo {
   id: string;
@@ -35,6 +35,7 @@ export async function seedCampaignsAndLandingPages(
   orgId: string,
   projectsResult: SeededProjectsResult,
   rng: SeedRng,
+  seedAnchor: Date,
 ): Promise<SeededCampaignsResult> {
   const specs = [
     {
@@ -169,8 +170,8 @@ export async function seedCampaignsAndLandingPages(
       targetLocalities: spec.localities,
       status: "active",
       externalCampaignId: `DEMO-CMP-${spec.key.toUpperCase()}`,
-      startsAt: new Date(SEED_ANCHOR.getTime() - 90 * DAY_MS),
-      endsAt: new Date(SEED_ANCHOR.getTime() + 30 * DAY_MS),
+      startsAt: new Date(seedAnchor.getTime() - 90 * DAY_MS),
+      endsAt: new Date(seedAnchor.getTime() + 30 * DAY_MS),
     });
 
     const creativeIds: string[] = [];
@@ -192,7 +193,7 @@ export async function seedCampaignsAndLandingPages(
 
     if (spec.dailySpendRange[1] > 0) {
       for (let d = 89; d >= 0; d -= 1) {
-        const dayDate = new Date(SEED_ANCHOR.getTime() - d * DAY_MS);
+        const dayDate = new Date(seedAnchor.getTime() - d * DAY_MS);
         const dow = dayDate.getUTCDay();
         const isWeekend = dow === 0 || dow === 5 || dow === 6;
         const baseSpend = rng.int(spec.dailySpendRange[0], spec.dailySpendRange[1]);

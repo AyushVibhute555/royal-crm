@@ -9,9 +9,13 @@ import {
   savedViews,
   settings,
 } from "../schema/index.js";
+import {
+  DEFAULT_BOOKING_ACK_TERMS,
+  DEFAULT_SCHEDULE_TEMPLATES,
+} from "../../modules/bookings/pricing-schedule.js";
 import type { AppEnv } from "../../config/env.js";
 import type { SeededLeadsResult } from "./leads.js";
-import { deterministicUuid, HOUR_MS, SEED_ANCHOR } from "./rng.js";
+import { deterministicUuid, HOUR_MS } from "./rng.js";
 import type { SeededUsersResult } from "./users.js";
 
 export async function seedGovernanceAndAutomations(
@@ -19,6 +23,7 @@ export async function seedGovernanceAndAutomations(
   env: AppEnv,
   usersResult: SeededUsersResult,
   leadsResult: SeededLeadsResult,
+  seedAnchor: Date,
 ): Promise<void> {
   const { orgId, ownerId, managerId, agentIds } = usersResult;
 
@@ -33,7 +38,7 @@ export async function seedGovernanceAndAutomations(
       conditions: { workingHoursOnly: false },
       actions: [{ type: "send_template", templateKey: "welcome_by_language" }],
       runsCount: 480,
-      lastRunAt: SEED_ANCHOR,
+      lastRunAt: seedAnchor,
     },
     {
       id: deterministicUuid("rule:round-robin-assign"),
@@ -45,7 +50,7 @@ export async function seedGovernanceAndAutomations(
       conditions: { unassignedOnly: true },
       actions: [{ type: "assign", strategy: "by_language_and_round_robin" }],
       runsCount: 480,
-      lastRunAt: SEED_ANCHOR,
+      lastRunAt: seedAnchor,
     },
     {
       id: deterministicUuid("rule:sla-15m"),
@@ -57,7 +62,7 @@ export async function seedGovernanceAndAutomations(
       conditions: { minutes: 15, stage: "new" },
       actions: [{ type: "notify", target: "owner_and_manager" }],
       runsCount: 42,
-      lastRunAt: new Date(SEED_ANCHOR.getTime() - 2 * HOUR_MS),
+      lastRunAt: new Date(seedAnchor.getTime() - 2 * HOUR_MS),
     },
     {
       id: deterministicUuid("rule:followup-cadence"),
@@ -69,7 +74,7 @@ export async function seedGovernanceAndAutomations(
       conditions: { days: [1, 3, 7] },
       actions: [{ type: "create_task", title: "Follow up on brochure" }],
       runsCount: 164,
-      lastRunAt: SEED_ANCHOR,
+      lastRunAt: seedAnchor,
     },
     {
       id: deterministicUuid("rule:visit-reminders"),
@@ -81,7 +86,7 @@ export async function seedGovernanceAndAutomations(
       conditions: { hoursBefore: [24, 2] },
       actions: [{ type: "send_template", templateKey: "visit_reminder" }],
       runsCount: 112,
-      lastRunAt: SEED_ANCHOR,
+      lastRunAt: seedAnchor,
     },
     {
       id: deterministicUuid("rule:hold-auto-release"),
@@ -93,7 +98,7 @@ export async function seedGovernanceAndAutomations(
       conditions: { maxHours: 48 },
       actions: [{ type: "release_hold" }, { type: "notify", target: "owner" }],
       runsCount: 18,
-      lastRunAt: new Date(SEED_ANCHOR.getTime() - 6 * HOUR_MS),
+      lastRunAt: new Date(seedAnchor.getTime() - 6 * HOUR_MS),
     },
     {
       id: deterministicUuid("rule:intent-tagger"),
@@ -105,7 +110,7 @@ export async function seedGovernanceAndAutomations(
       conditions: { keywords: ["price", "visit", "loan", "NRI", "corner"] },
       actions: [{ type: "add_tag", tag: "High Intent" }],
       runsCount: 89,
-      lastRunAt: SEED_ANCHOR,
+      lastRunAt: seedAnchor,
     },
   ];
   await db.insert(automationRules).values(rules);
@@ -190,7 +195,7 @@ export async function seedGovernanceAndAutomations(
       targetType: "settings",
       targetId: "masking_policy",
       reason: "Enabled agent phone masking (25 reveals/day limit)",
-      createdAt: new Date(SEED_ANCHOR.getTime() - 48 * HOUR_MS),
+      createdAt: new Date(seedAnchor.getTime() - 48 * HOUR_MS),
     },
     {
       id: deterministicUuid("audit:seed:2"),
@@ -201,7 +206,7 @@ export async function seedGovernanceAndAutomations(
       targetType: "lead",
       targetId: leadsResult.leadsList[0]!.id,
       reason: "Confirmed cab pickup slot before site visit",
-      createdAt: new Date(SEED_ANCHOR.getTime() - 20 * HOUR_MS),
+      createdAt: new Date(seedAnchor.getTime() - 20 * HOUR_MS),
     },
     {
       id: deterministicUuid("audit:seed:3"),
@@ -212,7 +217,7 @@ export async function seedGovernanceAndAutomations(
       targetType: "lead",
       targetId: leadsResult.leadsList[1]!.id,
       reason: "Moved to Booked after token UTR verification",
-      createdAt: new Date(SEED_ANCHOR.getTime() - 10 * HOUR_MS),
+      createdAt: new Date(seedAnchor.getTime() - 10 * HOUR_MS),
     },
   ];
   await db.insert(auditLogs).values(seedAuditRows).onConflictDoNothing();
@@ -226,6 +231,17 @@ export async function seedGovernanceAndAutomations(
     { key: "default_hold_hours", value: { hours: 48 } },
     { key: "max_hold_hours", value: { hours: 168 } },
     { key: "max_agent_holds", value: { limit: 3 } },
+    { key: "booking_number_prefix", value: { prefix: "RIR" } },
+    { key: "max_discount_bps_manager", value: { bps: 200 } },
+    { key: "cost_sheet_validity_days", value: { days: 7 } },
+    {
+      key: "payment_schedule_templates",
+      value: {
+        label: "editable templates",
+        templates: DEFAULT_SCHEDULE_TEMPLATES,
+      },
+    },
+    { key: "booking_ack_terms", value: DEFAULT_BOOKING_ACK_TERMS },
   ];
   for (const entry of settingEntries) {
     await db.insert(settings).values({
@@ -244,8 +260,8 @@ export async function seedGovernanceAndAutomations(
       provider: "whatsapp_cloud",
       displayName: "WhatsApp Cloud API",
       mode: env.WHATSAPP_MODE === "live" ? "live" : "simulated",
-      lastTestedAt: SEED_ANCHOR,
-      lastEventAt: SEED_ANCHOR,
+      lastTestedAt: seedAnchor,
+      lastEventAt: seedAnchor,
       configSummary: { graphVersion: env.META_GRAPH_VERSION },
     },
     {
@@ -254,8 +270,8 @@ export async function seedGovernanceAndAutomations(
       provider: "meta_lead_ads",
       displayName: "Meta Lead Ads",
       mode: "simulated",
-      lastTestedAt: SEED_ANCHOR,
-      lastEventAt: SEED_ANCHOR,
+      lastTestedAt: seedAnchor,
+      lastEventAt: seedAnchor,
       configSummary: { graphVersion: env.META_GRAPH_VERSION },
     },
     {
@@ -264,8 +280,8 @@ export async function seedGovernanceAndAutomations(
       provider: "meta_capi",
       displayName: "Meta Conversions API",
       mode: env.META_CAPI_MODE === "live" ? "live" : "simulated",
-      lastTestedAt: SEED_ANCHOR,
-      lastEventAt: SEED_ANCHOR,
+      lastTestedAt: seedAnchor,
+      lastEventAt: seedAnchor,
       configSummary: { stages: ["qualified", "visited", "booked"] },
     },
     {
@@ -274,8 +290,8 @@ export async function seedGovernanceAndAutomations(
       provider: "instagram_messenger",
       displayName: "Instagram & Messenger",
       mode: "simulated",
-      lastTestedAt: SEED_ANCHOR,
-      lastEventAt: SEED_ANCHOR,
+      lastTestedAt: seedAnchor,
+      lastEventAt: seedAnchor,
     },
     {
       id: deterministicUuid("int:linkedin"),

@@ -39,7 +39,7 @@ test.describe("M3a Inventory Core, Plot Board, Keyboard Navigation & Holds", () 
     });
     await expect(grid).toBeVisible();
 
-    // Keyboard navigation across plot cells: focus first cell, ArrowRight + Enter selects second cell
+    // Keyboard-only navigation across plot cells: focus first cell, ArrowRight + ArrowDown + Enter selects without clicking
     const plotNodes = grid.locator('[role="button"]');
     const firstPlotLabel = await plotNodes.nth(0).getAttribute("aria-label");
     const secondPlotLabel = await plotNodes.nth(1).getAttribute("aria-label");
@@ -53,6 +53,17 @@ test.describe("M3a Inventory Core, Plot Board, Keyboard Navigation & Holds", () 
     await expect(
       page.getByRole("heading", { name: `Plot ${secondPlotNumber}` }),
     ).toBeVisible();
+    await expect(plotNodes.nth(1)).toHaveAttribute("aria-pressed", "true");
+
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    const downHeading = await page
+      .locator("h3")
+      .filter({ hasText: /^Plot / })
+      .first()
+      .textContent();
+    expect(downHeading).toBeTruthy();
+    expect(downHeading).not.toBe(`Plot ${secondPlotNumber}`);
 
     // Click first Available plot on the unfiltered board, place hold, verify Held, then release
     const availCell = grid.locator('[aria-label*="status Available"]').first();
@@ -157,11 +168,13 @@ test.describe("M3a Inventory Core, Plot Board, Keyboard Navigation & Holds", () 
     });
     expect(forbiddenHold.status()).toBe(403);
 
-    // Place valid hold on UI for own lead
+    // Place valid hold on UI for own lead, and confirm foreign lead is absent from hold picker
     await page.getByRole("button", { name: /Place Hold \(48h\)/i }).click();
-    await page
-      .getByLabel("Select lead for hold")
-      .selectOption(resolvedOwnLead.id);
+    const holdLeadSelect = page.getByLabel("Select lead for hold");
+    await expect(
+      holdLeadSelect.locator(`option[value="${foreignLeadId}"]`),
+    ).toHaveCount(0);
+    await holdLeadSelect.selectOption(resolvedOwnLead.id);
     await page.getByRole("button", { name: /Confirm Hold/i }).click();
     await expect(
       page.getByRole("button", { name: /Release hold/i }),

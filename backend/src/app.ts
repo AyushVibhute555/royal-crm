@@ -14,7 +14,9 @@ import { registerRequestId } from "./middleware/request-id.js";
 import { registerSecurityMiddleware } from "./middleware/security.js";
 import { registerAuditRoutes } from "./modules/audit/index.js";
 import { registerAuthRoutes } from "./modules/auth/index.js";
+import { registerBookingsRoutes } from "./modules/bookings/index.js";
 import { registerDashboardRoutes } from "./modules/dashboard/index.js";
+import { registerDocumentsRoutes } from "./modules/documents/index.js";
 import { registerHealthRoutes } from "./modules/health/index.js";
 import { registerInventoryRoutes } from "./modules/inventory/index.js";
 import { registerLeadsRoutes } from "./modules/leads/index.js";
@@ -76,6 +78,8 @@ export async function buildApp(): Promise<FastifyInstance> {
   await registerDashboardRoutes(app);
   await registerLeadsRoutes(app);
   await registerInventoryRoutes(app);
+  await registerBookingsRoutes(app);
+  await registerDocumentsRoutes(app);
   await registerPipelineRoutes(app);
   await registerAuditRoutes(app);
   await registerWebhookRoutes(app);

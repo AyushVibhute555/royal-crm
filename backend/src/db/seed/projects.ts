@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import type { Database } from "../client.js";
 import { layouts, parcels, plots, projects } from "../schema/index.js";
 import { deterministicUuid, type SeedRng } from "./rng.js";
@@ -103,8 +104,10 @@ export interface SeededProjectsResult {
   projectsByKey: Map<string, { id: string; def: DemoProjectDefinition }>;
   plotIdsByProject: Map<string, string[]>;
   availablePlotIdsByProject: Map<string, string[]>;
+  plotPricesById: Map<string, number>;
   parcelIdsByProject: Map<string, string[]>;
   availableParcelIdsByProject: Map<string, string[]>;
+  parcelPricesById: Map<string, number>;
   totalPlots: number;
   totalParcels: number;
 }
@@ -129,42 +132,66 @@ export async function seedProjects(
   >();
   const plotIdsByProject = new Map<string, string[]>();
   const availablePlotIdsByProject = new Map<string, string[]>();
+  const plotPricesById = new Map<string, number>();
   const parcelIdsByProject = new Map<string, string[]>();
   const availableParcelIdsByProject = new Map<string, string[]>();
+  const parcelPricesById = new Map<string, number>();
   let totalPlots = 0;
   let totalParcels = 0;
 
   for (const def of DEMO_PROJECT_DEFINITIONS) {
     const projectId = deterministicUuid(`project:${def.key}`);
-    await db.insert(projects).values({
-      id: projectId,
-      orgId,
-      name: def.name,
-      slug: def.slug,
-      city: def.city,
-      locality: def.locality,
-      projectType: def.projectType,
-      reraStatus: def.reraStatus,
-      reraNumber: def.reraNumber,
-      reraDeclaration: def.reraDeclaration,
-      brochureUrl: `/brochures/${def.slug}.pdf`,
-      description: def.description,
-      startingPriceInr: def.startingPriceInr,
-    });
+    await db
+      .insert(projects)
+      .values({
+        id: projectId,
+        orgId,
+        name: def.name,
+        slug: def.slug,
+        city: def.city,
+        locality: def.locality,
+        projectType: def.projectType,
+        reraStatus: def.reraStatus,
+        reraNumber: def.reraNumber,
+        reraDeclaration: def.reraDeclaration,
+        brochureUrl: `/brochures/${def.slug}.pdf`,
+        description: def.description,
+        startingPriceInr: def.startingPriceInr,
+      })
+      .onConflictDoUpdate({
+        target: projects.id,
+        set: {
+          name: def.name,
+          reraStatus: def.reraStatus,
+          reraNumber: def.reraNumber,
+          reraDeclaration: def.reraDeclaration,
+          startingPriceInr: def.startingPriceInr,
+        },
+      });
     projectsByKey.set(def.key, { id: projectId, def });
 
     if (def.projectType === "plotted_layout") {
       const layoutId = deterministicUuid(`layout:${def.key}`);
-      await db.insert(layouts).values({
-        id: layoutId,
-        orgId,
-        projectId,
-        name: `${def.name} Master Plan`,
-        totalUnits: def.unitCount,
-        gridCols: def.gridCols,
-        gridRows: def.gridRows,
-        svgMetadata: { roadWidthFt: 40, clubhouseRow: 0 },
-      });
+      await db
+        .insert(layouts)
+        .values({
+          id: layoutId,
+          orgId,
+          projectId,
+          name: `${def.name} Master Plan`,
+          totalUnits: def.unitCount,
+          gridCols: def.gridCols,
+          gridRows: def.gridRows,
+          svgMetadata: { roadWidthFt: 40, clubhouseRow: 0 },
+        })
+        .onConflictDoUpdate({
+          target: layouts.id,
+          set: {
+            totalUnits: def.unitCount,
+            gridCols: def.gridCols,
+            gridRows: def.gridRows,
+          },
+        });
 
       const plotRows: (typeof plots.$inferInsert)[] = [];
       const plotIds: string[] = [];
@@ -182,6 +209,7 @@ export async function seedProjects(
         const status: "available" | "sold" = roll < 0.22 ? "sold" : "available";
 
         plotIds.push(plotId);
+        plotPricesById.set(plotId, total);
         if (status === "available") {
           availablePlotIds.push(plotId);
         }
@@ -203,7 +231,20 @@ export async function seedProjects(
         });
       }
 
-      await db.insert(plots).values(plotRows);
+      await db
+        .insert(plots)
+        .values(plotRows)
+        .onConflictDoUpdate({
+          target: plots.id,
+          set: {
+            pricePerSqft: sql`excluded.price_per_sqft`,
+            totalPriceInr: sql`excluded.total_price_inr`,
+            status: sql`excluded.status`,
+            holdLeadId: null,
+            heldByUserId: null,
+            holdExpiresAt: null,
+          },
+        });
       totalPlots += plotRows.length;
       plotIdsByProject.set(projectId, plotIds);
       availablePlotIdsByProject.set(projectId, availablePlotIds);
@@ -227,6 +268,7 @@ export async function seedProjects(
         const status: "available" | "sold" = rng.next() < 0.2 ? "sold" : "available";
 
         parcelIds.push(parcelId);
+        parcelPricesById.set(parcelId, total);
         if (status === "available") {
           availableParcelIds.push(parcelId);
         }
@@ -246,7 +288,20 @@ export async function seedProjects(
         });
       }
 
-      await db.insert(parcels).values(parcelRows);
+      await db
+        .insert(parcels)
+        .values(parcelRows)
+        .onConflictDoUpdate({
+          target: parcels.id,
+          set: {
+            pricePerSqft: sql`excluded.price_per_sqft`,
+            totalPriceInr: sql`excluded.total_price_inr`,
+            status: sql`excluded.status`,
+            holdLeadId: null,
+            heldByUserId: null,
+            holdExpiresAt: null,
+          },
+        });
       totalParcels += parcelRows.length;
       parcelIdsByProject.set(projectId, parcelIds);
       availableParcelIdsByProject.set(projectId, availableParcelIds);
@@ -257,8 +312,10 @@ export async function seedProjects(
     projectsByKey,
     plotIdsByProject,
     availablePlotIdsByProject,
+    plotPricesById,
     parcelIdsByProject,
     availableParcelIdsByProject,
+    parcelPricesById,
     totalPlots,
     totalParcels,
   };

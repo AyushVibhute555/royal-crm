@@ -1,32 +1,27 @@
-import { eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { closePool, getDb } from "../client.js";
 import {
   adSpendDaily,
   automationRules,
   automationRuns,
-  bookings,
+  bookingInstallments,
   campaigns,
   capiEvents,
   consentRecords,
   contactIdentities,
-  contacts,
   conversations,
   creatives,
+  documents,
   eventRegistrations,
   events,
   integrationStatus,
   inventoryHolds,
   landingPages,
-  layouts,
   leadEvents,
-  leads,
   messages,
   messageTemplates,
   notifications,
-  parcels,
   payments,
-  plots,
-  projects,
   savedViews,
   scheduledJobs,
   settings,
@@ -41,7 +36,7 @@ import { seedGovernanceAndAutomations } from "./governance.js";
 import { seedInboxAndTemplates } from "./inbox.js";
 import { seedLeadsAndBookings } from "./leads.js";
 import { seedProjects } from "./projects.js";
-import { createRng } from "./rng.js";
+import { createRng, resolveSeedAnchor } from "./rng.js";
 import { seedOrganizationAndUsers } from "./users.js";
 
 export function assertSeedAllowed(env: AppEnv): string {
@@ -61,7 +56,11 @@ export function assertSeedAllowed(env: AppEnv): string {
 
 async function clearOrgDemoDomainData(orgId: string) {
   const db = getDb();
-  // Delete in reverse dependency order; never touch audit_logs (append-only trigger).
+  // Delete in reverse dependency order; never touch append-only tables
+  // (`audit_logs`, `payments`, `booking_installments`) or FK-referenced core
+  // records (`bookings`, `leads`, `contacts`, `plots`, `parcels`, `projects`),
+  // which are upserted idempotently via deterministic UUIDs.
+  // For a full wipe including append-only tables, use `resetAndReseedDemoData()`.
   await db.delete(visitFeedback).where(eq(visitFeedback.orgId, orgId));
   await db.delete(siteVisits).where(eq(siteVisits.orgId, orgId));
   await db.delete(eventRegistrations).where(eq(eventRegistrations.orgId, orgId));
@@ -69,8 +68,7 @@ async function clearOrgDemoDomainData(orgId: string) {
   await db.delete(messages).where(eq(messages.orgId, orgId));
   await db.delete(messageTemplates).where(eq(messageTemplates.orgId, orgId));
   await db.delete(conversations).where(eq(conversations.orgId, orgId));
-  await db.delete(payments).where(eq(payments.orgId, orgId));
-  await db.delete(bookings).where(eq(bookings.orgId, orgId));
+  await db.delete(documents).where(eq(documents.orgId, orgId));
   await db.delete(tasks).where(eq(tasks.orgId, orgId));
   await db.delete(leadEvents).where(eq(leadEvents.orgId, orgId));
   await db.delete(consentRecords).where(eq(consentRecords.orgId, orgId));
@@ -79,18 +77,12 @@ async function clearOrgDemoDomainData(orgId: string) {
   await db.delete(automationRules).where(eq(automationRules.orgId, orgId));
   await db.delete(scheduledJobs).where(eq(scheduledJobs.orgId, orgId));
   await db.delete(notifications).where(eq(notifications.orgId, orgId));
-  await db.delete(leads).where(eq(leads.orgId, orgId));
   await db.delete(contactIdentities).where(eq(contactIdentities.orgId, orgId));
-  await db.delete(contacts).where(eq(contacts.orgId, orgId));
   await db.delete(adSpendDaily).where(eq(adSpendDaily.orgId, orgId));
   await db.delete(creatives).where(eq(creatives.orgId, orgId));
   await db.delete(landingPages).where(eq(landingPages.orgId, orgId));
   await db.delete(campaigns).where(eq(campaigns.orgId, orgId));
   await db.delete(inventoryHolds).where(eq(inventoryHolds.orgId, orgId));
-  await db.delete(plots).where(eq(plots.orgId, orgId));
-  await db.delete(parcels).where(eq(parcels.orgId, orgId));
-  await db.delete(layouts).where(eq(layouts.orgId, orgId));
-  await db.delete(projects).where(eq(projects.orgId, orgId));
   await db.delete(settings).where(eq(settings.orgId, orgId));
   await db.delete(savedViews).where(eq(savedViews.orgId, orgId));
   await db.delete(integrationStatus).where(eq(integrationStatus.orgId, orgId));
@@ -101,6 +93,7 @@ export async function runDemoSeed() {
   const demoPassword = assertSeedAllowed(env);
   const db = getDb();
   const rng = createRng(20261215);
+  const seedAnchor = resolveSeedAnchor(env);
 
   const usersResult = await seedOrganizationAndUsers(db, demoPassword);
   await clearOrgDemoDomainData(usersResult.orgId);
@@ -111,6 +104,7 @@ export async function runDemoSeed() {
     usersResult.orgId,
     projectsResult,
     rng,
+    seedAnchor,
   );
   const leadsResult = await seedLeadsAndBookings(
     db,
@@ -118,12 +112,14 @@ export async function runDemoSeed() {
     projectsResult,
     campaignsResult,
     rng,
+    seedAnchor,
   );
   const inboxResult = await seedInboxAndTemplates(
     db,
     usersResult.orgId,
     leadsResult,
     rng,
+    seedAnchor,
   );
   const evResult = await seedEventsAndVisits(
     db,
@@ -132,11 +128,30 @@ export async function runDemoSeed() {
     campaignsResult,
     leadsResult,
     rng,
+    seedAnchor,
   );
-  await seedGovernanceAndAutomations(db, env, usersResult, leadsResult);
+  await seedGovernanceAndAutomations(
+    db,
+    env,
+    usersResult,
+    leadsResult,
+    seedAnchor,
+  );
+
+  const [[instRow], [payRow]] = await Promise.all([
+    db
+      .select({ value: count() })
+      .from(bookingInstallments)
+      .where(eq(bookingInstallments.orgId, usersResult.orgId)),
+    db
+      .select({ value: count() })
+      .from(payments)
+      .where(eq(payments.orgId, usersResult.orgId)),
+  ]);
 
   return {
     orgId: usersResult.orgId,
+    seedAnchorISO: seedAnchor.toISOString(),
     users: usersResult.usersByKey.size,
     projects: projectsResult.projectsByKey.size,
     plots: projectsResult.totalPlots,
@@ -144,6 +159,8 @@ export async function runDemoSeed() {
     activeHolds: leadsResult.activeHoldsCount,
     leads: leadsResult.leadsList.length,
     bookings: leadsResult.bookedCount,
+    installments: Number(instRow?.value ?? 0),
+    payments: Number(payRow?.value ?? 0),
     conversations: inboxResult.conversationsCount,
     events: evResult.eventsCount,
     visits: evResult.visitsCount,

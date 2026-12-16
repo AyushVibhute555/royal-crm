@@ -61,11 +61,12 @@ test.describe("M2b Pipeline Kanban & CSV Import/Export", () => {
     const bookedItem = page.getByRole("menuitem", { name: /Booked \(Mgr\+\)/i });
     await expect(bookedItem).toHaveAttribute("data-disabled", "");
 
-    // Server refuses Agent marking Booked
+    // Server refuses direct stage='booked' mutation via PATCH for any role (must use booking flow)
     const bookedRes = await page.request.patch(`/api/leads/${firstCard.id}`, {
       data: { stage: "booked" },
     });
-    expect(bookedRes.status()).toBe(403);
+    expect(bookedRes.status()).toBe(400);
+    expect((await bookedRes.json()).error.message).toMatch(/booking flow/i);
 
     // Export refused for Agent
     const exportDenied = await page.request.post("/api/leads/export", {
@@ -177,16 +178,18 @@ test.describe("M2b Pipeline Kanban & CSV Import/Export", () => {
     await page.getByRole("button", { name: "Confirm Lost" }).click();
     await expect(page.getByText("Mark Lead as Lost")).toHaveCount(0);
 
-    // Move same card to Booked via Move to... menu -> confirm M3 placeholder -> shows Booking details pending
+    // Move same card to Booked via Move to... menu -> opens Booking Wizard (M3b); cancelling keeps stage unchanged
     await page
       .getByRole("button", { name: `Move to... (Imported E2E ${suffix})` })
       .click();
     await page.getByRole("menuitem", { name: "Booked", exact: true }).click();
     await expect(
-      page.getByText(/Plot and payment details come with Inventory \(M3\)/i),
+      page.getByText(/Create Booking — Step 1 of 4/i),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Confirm Booked" }).click();
-    await expect(cardLocator.getByText("Booking details pending")).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(
+      page.getByText(/Create Booking — Step 1 of 4/i),
+    ).toHaveCount(0);
 
     // Sign out -> Owner signs in and exports CSV with stated reason
     await page.getByRole("button", { name: "User menu" }).click();

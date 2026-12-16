@@ -436,10 +436,10 @@ export async function updateLeadService(
 ) {
   const { detail, orgId } = await assertLeadRecordAccessible(user, leadId);
 
-  if (body.stage === "booked" && user.role === "agent") {
+  if (body.stage === "booked") {
     throw new AuthorizationError(
-      "Only owners and managers can mark a lead as Booked",
-      403,
+      "Stage 'booked' can only be set by completing a booking via the booking flow (Inventory, Lead Detail, or Pipeline Booking Wizard)",
+      400,
     );
   }
 
@@ -512,15 +512,11 @@ export async function updateLeadService(
       leadId,
       actorId: user.id,
       eventType: "stage_changed",
-      summary:
-        body.stage === "booked"
-          ? "Stage changed to booked (booking details pending M3 Inventory)"
-          : `Stage changed from ${detail.lead.stage} to ${body.stage}${body.lostReason ? ` (${body.lostReason})` : ""}`,
+      summary: `Stage changed from ${detail.lead.stage} to ${body.stage}${body.lostReason ? ` (${body.lostReason})` : ""}`,
       metadata: {
         from: detail.lead.stage,
         to: body.stage,
         lostReason: body.lostReason ?? null,
-        bookingDetailsPending: body.stage === "booked",
       },
     });
     await recordAuditLog({
@@ -603,7 +599,7 @@ export async function updateLeadService(
         ? {
             stage: body.stage,
             status: nextStatus,
-            bookingDetailsPending: body.stage === "booked",
+            bookingDetailsPending: false,
             lostReason:
               body.stage === "lost" ? (body.lostReason?.trim() ?? null) : null,
             lostNote:
@@ -647,10 +643,10 @@ export async function bulkLeadsService(
     if (!body.stage) {
       throw new AuthorizationError("stage is required for bulk stage change", 400);
     }
-    if (body.stage === "booked" && user.role === "agent") {
+    if (body.stage === "booked") {
       throw new AuthorizationError(
-        "Only owners and managers can mark leads as Booked",
-        403,
+        "Stage 'booked' can only be set by completing a booking via the booking flow",
+        400,
       );
     }
     if (body.stage === "lost" && (!body.lostReason || !body.lostReason.trim())) {

@@ -1,7 +1,9 @@
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import type { Database } from "../client.js";
 import {
+  bookingInstallments,
   bookings,
+  bookingSequences,
   contactIdentities,
   contacts,
   inventoryHolds,
@@ -12,10 +14,17 @@ import {
   plots,
   tasks,
 } from "../schema/index.js";
+import {
+  addDaysDateString,
+  buildMilestonesFromTemplate,
+  formatBookingNumber,
+  getDateStringIST,
+  type ScheduleTemplateId,
+} from "../../modules/bookings/pricing-schedule.js";
 import type { SeededCampaignsResult } from "./campaigns.js";
 import { FIRST_NAMES, LAST_NAMES, LOCALITIES, LOST_REASONS } from "./data.js";
 import type { SeededProjectsResult } from "./projects.js";
-import { DAY_MS, deterministicUuid, HOUR_MS, SEED_ANCHOR, type SeedRng } from "./rng.js";
+import { DAY_MS, deterministicUuid, HOUR_MS, type SeedRng } from "./rng.js";
 import type { SeededUsersResult } from "./users.js";
 
 export interface SeededLeadSummary {
@@ -34,6 +43,8 @@ export interface SeededLeadsResult {
   leadsList: SeededLeadSummary[];
   bookedCount: number;
   activeHoldsCount: number;
+  installmentsCount: number;
+  paymentsCount: number;
 }
 
 export async function seedLeadsAndBookings(
@@ -42,6 +53,7 @@ export async function seedLeadsAndBookings(
   projectsResult: SeededProjectsResult,
   campaignsResult: SeededCampaignsResult,
   rng: SeedRng,
+  seedAnchor: Date,
 ): Promise<SeededLeadsResult> {
   const { orgId, agentIds } = usersResult;
   const campaignList = Array.from(campaignsResult.campaignsByKey.values());
@@ -54,6 +66,7 @@ export async function seedLeadsAndBookings(
   const eventRows: (typeof leadEvents.$inferInsert)[] = [];
   const taskRows: (typeof tasks.$inferInsert)[] = [];
   const bookingRows: (typeof bookings.$inferInsert)[] = [];
+  const installmentRows: (typeof bookingInstallments.$inferInsert)[] = [];
   const paymentRows: (typeof payments.$inferInsert)[] = [];
   const leadsList: SeededLeadSummary[] = [];
 
@@ -79,15 +92,15 @@ export async function seedLeadsAndBookings(
   const totalLeads = 480;
 
   for (let i = 0; i < totalLeads; i += 1) {
-    // Distribute across 90 days with weekend spikes
+    // Distribute across 90 days with weekend spikes relative to seedAnchor
     let dayOffset = rng.int(0, 89);
-    const candidateDate = new Date(SEED_ANCHOR.getTime() - dayOffset * DAY_MS);
+    const candidateDate = new Date(seedAnchor.getTime() - dayOffset * DAY_MS);
     const dow = candidateDate.getUTCDay();
     if (dow !== 0 && dow !== 5 && dow !== 6 && rng.chance(0.32)) {
       dayOffset = Math.max(0, dayOffset - ((dow + 2) % 7));
     }
     const createdAt = new Date(
-      SEED_ANCHOR.getTime() - dayOffset * DAY_MS - rng.int(0, 18) * HOUR_MS,
+      seedAnchor.getTime() - dayOffset * DAY_MS - rng.int(0, 18) * HOUR_MS,
     );
 
     const first = rng.pick(FIRST_NAMES);
@@ -305,7 +318,7 @@ export async function seedLeadsAndBookings(
 
     if (i < 120) {
       const completed = stage === "booked" || stage === "lost" || rng.chance(0.55);
-      const dueAt = new Date(SEED_ANCHOR.getTime() + rng.int(-5, 7) * DAY_MS);
+      const dueAt = new Date(seedAnchor.getTime() + rng.int(-5, 7) * DAY_MS);
       taskRows.push({
         id: deterministicUuid(`task:${i + 1}`),
         orgId,
@@ -327,9 +340,6 @@ export async function seedLeadsAndBookings(
 
     if (stage === "booked") {
       const bookingId = deterministicUuid(`booking:${i + 1}`);
-      const agreedPrice =
-        project.def.projectType === "farm_land" ? 9500000 : 5400000;
-      const tokenAmount = 200000;
       const parcelIds = availableParcelsByProj.get(project.id);
       const parcelId =
         !chosenPlotId && parcelIds && parcelIds.length > 0
@@ -342,57 +352,170 @@ export async function seedLeadsAndBookings(
         bookedParcelIds.push(parcelId);
       }
 
+      const assetType = chosenPlotId ? "plot" : "parcel";
+      const basePriceInr = chosenPlotId
+        ? (projectsResult.plotPricesById.get(chosenPlotId) ?? 5_400_000)
+        : parcelId
+          ? (projectsResult.parcelPricesById.get(parcelId) ?? 9_500_000)
+          : 5_400_000;
+      const discountInr = i === 1 || i === 8 ? 50_000 : 0;
+      const discountReason =
+        discountInr > 0 ? "Early-buyer negotiation approved within policy" : null;
+      const agreedPriceInr = basePriceInr - discountInr;
+
+      const todayIST = getDateStringIST(seedAnchor);
+      const fiscalYear = Number(todayIST.slice(0, 4));
+      let bookedDaysAgo = 5;
+      let templateId: Exclude<ScheduleTemplateId, "custom"> = "phased";
+
+      if (i <= 3) {
+        // 4 bookings with overdue 2nd installment (booked 38-41 days prior to seedAnchor)
+        bookedDaysAgo = 38 + i;
+        templateId = "phased";
+      } else if (i <= 6) {
+        // 3 fully paid bookings
+        bookedDaysAgo = 65 + i;
+        templateId = i === 4 ? "full_30d" : "phased";
+      } else if (i <= 13) {
+        // 7 partially paid bookings (current, upcoming due dates)
+        bookedDaysAgo = 10 + i;
+        templateId = i % 2 === 0 ? "loan_assisted" : "phased";
+      } else {
+        // 5 token-paid only bookings (upcoming due dates)
+        bookedDaysAgo = 3 + (i - 14);
+        templateId = i === 18 ? "full_30d" : "phased";
+      }
+
+      const bookingDateIST = addDaysDateString(todayIST, -bookedDaysAgo);
+      const bookedAt = new Date(seedAnchor.getTime() - bookedDaysAgo * DAY_MS);
+      const milestones = buildMilestonesFromTemplate(
+        agreedPriceInr,
+        templateId,
+        bookingDateIST,
+      );
+      const tokenAmountInr = milestones[0]!.amountInr;
+      const bookingNumber = formatBookingNumber("RIR", fiscalYear, i + 1);
+
       bookingRows.push({
         id: bookingId,
         orgId,
         leadId,
         projectId: project.id,
+        assetType,
         plotId: chosenPlotId ?? null,
         parcelId,
         bookedById: ownerId,
-        bookingNumber: `RIR-BK-${String(202601 + i)}`,
-        agreedPriceInr: String(agreedPrice),
-        tokenAmountInr: String(tokenAmount),
+        bookingNumber,
+        basePriceInr,
+        discountInr,
+        discountReason,
+        agreedPriceInr,
+        tokenAmountInr,
+        scheduleTemplate: templateId,
         status: "confirmed",
-        bookedAt: new Date(createdAt.getTime() + 4 * DAY_MS),
-        createdAt,
+        bookedAt,
+        createdAt: bookedAt,
       });
 
-      const agreementAmt = Math.round(agreedPrice * 0.25);
-      const regAmt = agreedPrice - tokenAmount - agreementAmt;
-
-      paymentRows.push(
-        {
-          id: deterministicUuid(`payment:${i + 1}:1`),
+      const createdInstIds: string[] = [];
+      milestones.forEach((m, idx) => {
+        const instId = deterministicUuid(`installment:${i + 1}:${idx + 1}`);
+        createdInstIds.push(instId);
+        installmentRows.push({
+          id: instId,
           orgId,
           bookingId,
-          milestoneName: "Booking Token",
-          dueDate: new Date(createdAt.getTime() + 4 * DAY_MS),
-          amountInr: String(tokenAmount),
-          status: "paid",
-          paidAt: new Date(createdAt.getTime() + 4 * DAY_MS),
-          referenceNo: `UTR-DEMO-${10000 + i}`,
-        },
-        {
+          sortOrder: idx + 1,
+          milestoneName: m.milestoneName,
+          dueDate: m.dueDate,
+          amountInr: m.amountInr,
+          createdAt: bookedAt,
+        });
+      });
+
+      const modes = ["upi", "neft_rtgs", "cheque", "card"] as const;
+      // Always record token payment as entry #1
+      paymentRows.push({
+        id: deterministicUuid(`payment:${i + 1}:1`),
+        orgId,
+        bookingId,
+        installmentId: createdInstIds[0] ?? null,
+        entryType: "payment",
+        reversesPaymentId: null,
+        amountInr: tokenAmountInr,
+        paymentMode: i % 2 === 0 ? "upi" : "neft_rtgs",
+        referenceNo: `UTR-DEMO-TOK-${10000 + i}`,
+        reason: null,
+        paidAt: bookedAt,
+        recordedById: ownerId,
+        createdAt: bookedAt,
+      });
+
+      if (i <= 3 && i % 2 === 1 && milestones[1]) {
+        // Two of the overdue bookings made a partial payment against installment 2
+        const partialAmt = Math.floor(milestones[1].amountInr / 2);
+        paymentRows.push({
           id: deterministicUuid(`payment:${i + 1}:2`),
           orgId,
           bookingId,
-          milestoneName: "Sale Agreement (25%)",
-          dueDate: new Date(createdAt.getTime() + 18 * DAY_MS),
-          amountInr: String(agreementAmt),
-          status: dayOffset > 22 ? "paid" : "pending",
-          paidAt: dayOffset > 22 ? new Date(createdAt.getTime() + 17 * DAY_MS) : null,
-        },
-        {
-          id: deterministicUuid(`payment:${i + 1}:3`),
+          installmentId: createdInstIds[1] ?? null,
+          entryType: "payment",
+          reversesPaymentId: null,
+          amountInr: partialAmt,
+          paymentMode: "cheque",
+          referenceNo: `CHQ-DEMO-${20000 + i}`,
+          reason: null,
+          paidAt: new Date(bookedAt.getTime() + 18 * DAY_MS),
+          recordedById: usersResult.managerId,
+          createdAt: new Date(bookedAt.getTime() + 18 * DAY_MS),
+        });
+      } else if (i >= 4 && i <= 6) {
+        // Fully paid: settle every remaining milestone
+        for (let mIdx = 1; mIdx < milestones.length; mIdx += 1) {
+          const ms = milestones[mIdx]!;
+          const payAt = new Date(
+            Math.min(
+              seedAnchor.getTime() - HOUR_MS,
+              bookedAt.getTime() + (mIdx * 20) * DAY_MS,
+            ),
+          );
+          paymentRows.push({
+            id: deterministicUuid(`payment:${i + 1}:${mIdx + 1}`),
+            orgId,
+            bookingId,
+            installmentId: createdInstIds[mIdx] ?? null,
+            entryType: "payment",
+            reversesPaymentId: null,
+            amountInr: ms.amountInr,
+            paymentMode: modes[(i + mIdx) % modes.length]!,
+            referenceNo: `NEFT-DEMO-FULL-${30000 + i * 10 + mIdx}`,
+            reason: null,
+            paidAt: payAt,
+            recordedById: usersResult.ownerId,
+            createdAt: payAt,
+          });
+        }
+      } else if (i >= 7 && i <= 10 && milestones[1]) {
+        // Early partial/2nd-milestone paid bookings (not overdue)
+        const payAt = new Date(bookedAt.getTime() + 7 * DAY_MS);
+        const amount =
+          i <= 8 ? milestones[1].amountInr : Math.floor(milestones[1].amountInr * 0.5);
+        paymentRows.push({
+          id: deterministicUuid(`payment:${i + 1}:2`),
           orgId,
           bookingId,
-          milestoneName: "Registration & Handover",
-          dueDate: new Date(createdAt.getTime() + 45 * DAY_MS),
-          amountInr: String(regAmt),
-          status: "pending",
-        },
-      );
+          installmentId: createdInstIds[1] ?? null,
+          entryType: "payment",
+          reversesPaymentId: null,
+          amountInr: amount,
+          paymentMode: modes[i % modes.length]!,
+          referenceNo: `RTGS-DEMO-${40000 + i}`,
+          reason: null,
+          paidAt: payAt,
+          recordedById: usersResult.managerId,
+          createdAt: payAt,
+        });
+      }
     } else if (chosenPlotId) {
       // Preserve RNG progression; keep seeded holds active for 14 days for demos.
       rng.int(6, 44);
@@ -400,15 +523,45 @@ export async function seedLeadsAndBookings(
         plotId: chosenPlotId,
         leadId,
         ownerId,
-        expiresAt: new Date(SEED_ANCHOR.getTime() + 14 * DAY_MS),
+        expiresAt: new Date(seedAnchor.getTime() + 14 * DAY_MS),
       });
     }
   }
 
   for (let i = 0; i < contactRows.length; i += 200) {
-    await db.insert(contacts).values(contactRows.slice(i, i + 200));
+    await db
+      .insert(contacts)
+      .values(contactRows.slice(i, i + 200))
+      .onConflictDoUpdate({
+        target: contacts.id,
+        set: {
+          fullName: sql`excluded.full_name`,
+          primaryPhoneE164: sql`excluded.primary_phone_e164`,
+          email: sql`excluded.email`,
+          locality: sql`excluded.locality`,
+          updatedAt: sql`excluded.updated_at`,
+        },
+      });
     await db.insert(contactIdentities).values(identityRows.slice(i, i + 200));
-    await db.insert(leads).values(leadRows.slice(i, i + 200));
+    await db
+      .insert(leads)
+      .values(leadRows.slice(i, i + 200))
+      .onConflictDoUpdate({
+        target: leads.id,
+        set: {
+          projectId: sql`excluded.project_id`,
+          ownerId: sql`excluded.owner_id`,
+          campaignId: sql`excluded.campaign_id`,
+          stage: sql`excluded.stage`,
+          status: sql`excluded.status`,
+          bookingDetailsPending: false,
+          score: sql`excluded.score`,
+          scoreBand: sql`excluded.score_band`,
+          scoreReasons: sql`excluded.score_reasons`,
+          createdAt: sql`excluded.created_at`,
+          updatedAt: sql`excluded.updated_at`,
+        },
+      });
   }
   for (let i = 0; i < eventRows.length; i += 250) {
     await db.insert(leadEvents).values(eventRows.slice(i, i + 250));
@@ -417,8 +570,48 @@ export async function seedLeadsAndBookings(
     await db.insert(tasks).values(taskRows);
   }
   if (bookingRows.length > 0) {
-    await db.insert(bookings).values(bookingRows);
-    await db.insert(payments).values(paymentRows);
+    await db
+      .insert(bookings)
+      .values(bookingRows)
+      .onConflictDoUpdate({
+        target: bookings.id,
+        set: {
+          bookingNumber: sql`excluded.booking_number`,
+          basePriceInr: sql`excluded.base_price_inr`,
+          discountInr: sql`excluded.discount_inr`,
+          discountReason: sql`excluded.discount_reason`,
+          agreedPriceInr: sql`excluded.agreed_price_inr`,
+          tokenAmountInr: sql`excluded.token_amount_inr`,
+          scheduleTemplate: sql`excluded.schedule_template`,
+          status: "confirmed",
+          cancelledAt: null,
+          cancelledById: null,
+          cancelReason: null,
+          bookedAt: sql`excluded.booked_at`,
+        },
+      });
+    const fiscalYear = Number(getDateStringIST(seedAnchor).slice(0, 4));
+    await db
+      .insert(bookingSequences)
+      .values({ orgId, fiscalYear, lastSeq: bookingRows.length })
+      .onConflictDoUpdate({
+        target: [bookingSequences.orgId, bookingSequences.fiscalYear],
+        set: {
+          lastSeq: sql`GREATEST(${bookingSequences.lastSeq}, ${bookingRows.length})`,
+        },
+      });
+  }
+  if (installmentRows.length > 0) {
+    await db
+      .insert(bookingInstallments)
+      .values(installmentRows)
+      .onConflictDoNothing({ target: bookingInstallments.id });
+  }
+  if (paymentRows.length > 0) {
+    await db
+      .insert(payments)
+      .values(paymentRows)
+      .onConflictDoNothing({ target: payments.id });
   }
   if (bookedPlotIds.length > 0) {
     await db
@@ -461,7 +654,7 @@ export async function seedLeadsAndBookings(
   const farmParcels = farmProj ? availableParcelsByProj.get(farmProj.id) : undefined;
   const farmHoldParcelId = farmParcels?.pop();
   if (farmHoldParcelId && leadsList[19]) {
-    const farmHoldExpiresAt = new Date(SEED_ANCHOR.getTime() + 14 * DAY_MS);
+    const farmHoldExpiresAt = new Date(seedAnchor.getTime() + 14 * DAY_MS);
     await db
       .update(parcels)
       .set({
@@ -491,5 +684,7 @@ export async function seedLeadsAndBookings(
     leadsList,
     bookedCount,
     activeHoldsCount: holdInsertRows.length,
+    installmentsCount: installmentRows.length,
+    paymentsCount: paymentRows.length,
   };
 }

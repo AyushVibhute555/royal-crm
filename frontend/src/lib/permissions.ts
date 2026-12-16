@@ -35,6 +35,7 @@ export function canAccessRoute(role: UserRole, pathname: string): boolean {
   if (
     path.startsWith("/leads") ||
     path.startsWith("/pipeline") ||
+    path.startsWith("/bookings") ||
     path.startsWith("/inventory/") ||
     path.startsWith("/visits")
   ) {

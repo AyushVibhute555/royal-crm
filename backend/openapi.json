@@ -6365,6 +6365,3538 @@
         }
       }
     },
+    "/api/bookings/settings": {
+      "get": {
+        "summary": "Booking templates, discount policy cap (bps), and terms template",
+        "tags": [
+          "Bookings"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bookingNumberPrefix": {
+                      "type": "string"
+                    },
+                    "managerDiscountCapBps": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "costSheetValidityDays": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "scheduleTemplatesNote": {
+                      "type": "string"
+                    },
+                    "scheduleTemplates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "enum": [
+                              "full_30d",
+                              "phased",
+                              "loan_assisted"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "isEditableTemplate": {
+                            "type": "boolean"
+                          },
+                          "milestones": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "milestoneName": {
+                                  "type": "string"
+                                },
+                                "percentBps": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "offsetDays": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "milestoneName",
+                                "percentBps",
+                                "offsetDays"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "description",
+                          "isEditableTemplate",
+                          "milestones"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "bookingAckTerms": {
+                      "type": "object",
+                      "properties": {
+                        "isTemplate": {
+                          "type": "boolean"
+                        },
+                        "notice": {
+                          "type": "string"
+                        },
+                        "clauses": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "isTemplate",
+                        "notice",
+                        "clauses"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "allowedPaymentModes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "upi",
+                          "neft_rtgs",
+                          "cheque",
+                          "card",
+                          "other"
+                        ]
+                      }
+                    },
+                    "excludedModesNotice": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "bookingNumberPrefix",
+                    "managerDiscountCapBps",
+                    "costSheetValidityDays",
+                    "scheduleTemplatesNote",
+                    "scheduleTemplates",
+                    "bookingAckTerms",
+                    "allowedPaymentModes",
+                    "excludedModesNotice"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings": {
+      "get": {
+        "summary": "List bookings with KPIs, filters, and FIFO overdue calculation",
+        "tags": [
+          "Bookings"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "confirmed",
+                "cancelled"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "leadId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "overdue",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "dateFrom",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "dateTo",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "serverDateIST": {
+                      "type": "string"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "kpis": {
+                      "type": "object",
+                      "properties": {
+                        "confirmedCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "overdueCount": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "totalBookedValueInr": {
+                          "type": "number"
+                        },
+                        "totalCollectedInr": {
+                          "type": "number"
+                        },
+                        "totalOutstandingInr": {
+                          "type": "number"
+                        },
+                        "totalOverdueInr": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "confirmedCount",
+                        "overdueCount",
+                        "totalBookedValueInr",
+                        "totalCollectedInr",
+                        "totalOutstandingInr",
+                        "totalOverdueInr"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "bookingNumber": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "confirmed",
+                              "cancelled"
+                            ]
+                          },
+                          "assetType": {
+                            "type": "string",
+                            "enum": [
+                              "plot",
+                              "parcel"
+                            ]
+                          },
+                          "projectId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "projectName": {
+                            "type": "string"
+                          },
+                          "unitId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "unitLabel": {
+                            "type": "string"
+                          },
+                          "leadId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "leadName": {
+                            "type": "string"
+                          },
+                          "leadPhone": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "leadEmail": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "ownerId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "ownerName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "basePriceInr": {
+                            "type": "number"
+                          },
+                          "discountInr": {
+                            "type": "number"
+                          },
+                          "agreedPriceInr": {
+                            "type": "number"
+                          },
+                          "tokenAmountInr": {
+                            "type": "number"
+                          },
+                          "collectedInr": {
+                            "type": "number"
+                          },
+                          "reversedInr": {
+                            "type": "number"
+                          },
+                          "netPaidInr": {
+                            "type": "number"
+                          },
+                          "outstandingInr": {
+                            "type": "number"
+                          },
+                          "overdueInr": {
+                            "type": "number"
+                          },
+                          "nextDueDate": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "nextDueAmountInr": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "isOverdue": {
+                            "type": "boolean"
+                          },
+                          "bookedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "bookingNumber",
+                          "status",
+                          "assetType",
+                          "projectId",
+                          "projectName",
+                          "unitId",
+                          "unitLabel",
+                          "leadId",
+                          "leadName",
+                          "leadPhone",
+                          "leadEmail",
+                          "ownerId",
+                          "ownerName",
+                          "basePriceInr",
+                          "discountInr",
+                          "agreedPriceInr",
+                          "tokenAmountInr",
+                          "collectedInr",
+                          "reversedInr",
+                          "netPaidInr",
+                          "outstandingInr",
+                          "overdueInr",
+                          "nextDueDate",
+                          "nextDueAmountInr",
+                          "isOverdue",
+                          "bookedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverDateIST",
+                    "page",
+                    "pageSize",
+                    "total",
+                    "kpis",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create booking atomically (Owner/Manager only; converts matching holds)",
+        "tags": [
+          "Bookings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assetType": {
+                    "type": "string",
+                    "enum": [
+                      "plot",
+                      "parcel"
+                    ]
+                  },
+                  "assetId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "leadId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "discountInr": {
+                    "default": 0,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "discountReason": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "scheduleTemplate": {
+                    "default": "phased",
+                    "type": "string",
+                    "enum": [
+                      "full_30d",
+                      "phased",
+                      "loan_assisted",
+                      "custom"
+                    ]
+                  },
+                  "tokenAmountInr": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
+                  "milestones": {
+                    "minItems": 1,
+                    "maxItems": 24,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "milestoneName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "dueDate": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "amountInr": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "milestoneName",
+                        "dueDate",
+                        "amountInr"
+                      ]
+                    }
+                  },
+                  "tokenPayment": {
+                    "type": "object",
+                    "properties": {
+                      "paymentMode": {
+                        "type": "string",
+                        "enum": [
+                          "upi",
+                          "neft_rtgs",
+                          "cheque",
+                          "card",
+                          "other"
+                        ]
+                      },
+                      "referenceNo": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 100
+                      },
+                      "paidAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      }
+                    },
+                    "required": [
+                      "paymentMode",
+                      "referenceNo"
+                    ]
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "assetType",
+                  "assetId",
+                  "leadId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "serverDateIST": {
+                      "type": "string"
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    },
+                    "booking": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "bookingNumber": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled"
+                          ]
+                        },
+                        "assetType": {
+                          "type": "string",
+                          "enum": [
+                            "plot",
+                            "parcel"
+                          ]
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "projectName": {
+                          "type": "string"
+                        },
+                        "unitId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "unitLabel": {
+                          "type": "string"
+                        },
+                        "leadId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "leadName": {
+                          "type": "string"
+                        },
+                        "leadPhone": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "leadEmail": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "basePriceInr": {
+                          "type": "number"
+                        },
+                        "discountInr": {
+                          "type": "number"
+                        },
+                        "agreedPriceInr": {
+                          "type": "number"
+                        },
+                        "tokenAmountInr": {
+                          "type": "number"
+                        },
+                        "collectedInr": {
+                          "type": "number"
+                        },
+                        "reversedInr": {
+                          "type": "number"
+                        },
+                        "netPaidInr": {
+                          "type": "number"
+                        },
+                        "outstandingInr": {
+                          "type": "number"
+                        },
+                        "overdueInr": {
+                          "type": "number"
+                        },
+                        "nextDueDate": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "nextDueAmountInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "isOverdue": {
+                          "type": "boolean"
+                        },
+                        "bookedAt": {
+                          "type": "string"
+                        },
+                        "discountReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "scheduleTemplate": {
+                          "type": "string"
+                        },
+                        "reraLine": {
+                          "type": "string"
+                        },
+                        "projectCity": {
+                          "type": "string"
+                        },
+                        "projectLocality": {
+                          "type": "string"
+                        },
+                        "unitAreaSqft": {
+                          "type": "number"
+                        },
+                        "unitFacing": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "unitRatePerSqft": {
+                          "type": "number"
+                        },
+                        "cancelledAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelledByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "bookedByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "refundNotice": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "bookingNumber",
+                        "status",
+                        "assetType",
+                        "projectId",
+                        "projectName",
+                        "unitId",
+                        "unitLabel",
+                        "leadId",
+                        "leadName",
+                        "leadPhone",
+                        "leadEmail",
+                        "ownerId",
+                        "ownerName",
+                        "basePriceInr",
+                        "discountInr",
+                        "agreedPriceInr",
+                        "tokenAmountInr",
+                        "collectedInr",
+                        "reversedInr",
+                        "netPaidInr",
+                        "outstandingInr",
+                        "overdueInr",
+                        "nextDueDate",
+                        "nextDueAmountInr",
+                        "isOverdue",
+                        "bookedAt",
+                        "discountReason",
+                        "scheduleTemplate",
+                        "reraLine",
+                        "projectCity",
+                        "projectLocality",
+                        "unitAreaSqft",
+                        "unitFacing",
+                        "unitRatePerSqft",
+                        "cancelledAt",
+                        "cancelledByName",
+                        "cancelReason",
+                        "bookedByName",
+                        "refundNotice"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "installments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "sortOrder": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "milestoneName": {
+                            "type": "string"
+                          },
+                          "dueDate": {
+                            "type": "string"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paidInr": {
+                            "type": "number"
+                          },
+                          "remainingInr": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "paid",
+                              "partial",
+                              "pending",
+                              "overdue"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "sortOrder",
+                          "milestoneName",
+                          "dueDate",
+                          "amountInr",
+                          "paidInr",
+                          "remainingInr",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "payments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "installmentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "entryType": {
+                            "type": "string",
+                            "enum": [
+                              "payment",
+                              "reversal"
+                            ]
+                          },
+                          "reversesPaymentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "isReversed": {
+                            "type": "boolean"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paymentMode": {
+                            "type": "string",
+                            "enum": [
+                              "upi",
+                              "neft_rtgs",
+                              "cheque",
+                              "card",
+                              "other"
+                            ]
+                          },
+                          "referenceNo": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "paidAt": {
+                            "type": "string"
+                          },
+                          "recordedById": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "recordedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "installmentId",
+                          "entryType",
+                          "reversesPaymentId",
+                          "isReversed",
+                          "amountInr",
+                          "paymentMode",
+                          "referenceNo",
+                          "reason",
+                          "paidAt",
+                          "recordedById",
+                          "recordedByName",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "documents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "documentNumber": {
+                            "type": "string"
+                          },
+                          "documentType": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isSample": {
+                            "type": "boolean"
+                          },
+                          "generatedAt": {
+                            "type": "string"
+                          },
+                          "generatedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "documentNumber",
+                          "documentType",
+                          "title",
+                          "isSample",
+                          "generatedAt",
+                          "generatedByName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverDateIST",
+                    "booking",
+                    "installments",
+                    "payments",
+                    "documents"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "serverDateIST": {
+                      "type": "string"
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    },
+                    "booking": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "bookingNumber": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled"
+                          ]
+                        },
+                        "assetType": {
+                          "type": "string",
+                          "enum": [
+                            "plot",
+                            "parcel"
+                          ]
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "projectName": {
+                          "type": "string"
+                        },
+                        "unitId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "unitLabel": {
+                          "type": "string"
+                        },
+                        "leadId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "leadName": {
+                          "type": "string"
+                        },
+                        "leadPhone": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "leadEmail": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "basePriceInr": {
+                          "type": "number"
+                        },
+                        "discountInr": {
+                          "type": "number"
+                        },
+                        "agreedPriceInr": {
+                          "type": "number"
+                        },
+                        "tokenAmountInr": {
+                          "type": "number"
+                        },
+                        "collectedInr": {
+                          "type": "number"
+                        },
+                        "reversedInr": {
+                          "type": "number"
+                        },
+                        "netPaidInr": {
+                          "type": "number"
+                        },
+                        "outstandingInr": {
+                          "type": "number"
+                        },
+                        "overdueInr": {
+                          "type": "number"
+                        },
+                        "nextDueDate": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "nextDueAmountInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "isOverdue": {
+                          "type": "boolean"
+                        },
+                        "bookedAt": {
+                          "type": "string"
+                        },
+                        "discountReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "scheduleTemplate": {
+                          "type": "string"
+                        },
+                        "reraLine": {
+                          "type": "string"
+                        },
+                        "projectCity": {
+                          "type": "string"
+                        },
+                        "projectLocality": {
+                          "type": "string"
+                        },
+                        "unitAreaSqft": {
+                          "type": "number"
+                        },
+                        "unitFacing": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "unitRatePerSqft": {
+                          "type": "number"
+                        },
+                        "cancelledAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelledByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "bookedByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "refundNotice": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "bookingNumber",
+                        "status",
+                        "assetType",
+                        "projectId",
+                        "projectName",
+                        "unitId",
+                        "unitLabel",
+                        "leadId",
+                        "leadName",
+                        "leadPhone",
+                        "leadEmail",
+                        "ownerId",
+                        "ownerName",
+                        "basePriceInr",
+                        "discountInr",
+                        "agreedPriceInr",
+                        "tokenAmountInr",
+                        "collectedInr",
+                        "reversedInr",
+                        "netPaidInr",
+                        "outstandingInr",
+                        "overdueInr",
+                        "nextDueDate",
+                        "nextDueAmountInr",
+                        "isOverdue",
+                        "bookedAt",
+                        "discountReason",
+                        "scheduleTemplate",
+                        "reraLine",
+                        "projectCity",
+                        "projectLocality",
+                        "unitAreaSqft",
+                        "unitFacing",
+                        "unitRatePerSqft",
+                        "cancelledAt",
+                        "cancelledByName",
+                        "cancelReason",
+                        "bookedByName",
+                        "refundNotice"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "installments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "sortOrder": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "milestoneName": {
+                            "type": "string"
+                          },
+                          "dueDate": {
+                            "type": "string"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paidInr": {
+                            "type": "number"
+                          },
+                          "remainingInr": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "paid",
+                              "partial",
+                              "pending",
+                              "overdue"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "sortOrder",
+                          "milestoneName",
+                          "dueDate",
+                          "amountInr",
+                          "paidInr",
+                          "remainingInr",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "payments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "installmentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "entryType": {
+                            "type": "string",
+                            "enum": [
+                              "payment",
+                              "reversal"
+                            ]
+                          },
+                          "reversesPaymentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "isReversed": {
+                            "type": "boolean"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paymentMode": {
+                            "type": "string",
+                            "enum": [
+                              "upi",
+                              "neft_rtgs",
+                              "cheque",
+                              "card",
+                              "other"
+                            ]
+                          },
+                          "referenceNo": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "paidAt": {
+                            "type": "string"
+                          },
+                          "recordedById": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "recordedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "installmentId",
+                          "entryType",
+                          "reversesPaymentId",
+                          "isReversed",
+                          "amountInr",
+                          "paymentMode",
+                          "referenceNo",
+                          "reason",
+                          "paidAt",
+                          "recordedById",
+                          "recordedByName",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "documents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "documentNumber": {
+                            "type": "string"
+                          },
+                          "documentType": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isSample": {
+                            "type": "boolean"
+                          },
+                          "generatedAt": {
+                            "type": "string"
+                          },
+                          "generatedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "documentNumber",
+                          "documentType",
+                          "title",
+                          "isSample",
+                          "generatedAt",
+                          "generatedByName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverDateIST",
+                    "booking",
+                    "installments",
+                    "payments",
+                    "documents"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings/{bookingId}": {
+      "get": {
+        "summary": "Booking detail with schedule, append-only ledger, and documents",
+        "tags": [
+          "Bookings"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "bookingId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "serverDateIST": {
+                      "type": "string"
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    },
+                    "booking": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "bookingNumber": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled"
+                          ]
+                        },
+                        "assetType": {
+                          "type": "string",
+                          "enum": [
+                            "plot",
+                            "parcel"
+                          ]
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "projectName": {
+                          "type": "string"
+                        },
+                        "unitId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "unitLabel": {
+                          "type": "string"
+                        },
+                        "leadId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "leadName": {
+                          "type": "string"
+                        },
+                        "leadPhone": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "leadEmail": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "basePriceInr": {
+                          "type": "number"
+                        },
+                        "discountInr": {
+                          "type": "number"
+                        },
+                        "agreedPriceInr": {
+                          "type": "number"
+                        },
+                        "tokenAmountInr": {
+                          "type": "number"
+                        },
+                        "collectedInr": {
+                          "type": "number"
+                        },
+                        "reversedInr": {
+                          "type": "number"
+                        },
+                        "netPaidInr": {
+                          "type": "number"
+                        },
+                        "outstandingInr": {
+                          "type": "number"
+                        },
+                        "overdueInr": {
+                          "type": "number"
+                        },
+                        "nextDueDate": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "nextDueAmountInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "isOverdue": {
+                          "type": "boolean"
+                        },
+                        "bookedAt": {
+                          "type": "string"
+                        },
+                        "discountReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "scheduleTemplate": {
+                          "type": "string"
+                        },
+                        "reraLine": {
+                          "type": "string"
+                        },
+                        "projectCity": {
+                          "type": "string"
+                        },
+                        "projectLocality": {
+                          "type": "string"
+                        },
+                        "unitAreaSqft": {
+                          "type": "number"
+                        },
+                        "unitFacing": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "unitRatePerSqft": {
+                          "type": "number"
+                        },
+                        "cancelledAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelledByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "bookedByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "refundNotice": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "bookingNumber",
+                        "status",
+                        "assetType",
+                        "projectId",
+                        "projectName",
+                        "unitId",
+                        "unitLabel",
+                        "leadId",
+                        "leadName",
+                        "leadPhone",
+                        "leadEmail",
+                        "ownerId",
+                        "ownerName",
+                        "basePriceInr",
+                        "discountInr",
+                        "agreedPriceInr",
+                        "tokenAmountInr",
+                        "collectedInr",
+                        "reversedInr",
+                        "netPaidInr",
+                        "outstandingInr",
+                        "overdueInr",
+                        "nextDueDate",
+                        "nextDueAmountInr",
+                        "isOverdue",
+                        "bookedAt",
+                        "discountReason",
+                        "scheduleTemplate",
+                        "reraLine",
+                        "projectCity",
+                        "projectLocality",
+                        "unitAreaSqft",
+                        "unitFacing",
+                        "unitRatePerSqft",
+                        "cancelledAt",
+                        "cancelledByName",
+                        "cancelReason",
+                        "bookedByName",
+                        "refundNotice"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "installments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "sortOrder": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "milestoneName": {
+                            "type": "string"
+                          },
+                          "dueDate": {
+                            "type": "string"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paidInr": {
+                            "type": "number"
+                          },
+                          "remainingInr": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "paid",
+                              "partial",
+                              "pending",
+                              "overdue"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "sortOrder",
+                          "milestoneName",
+                          "dueDate",
+                          "amountInr",
+                          "paidInr",
+                          "remainingInr",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "payments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "installmentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "entryType": {
+                            "type": "string",
+                            "enum": [
+                              "payment",
+                              "reversal"
+                            ]
+                          },
+                          "reversesPaymentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "isReversed": {
+                            "type": "boolean"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paymentMode": {
+                            "type": "string",
+                            "enum": [
+                              "upi",
+                              "neft_rtgs",
+                              "cheque",
+                              "card",
+                              "other"
+                            ]
+                          },
+                          "referenceNo": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "paidAt": {
+                            "type": "string"
+                          },
+                          "recordedById": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "recordedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "installmentId",
+                          "entryType",
+                          "reversesPaymentId",
+                          "isReversed",
+                          "amountInr",
+                          "paymentMode",
+                          "referenceNo",
+                          "reason",
+                          "paidAt",
+                          "recordedById",
+                          "recordedByName",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "documents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "documentNumber": {
+                            "type": "string"
+                          },
+                          "documentType": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isSample": {
+                            "type": "boolean"
+                          },
+                          "generatedAt": {
+                            "type": "string"
+                          },
+                          "generatedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "documentNumber",
+                          "documentType",
+                          "title",
+                          "isSample",
+                          "generatedAt",
+                          "generatedByName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverDateIST",
+                    "booking",
+                    "installments",
+                    "payments",
+                    "documents"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings/{bookingId}/payments": {
+      "post": {
+        "summary": "Record append-only payment (Owner/Manager only; no cash option)",
+        "tags": [
+          "Bookings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amountInr": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991
+                  },
+                  "paymentMode": {
+                    "type": "string",
+                    "enum": [
+                      "upi",
+                      "neft_rtgs",
+                      "cheque",
+                      "card",
+                      "other"
+                    ]
+                  },
+                  "referenceNo": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "paidAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "installmentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "amountInr",
+                  "paymentMode",
+                  "referenceNo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "bookingId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "serverDateIST": {
+                      "type": "string"
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    },
+                    "booking": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "bookingNumber": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled"
+                          ]
+                        },
+                        "assetType": {
+                          "type": "string",
+                          "enum": [
+                            "plot",
+                            "parcel"
+                          ]
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "projectName": {
+                          "type": "string"
+                        },
+                        "unitId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "unitLabel": {
+                          "type": "string"
+                        },
+                        "leadId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "leadName": {
+                          "type": "string"
+                        },
+                        "leadPhone": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "leadEmail": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "basePriceInr": {
+                          "type": "number"
+                        },
+                        "discountInr": {
+                          "type": "number"
+                        },
+                        "agreedPriceInr": {
+                          "type": "number"
+                        },
+                        "tokenAmountInr": {
+                          "type": "number"
+                        },
+                        "collectedInr": {
+                          "type": "number"
+                        },
+                        "reversedInr": {
+                          "type": "number"
+                        },
+                        "netPaidInr": {
+                          "type": "number"
+                        },
+                        "outstandingInr": {
+                          "type": "number"
+                        },
+                        "overdueInr": {
+                          "type": "number"
+                        },
+                        "nextDueDate": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "nextDueAmountInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "isOverdue": {
+                          "type": "boolean"
+                        },
+                        "bookedAt": {
+                          "type": "string"
+                        },
+                        "discountReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "scheduleTemplate": {
+                          "type": "string"
+                        },
+                        "reraLine": {
+                          "type": "string"
+                        },
+                        "projectCity": {
+                          "type": "string"
+                        },
+                        "projectLocality": {
+                          "type": "string"
+                        },
+                        "unitAreaSqft": {
+                          "type": "number"
+                        },
+                        "unitFacing": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "unitRatePerSqft": {
+                          "type": "number"
+                        },
+                        "cancelledAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelledByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "bookedByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "refundNotice": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "bookingNumber",
+                        "status",
+                        "assetType",
+                        "projectId",
+                        "projectName",
+                        "unitId",
+                        "unitLabel",
+                        "leadId",
+                        "leadName",
+                        "leadPhone",
+                        "leadEmail",
+                        "ownerId",
+                        "ownerName",
+                        "basePriceInr",
+                        "discountInr",
+                        "agreedPriceInr",
+                        "tokenAmountInr",
+                        "collectedInr",
+                        "reversedInr",
+                        "netPaidInr",
+                        "outstandingInr",
+                        "overdueInr",
+                        "nextDueDate",
+                        "nextDueAmountInr",
+                        "isOverdue",
+                        "bookedAt",
+                        "discountReason",
+                        "scheduleTemplate",
+                        "reraLine",
+                        "projectCity",
+                        "projectLocality",
+                        "unitAreaSqft",
+                        "unitFacing",
+                        "unitRatePerSqft",
+                        "cancelledAt",
+                        "cancelledByName",
+                        "cancelReason",
+                        "bookedByName",
+                        "refundNotice"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "installments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "sortOrder": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "milestoneName": {
+                            "type": "string"
+                          },
+                          "dueDate": {
+                            "type": "string"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paidInr": {
+                            "type": "number"
+                          },
+                          "remainingInr": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "paid",
+                              "partial",
+                              "pending",
+                              "overdue"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "sortOrder",
+                          "milestoneName",
+                          "dueDate",
+                          "amountInr",
+                          "paidInr",
+                          "remainingInr",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "payments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "installmentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "entryType": {
+                            "type": "string",
+                            "enum": [
+                              "payment",
+                              "reversal"
+                            ]
+                          },
+                          "reversesPaymentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "isReversed": {
+                            "type": "boolean"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paymentMode": {
+                            "type": "string",
+                            "enum": [
+                              "upi",
+                              "neft_rtgs",
+                              "cheque",
+                              "card",
+                              "other"
+                            ]
+                          },
+                          "referenceNo": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "paidAt": {
+                            "type": "string"
+                          },
+                          "recordedById": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "recordedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "installmentId",
+                          "entryType",
+                          "reversesPaymentId",
+                          "isReversed",
+                          "amountInr",
+                          "paymentMode",
+                          "referenceNo",
+                          "reason",
+                          "paidAt",
+                          "recordedById",
+                          "recordedByName",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "documents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "documentNumber": {
+                            "type": "string"
+                          },
+                          "documentType": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isSample": {
+                            "type": "boolean"
+                          },
+                          "generatedAt": {
+                            "type": "string"
+                          },
+                          "generatedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "documentNumber",
+                          "documentType",
+                          "title",
+                          "isSample",
+                          "generatedAt",
+                          "generatedByName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverDateIST",
+                    "booking",
+                    "installments",
+                    "payments",
+                    "documents"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings/{bookingId}/payments/{paymentId}/reverse": {
+      "post": {
+        "summary": "Create exact negative reversal entry for a payment (Owner only)",
+        "tags": [
+          "Bookings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "bookingId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "paymentId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "serverDateIST": {
+                      "type": "string"
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    },
+                    "booking": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "bookingNumber": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled"
+                          ]
+                        },
+                        "assetType": {
+                          "type": "string",
+                          "enum": [
+                            "plot",
+                            "parcel"
+                          ]
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "projectName": {
+                          "type": "string"
+                        },
+                        "unitId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "unitLabel": {
+                          "type": "string"
+                        },
+                        "leadId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "leadName": {
+                          "type": "string"
+                        },
+                        "leadPhone": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "leadEmail": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "basePriceInr": {
+                          "type": "number"
+                        },
+                        "discountInr": {
+                          "type": "number"
+                        },
+                        "agreedPriceInr": {
+                          "type": "number"
+                        },
+                        "tokenAmountInr": {
+                          "type": "number"
+                        },
+                        "collectedInr": {
+                          "type": "number"
+                        },
+                        "reversedInr": {
+                          "type": "number"
+                        },
+                        "netPaidInr": {
+                          "type": "number"
+                        },
+                        "outstandingInr": {
+                          "type": "number"
+                        },
+                        "overdueInr": {
+                          "type": "number"
+                        },
+                        "nextDueDate": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "nextDueAmountInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "isOverdue": {
+                          "type": "boolean"
+                        },
+                        "bookedAt": {
+                          "type": "string"
+                        },
+                        "discountReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "scheduleTemplate": {
+                          "type": "string"
+                        },
+                        "reraLine": {
+                          "type": "string"
+                        },
+                        "projectCity": {
+                          "type": "string"
+                        },
+                        "projectLocality": {
+                          "type": "string"
+                        },
+                        "unitAreaSqft": {
+                          "type": "number"
+                        },
+                        "unitFacing": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "unitRatePerSqft": {
+                          "type": "number"
+                        },
+                        "cancelledAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelledByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "bookedByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "refundNotice": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "bookingNumber",
+                        "status",
+                        "assetType",
+                        "projectId",
+                        "projectName",
+                        "unitId",
+                        "unitLabel",
+                        "leadId",
+                        "leadName",
+                        "leadPhone",
+                        "leadEmail",
+                        "ownerId",
+                        "ownerName",
+                        "basePriceInr",
+                        "discountInr",
+                        "agreedPriceInr",
+                        "tokenAmountInr",
+                        "collectedInr",
+                        "reversedInr",
+                        "netPaidInr",
+                        "outstandingInr",
+                        "overdueInr",
+                        "nextDueDate",
+                        "nextDueAmountInr",
+                        "isOverdue",
+                        "bookedAt",
+                        "discountReason",
+                        "scheduleTemplate",
+                        "reraLine",
+                        "projectCity",
+                        "projectLocality",
+                        "unitAreaSqft",
+                        "unitFacing",
+                        "unitRatePerSqft",
+                        "cancelledAt",
+                        "cancelledByName",
+                        "cancelReason",
+                        "bookedByName",
+                        "refundNotice"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "installments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "sortOrder": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "milestoneName": {
+                            "type": "string"
+                          },
+                          "dueDate": {
+                            "type": "string"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paidInr": {
+                            "type": "number"
+                          },
+                          "remainingInr": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "paid",
+                              "partial",
+                              "pending",
+                              "overdue"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "sortOrder",
+                          "milestoneName",
+                          "dueDate",
+                          "amountInr",
+                          "paidInr",
+                          "remainingInr",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "payments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "installmentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "entryType": {
+                            "type": "string",
+                            "enum": [
+                              "payment",
+                              "reversal"
+                            ]
+                          },
+                          "reversesPaymentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "isReversed": {
+                            "type": "boolean"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paymentMode": {
+                            "type": "string",
+                            "enum": [
+                              "upi",
+                              "neft_rtgs",
+                              "cheque",
+                              "card",
+                              "other"
+                            ]
+                          },
+                          "referenceNo": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "paidAt": {
+                            "type": "string"
+                          },
+                          "recordedById": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "recordedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "installmentId",
+                          "entryType",
+                          "reversesPaymentId",
+                          "isReversed",
+                          "amountInr",
+                          "paymentMode",
+                          "referenceNo",
+                          "reason",
+                          "paidAt",
+                          "recordedById",
+                          "recordedByName",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "documents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "documentNumber": {
+                            "type": "string"
+                          },
+                          "documentType": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isSample": {
+                            "type": "boolean"
+                          },
+                          "generatedAt": {
+                            "type": "string"
+                          },
+                          "generatedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "documentNumber",
+                          "documentType",
+                          "title",
+                          "isSample",
+                          "generatedAt",
+                          "generatedByName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverDateIST",
+                    "booking",
+                    "installments",
+                    "payments",
+                    "documents"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings/{bookingId}/cancel": {
+      "post": {
+        "summary": "Cancel booking, restore unit to Available, leave payments untouched (Owner only)",
+        "tags": [
+          "Bookings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "bookingId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string"
+                    },
+                    "serverDateIST": {
+                      "type": "string"
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    },
+                    "booking": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "bookingNumber": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "confirmed",
+                            "cancelled"
+                          ]
+                        },
+                        "assetType": {
+                          "type": "string",
+                          "enum": [
+                            "plot",
+                            "parcel"
+                          ]
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "projectName": {
+                          "type": "string"
+                        },
+                        "unitId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "unitLabel": {
+                          "type": "string"
+                        },
+                        "leadId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "leadName": {
+                          "type": "string"
+                        },
+                        "leadPhone": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "leadEmail": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "basePriceInr": {
+                          "type": "number"
+                        },
+                        "discountInr": {
+                          "type": "number"
+                        },
+                        "agreedPriceInr": {
+                          "type": "number"
+                        },
+                        "tokenAmountInr": {
+                          "type": "number"
+                        },
+                        "collectedInr": {
+                          "type": "number"
+                        },
+                        "reversedInr": {
+                          "type": "number"
+                        },
+                        "netPaidInr": {
+                          "type": "number"
+                        },
+                        "outstandingInr": {
+                          "type": "number"
+                        },
+                        "overdueInr": {
+                          "type": "number"
+                        },
+                        "nextDueDate": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "nextDueAmountInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "isOverdue": {
+                          "type": "boolean"
+                        },
+                        "bookedAt": {
+                          "type": "string"
+                        },
+                        "discountReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "scheduleTemplate": {
+                          "type": "string"
+                        },
+                        "reraLine": {
+                          "type": "string"
+                        },
+                        "projectCity": {
+                          "type": "string"
+                        },
+                        "projectLocality": {
+                          "type": "string"
+                        },
+                        "unitAreaSqft": {
+                          "type": "number"
+                        },
+                        "unitFacing": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "unitRatePerSqft": {
+                          "type": "number"
+                        },
+                        "cancelledAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelledByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "cancelReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "bookedByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "refundNotice": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "bookingNumber",
+                        "status",
+                        "assetType",
+                        "projectId",
+                        "projectName",
+                        "unitId",
+                        "unitLabel",
+                        "leadId",
+                        "leadName",
+                        "leadPhone",
+                        "leadEmail",
+                        "ownerId",
+                        "ownerName",
+                        "basePriceInr",
+                        "discountInr",
+                        "agreedPriceInr",
+                        "tokenAmountInr",
+                        "collectedInr",
+                        "reversedInr",
+                        "netPaidInr",
+                        "outstandingInr",
+                        "overdueInr",
+                        "nextDueDate",
+                        "nextDueAmountInr",
+                        "isOverdue",
+                        "bookedAt",
+                        "discountReason",
+                        "scheduleTemplate",
+                        "reraLine",
+                        "projectCity",
+                        "projectLocality",
+                        "unitAreaSqft",
+                        "unitFacing",
+                        "unitRatePerSqft",
+                        "cancelledAt",
+                        "cancelledByName",
+                        "cancelReason",
+                        "bookedByName",
+                        "refundNotice"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "installments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "sortOrder": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "milestoneName": {
+                            "type": "string"
+                          },
+                          "dueDate": {
+                            "type": "string"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paidInr": {
+                            "type": "number"
+                          },
+                          "remainingInr": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "paid",
+                              "partial",
+                              "pending",
+                              "overdue"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "sortOrder",
+                          "milestoneName",
+                          "dueDate",
+                          "amountInr",
+                          "paidInr",
+                          "remainingInr",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "payments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "installmentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "entryType": {
+                            "type": "string",
+                            "enum": [
+                              "payment",
+                              "reversal"
+                            ]
+                          },
+                          "reversesPaymentId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "isReversed": {
+                            "type": "boolean"
+                          },
+                          "amountInr": {
+                            "type": "number"
+                          },
+                          "paymentMode": {
+                            "type": "string",
+                            "enum": [
+                              "upi",
+                              "neft_rtgs",
+                              "cheque",
+                              "card",
+                              "other"
+                            ]
+                          },
+                          "referenceNo": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "paidAt": {
+                            "type": "string"
+                          },
+                          "recordedById": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "recordedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "installmentId",
+                          "entryType",
+                          "reversesPaymentId",
+                          "isReversed",
+                          "amountInr",
+                          "paymentMode",
+                          "referenceNo",
+                          "reason",
+                          "paidAt",
+                          "recordedById",
+                          "recordedByName",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "documents": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "documentNumber": {
+                            "type": "string"
+                          },
+                          "documentType": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isSample": {
+                            "type": "boolean"
+                          },
+                          "generatedAt": {
+                            "type": "string"
+                          },
+                          "generatedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "documentNumber",
+                          "documentType",
+                          "title",
+                          "isSample",
+                          "generatedAt",
+                          "generatedByName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverDateIST",
+                    "booking",
+                    "installments",
+                    "payments",
+                    "documents"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/cost-sheet": {
+      "post": {
+        "summary": "Generate indicative Cost Sheet PDF in memory (Owner/Manager/Agent own leads)",
+        "tags": [
+          "Documents"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assetType": {
+                    "type": "string",
+                    "enum": [
+                      "plot",
+                      "parcel"
+                    ]
+                  },
+                  "assetId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "leadId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "areaUnit": {
+                    "default": "sqft",
+                    "type": "string",
+                    "enum": [
+                      "sqft",
+                      "sqyd",
+                      "sqm",
+                      "gunta",
+                      "cent",
+                      "acre"
+                    ]
+                  },
+                  "otherCharges": {
+                    "default": [],
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "amountInr": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000000
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "amountInr"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "assetType",
+                  "assetId",
+                  "leadId"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1",
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "download",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/documents/bookings/{bookingId}/acknowledgement": {
+      "get": {
+        "summary": "Generate Booking Acknowledgement PDF in memory (Owner/Manager only)",
+        "tags": [
+          "Documents"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1",
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "download",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "bookingId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/documents/projects/{projectId}/{kind}": {
+      "get": {
+        "summary": "Generate SAMPLE project document PDF in memory (Owner/Manager/Agent)",
+        "tags": [
+          "Documents"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1",
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "download",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "projectId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "brochure",
+                "layout-sheet",
+                "approvals-checklist"
+              ]
+            },
+            "in": "path",
+            "name": "kind",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/documents/leads/{leadId}": {
+      "get": {
+        "summary": "List generated document metadata history for a lead",
+        "tags": [
+          "Documents"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "leadId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "documentNumber": {
+                            "type": "string"
+                          },
+                          "documentType": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "isSample": {
+                            "type": "boolean"
+                          },
+                          "bookingId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "projectId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "plotId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "parcelId": {
+                            "nullable": true,
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "generatedAt": {
+                            "type": "string"
+                          },
+                          "generatedByName": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "documentNumber",
+                          "documentType",
+                          "title",
+                          "isSample",
+                          "bookingId",
+                          "projectId",
+                          "plotId",
+                          "parcelId",
+                          "generatedAt",
+                          "generatedByName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/pipeline": {
       "get": {
         "summary": "Role-scoped Kanban pipeline stages (up to 50 cards per column)",

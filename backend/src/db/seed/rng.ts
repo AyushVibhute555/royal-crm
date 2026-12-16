@@ -1,8 +1,20 @@
 import { createHash } from "node:crypto";
+import type { AppEnv } from "../../config/env.js";
 
-export const SEED_ANCHOR = new Date("2026-12-15T10:00:00.000Z");
 export const DAY_MS = 86_400_000;
 export const HOUR_MS = 3_600_000;
+
+/**
+ * Resolves the temporal anchor for demo seed generation.
+ * Defaults to the runtime execution date/time ("today"), and only fixes to a
+ * deterministic timestamp when `SEED_ANCHOR_DATE` is explicitly supplied (for tests).
+ */
+export function resolveSeedAnchor(env: Pick<AppEnv, "SEED_ANCHOR_DATE">): Date {
+  if (env.SEED_ANCHOR_DATE) {
+    return new Date(env.SEED_ANCHOR_DATE);
+  }
+  return new Date();
+}
 
 export interface SeedRng {
   next(): number;

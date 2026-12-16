@@ -62,11 +62,30 @@ export const inventoryStatusEnum = pgEnum("inventory_status", [
   "sold",
 ]);
 
-export const paymentStatusEnum = pgEnum("payment_status", [
-  "pending",
-  "paid",
-  "overdue",
-  "waived",
+export const bookingStatusEnum = pgEnum("booking_status", [
+  "confirmed",
+  "cancelled",
+]);
+
+export const paymentEntryTypeEnum = pgEnum("payment_entry_type", [
+  "payment",
+  "reversal",
+]);
+
+export const paymentModeEnum = pgEnum("payment_mode", [
+  "upi",
+  "neft_rtgs",
+  "cheque",
+  "card",
+  "other",
+]);
+
+export const documentTypeEnum = pgEnum("document_type", [
+  "cost_sheet",
+  "booking_acknowledgement",
+  "project_brochure",
+  "project_layout_sheet",
+  "project_approvals_checklist",
 ]);
 
 export const campaignChannelEnum = pgEnum("campaign_channel", [
