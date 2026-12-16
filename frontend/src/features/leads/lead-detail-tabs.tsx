@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Clock,
   Lock,
-  MapPin,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -19,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NativeSelect, Textarea } from "@/components/ui/textarea";
 import { LeadBookingsAndDocsCard } from "@/features/bookings/lead-documents-card";
 import { LeadConversationTab } from "@/features/inbox/lead-conversation-tab";
+import { LeadVisitsTab } from "@/features/visits/lead-visits-tab";
 import type { LeadDetailResponse } from "@/lib/api-client";
 import { formatIndianCompact } from "@/lib/format";
 import { useHoldCountdown } from "@/lib/units";
@@ -453,16 +453,7 @@ export function LeadDetailTabs({
       </TabsContent>
 
       <TabsContent value="visits">
-        <div className="rounded-md border border-dashed border-border bg-muted/20 p-6 text-center text-sm">
-          <MapPin className="mx-auto mb-2 h-6 w-6 text-muted-foreground" />
-          <div className="font-medium text-foreground">
-            Site visits &amp; GPS check-in arrive in M5
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Scheduled project drives, outcome check-ins, and buyer feedback forms
-            will live in this tab.
-          </p>
-        </div>
+        <LeadVisitsTab leadId={lead.id} leadName={lead.fullName ?? "Buyer"} />
       </TabsContent>
 
       <TabsContent value="notes" className="space-y-4">

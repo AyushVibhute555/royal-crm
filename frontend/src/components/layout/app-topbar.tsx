@@ -118,13 +118,13 @@ export function AppTopbar({ user, onOpenMobileMenu }: AppTopbarProps) {
             <DropdownMenuLabel>Create new</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onClick={() => toast.info("Lead creation arrives in M2.")}
+              onClick={() => router.push("/leads")}
             >
               <UserPlus className="h-4 w-4" />
               <span>New Lead</span>
             </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => toast.info("Site visit scheduling arrives in M7.")}
+              onClick={() => router.push("/visits")}
             >
               <CalendarPlus className="h-4 w-4" />
               <span>Schedule Site Visit</span>

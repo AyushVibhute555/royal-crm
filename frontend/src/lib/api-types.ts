@@ -9558,6 +9558,7 @@ export interface paths {
                             slaBreachesAlerted: number;
                             followUpJobsExecuted: number;
                             overdueTasksAlerted: number;
+                            visitRemindersSent: number;
                             expiredIntegrationEventsPurged: number;
                         };
                     };
@@ -9696,6 +9697,907 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List site visits with role scoping, capacity info & feedback */
+        get: {
+            parameters: {
+                query?: {
+                    projectId?: string;
+                    outcome?: "scheduled" | "attended" | "no_show" | "rescheduled" | "cancelled";
+                    assignedToId?: string;
+                    groupTripId?: string;
+                    dateFrom?: string;
+                    dateTo?: string;
+                    q?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            role: string;
+                            page: number;
+                            pageSize: number;
+                            total: number;
+                            countsByOutcome: {
+                                scheduled: number;
+                                attended: number;
+                                no_show: number;
+                                rescheduled: number;
+                                cancelled: number;
+                            };
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                leadName: string;
+                                leadStage: string;
+                                leadPhone: string | null;
+                                isContactMasked: boolean;
+                                /** Format: uuid */
+                                projectId: string;
+                                projectName: string;
+                                assignedToId: string | null;
+                                assignedToName: string | null;
+                                scheduledAt: string;
+                                istDate: string;
+                                slotLabel: string;
+                                capacity: number;
+                                slotBookedCount: number;
+                                pickupPoint: string | null;
+                                groupTripId: string | null;
+                                vehicleNotes: string | null;
+                                /** @enum {string} */
+                                outcome: "scheduled" | "attended" | "no_show" | "rescheduled" | "cancelled";
+                                reminder24hSent: boolean;
+                                reminder2hSent: boolean;
+                                feedback: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    rating: number;
+                                    interestLevel: string;
+                                    notes: string | null;
+                                    submittedByName: string | null;
+                                    createdAt: string;
+                                }[];
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Schedule a site visit with slot capacity check & stage advance */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        leadId: string;
+                        /** Format: uuid */
+                        projectId: string;
+                        scheduledAt: string;
+                        slotLabel: string;
+                        /** @default 4 */
+                        capacity?: number;
+                        pickupPoint?: string | null;
+                        groupTripId?: string | null;
+                        vehicleNotes?: string | null;
+                        assignedToId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            leadId: string;
+                            leadName: string;
+                            leadStage: string;
+                            leadPhone: string | null;
+                            isContactMasked: boolean;
+                            /** Format: uuid */
+                            projectId: string;
+                            projectName: string;
+                            assignedToId: string | null;
+                            assignedToName: string | null;
+                            scheduledAt: string;
+                            istDate: string;
+                            slotLabel: string;
+                            capacity: number;
+                            slotBookedCount: number;
+                            pickupPoint: string | null;
+                            groupTripId: string | null;
+                            vehicleNotes: string | null;
+                            /** @enum {string} */
+                            outcome: "scheduled" | "attended" | "no_show" | "rescheduled" | "cancelled";
+                            reminder24hSent: boolean;
+                            reminder2hSent: boolean;
+                            feedback: {
+                                /** Format: uuid */
+                                id: string;
+                                rating: number;
+                                interestLevel: string;
+                                notes: string | null;
+                                submittedByName: string | null;
+                                createdAt: string;
+                            }[];
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/visits/lead/{leadId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List site visits for a specific accessible lead */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    leadId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                leadName: string;
+                                leadStage: string;
+                                leadPhone: string | null;
+                                isContactMasked: boolean;
+                                /** Format: uuid */
+                                projectId: string;
+                                projectName: string;
+                                assignedToId: string | null;
+                                assignedToName: string | null;
+                                scheduledAt: string;
+                                istDate: string;
+                                slotLabel: string;
+                                capacity: number;
+                                slotBookedCount: number;
+                                pickupPoint: string | null;
+                                groupTripId: string | null;
+                                vehicleNotes: string | null;
+                                /** @enum {string} */
+                                outcome: "scheduled" | "attended" | "no_show" | "rescheduled" | "cancelled";
+                                reminder24hSent: boolean;
+                                reminder2hSent: boolean;
+                                feedback: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    rating: number;
+                                    interestLevel: string;
+                                    notes: string | null;
+                                    submittedByName: string | null;
+                                    createdAt: string;
+                                }[];
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/visits/{id}/outcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update site visit outcome (attended -> visited, no_show recovery) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        outcome: "scheduled" | "attended" | "no_show" | "rescheduled" | "cancelled";
+                        scheduledAt?: string;
+                        slotLabel?: string;
+                        notes?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            leadId: string;
+                            leadName: string;
+                            leadStage: string;
+                            leadPhone: string | null;
+                            isContactMasked: boolean;
+                            /** Format: uuid */
+                            projectId: string;
+                            projectName: string;
+                            assignedToId: string | null;
+                            assignedToName: string | null;
+                            scheduledAt: string;
+                            istDate: string;
+                            slotLabel: string;
+                            capacity: number;
+                            slotBookedCount: number;
+                            pickupPoint: string | null;
+                            groupTripId: string | null;
+                            vehicleNotes: string | null;
+                            /** @enum {string} */
+                            outcome: "scheduled" | "attended" | "no_show" | "rescheduled" | "cancelled";
+                            reminder24hSent: boolean;
+                            reminder2hSent: boolean;
+                            feedback: {
+                                /** Format: uuid */
+                                id: string;
+                                rating: number;
+                                interestLevel: string;
+                                notes: string | null;
+                                submittedByName: string | null;
+                                createdAt: string;
+                            }[];
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/visits/{id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit post-visit rating & feedback notes */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        rating: number;
+                        interestLevel: string;
+                        notes?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            rating: number;
+                            interestLevel: string;
+                            notes: string | null;
+                            submittedByName: string | null;
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List events & exhibitions with ROI metrics */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                venue: string;
+                                city: string;
+                                startsAt: string;
+                                endsAt: string | null;
+                                capacity: number;
+                                /** Format: uuid */
+                                projectId: string | null;
+                                projectName: string | null;
+                                /** Format: uuid */
+                                campaignId: string | null;
+                                campaignName: string | null;
+                                /** Format: uuid */
+                                landingPageId: string | null;
+                                landingPageSlug: string | null;
+                                landingPagePublished: boolean;
+                                roi: {
+                                    budgetInr: number;
+                                    registrationsCount: number;
+                                    checkedInCount: number;
+                                    attendancePct: number | null;
+                                    attributedVisitsCount: number;
+                                    attributedBookingsCount: number;
+                                    costPerRegistrationInr: number | null;
+                                    costPerAttendeeInr: number | null;
+                                    costPerVisitInr: number | null;
+                                    costPerBookingInr: number | null;
+                                };
+                                createdAt: string;
+                            }[];
+                            total: number;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create event and optional linked landing page (Owner/Manager/Marketing) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title: string;
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        /** Format: uuid */
+                        campaignId?: string | null;
+                        venue: string;
+                        city: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt?: string | null;
+                        /** @default 100 */
+                        capacity?: number;
+                        /** @default 0 */
+                        budgetInr?: number;
+                        /** @default true */
+                        createLandingPage?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                venue: string;
+                                city: string;
+                                startsAt: string;
+                                endsAt: string | null;
+                                capacity: number;
+                                /** Format: uuid */
+                                projectId: string | null;
+                                projectName: string | null;
+                                /** Format: uuid */
+                                campaignId: string | null;
+                                campaignName: string | null;
+                                /** Format: uuid */
+                                landingPageId: string | null;
+                                landingPageSlug: string | null;
+                                landingPagePublished: boolean;
+                                roi: {
+                                    budgetInr: number;
+                                    registrationsCount: number;
+                                    checkedInCount: number;
+                                    attendancePct: number | null;
+                                    attributedVisitsCount: number;
+                                    attributedBookingsCount: number;
+                                    costPerRegistrationInr: number | null;
+                                    costPerAttendeeInr: number | null;
+                                    costPerVisitInr: number | null;
+                                    costPerBookingInr: number | null;
+                                };
+                                createdAt: string;
+                            };
+                            landingPageAutoCreated: boolean;
+                            landingPagePublished: boolean;
+                            landingPageNote: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get event detail, ROI breakdown, and registrations */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                                venue: string;
+                                city: string;
+                                startsAt: string;
+                                endsAt: string | null;
+                                capacity: number;
+                                /** Format: uuid */
+                                projectId: string | null;
+                                projectName: string | null;
+                                /** Format: uuid */
+                                campaignId: string | null;
+                                campaignName: string | null;
+                                /** Format: uuid */
+                                landingPageId: string | null;
+                                landingPageSlug: string | null;
+                                landingPagePublished: boolean;
+                                roi: {
+                                    budgetInr: number;
+                                    registrationsCount: number;
+                                    checkedInCount: number;
+                                    attendancePct: number | null;
+                                    attributedVisitsCount: number;
+                                    attributedBookingsCount: number;
+                                    costPerRegistrationInr: number | null;
+                                    costPerAttendeeInr: number | null;
+                                    costPerVisitInr: number | null;
+                                    costPerBookingInr: number | null;
+                                };
+                                createdAt: string;
+                            };
+                            registrations: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                eventId: string;
+                                /** Format: uuid */
+                                leadId: string | null;
+                                attendeeName: string;
+                                phoneDisplay: string;
+                                phoneMasked: boolean;
+                                qrToken: string;
+                                checkedInAt: string | null;
+                                createdAt: string;
+                            }[];
+                            registrationsTruncated: boolean;
+                            checkinPath: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{id}/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register attendee for event with QR pass token */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        attendeeName: string;
+                        phone: string;
+                        /** Format: uuid */
+                        leadId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            registration: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                eventId: string;
+                                /** Format: uuid */
+                                leadId: string | null;
+                                attendeeName: string;
+                                phoneDisplay: string;
+                                phoneMasked: boolean;
+                                qrToken: string;
+                                checkedInAt: string | null;
+                                createdAt: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/events/{id}/checkin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Staff check-in by registrationId or qrToken */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        registrationId?: string;
+                        qrToken?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            alreadyCheckedIn: boolean;
+                            registration: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                eventId: string;
+                                /** Format: uuid */
+                                leadId: string | null;
+                                attendeeName: string;
+                                phoneDisplay: string;
+                                phoneMasked: boolean;
+                                qrToken: string;
+                                checkedInAt: string | null;
+                                createdAt: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/checkin/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public event check-in header & RERA info (no PII) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    eventId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            venue: string;
+                            city: string;
+                            startsAt: string;
+                            endsAt: string | null;
+                            capacity: number;
+                            registeredCount: number;
+                            checkedInCount: number;
+                            projectName: string | null;
+                            reraLine: string | null;
+                            isEnded: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/checkin/{eventId}/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search event registration with masked phone output */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    eventId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        query: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            matches: {
+                                /** Format: uuid */
+                                registrationId: string;
+                                attendeeName: string;
+                                phoneMasked: string;
+                                checkedInAt: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/checkin/{eventId}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idempotent public QR / ticket check-in confirmation */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    eventId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        registrationId?: string;
+                        qrToken?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            alreadyCheckedIn: boolean;
+                            attendeeName: string;
+                            phoneMasked: string;
+                            checkedInAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cron/tick": {
         parameters: {
             query?: never;
@@ -9731,6 +10633,7 @@ export interface paths {
                             slaBreachesAlerted: number;
                             followUpJobsExecuted: number;
                             overdueTasksAlerted: number;
+                            visitRemindersSent: number;
                             expiredIntegrationEventsPurged: number;
                         };
                     };

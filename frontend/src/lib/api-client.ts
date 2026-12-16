@@ -152,6 +152,35 @@ export type SlaSettingsResponse =
 export type NotificationsListResponse =
   paths["/api/notifications"]["get"]["responses"]["200"]["content"]["application/json"];
 export type NotificationItem = NotificationsListResponse["items"][number];
+export type VisitsListResponse =
+  paths["/api/visits"]["get"]["responses"]["200"]["content"]["application/json"];
+export type SiteVisitItem = VisitsListResponse["items"][number];
+export type CreateVisitBody = NonNullable<
+  paths["/api/visits"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type UpdateVisitOutcomeBody = NonNullable<
+  paths["/api/visits/{id}/outcome"]["patch"]["requestBody"]
+>["content"]["application/json"];
+export type CreateVisitFeedbackBody = NonNullable<
+  paths["/api/visits/{id}/feedback"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type EventsListResponse =
+  paths["/api/events"]["get"]["responses"]["200"]["content"]["application/json"];
+export type EventSummaryItem = EventsListResponse["items"][number];
+export type EventDetailResponse =
+  paths["/api/events/{id}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type EventRegistrationItem = EventDetailResponse["registrations"][number];
+export type CreateEventBody = NonNullable<
+  paths["/api/events"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type CreateEventResponse =
+  paths["/api/events"]["post"]["responses"]["201"]["content"]["application/json"];
+export type PublicEventInfoResponse =
+  paths["/api/public/checkin/{eventId}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type PublicCheckinLookupResponse =
+  paths["/api/public/checkin/{eventId}/lookup"]["post"]["responses"]["200"]["content"]["application/json"];
+export type PublicCheckinConfirmResponse =
+  paths["/api/public/checkin/{eventId}/confirm"]["post"]["responses"]["200"]["content"]["application/json"];
 export type RuntimeConfigResponse =
   paths["/api/config"]["get"]["responses"]["200"]["content"]["application/json"];
 export type ApiComponents = components;

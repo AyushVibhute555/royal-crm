@@ -9,5 +9,6 @@ export const cronTickResponseSchema = z.object({
   slaBreachesAlerted: z.number().int(),
   followUpJobsExecuted: z.number().int(),
   overdueTasksAlerted: z.number().int(),
+  visitRemindersSent: z.number().int(),
   expiredIntegrationEventsPurged: z.number().int(),
 });

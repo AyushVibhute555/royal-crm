@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  CalendarPlus,
   ExternalLink,
   ListTodo,
   Lock,
@@ -24,6 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ScheduleVisitDialog } from "@/features/visits/schedule-visit-dialog";
 import type { InboxDetailResponse } from "@/lib/api-client";
 import { formatDateTimeIN, formatIndianCompact } from "@/lib/format";
 import {
@@ -55,6 +57,7 @@ export function LeadContextPanel({
   const [lostModalOpen, setLostModalOpen] = useState(false);
   const [lostReason, setLostReason] = useState("budget_mismatch");
   const [lostNote, setLostNote] = useState("");
+  const [visitDialogOpen, setVisitDialogOpen] = useState(false);
 
   const [taskTitle, setTaskTitle] = useState("");
   const [taskType, setTaskType] = useState<
@@ -196,6 +199,16 @@ export function LeadContextPanel({
             Advisor: <span className="font-medium text-foreground">{leadContext.ownerName}</span>
           </div>
         )}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="mt-1 h-7 w-full justify-start text-[11px]"
+          onClick={() => setVisitDialogOpen(true)}
+        >
+          <CalendarPlus className="mr-1.5 h-3.5 w-3.5 text-primary" />
+          Schedule Site Visit
+        </Button>
       </div>
 
       {/* Budget & Project + RERA */}
@@ -430,6 +443,13 @@ export function LeadContextPanel({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <ScheduleVisitDialog
+        open={visitDialogOpen}
+        onOpenChange={setVisitDialogOpen}
+        defaultLeadId={leadContext.leadId}
+        defaultLeadName={leadContext.fullName}
+      />
     </div>
   );
 }

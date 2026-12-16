@@ -435,6 +435,7 @@ export async function runManualOrDemoTickService(
         slaBreachesAlerted: 0,
         followUpJobsExecuted: 0,
         overdueTasksAlerted: 0,
+        visitRemindersSent: 0,
         expiredIntegrationEventsPurged: 0,
       };
     }

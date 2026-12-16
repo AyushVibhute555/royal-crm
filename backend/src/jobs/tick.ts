@@ -22,6 +22,7 @@ import {
 } from "../automation/index.js";
 import { purgeExpiredIntegrationEvents } from "../modules/integrations/retention.js";
 import { releaseExpiredHolds } from "../modules/inventory/holds.service.js";
+import { dispatchVisitRemindersTx } from "../modules/visits/reminders.js";
 
 export interface SchedulerTickSummary {
   tickAt: string;
@@ -31,6 +32,7 @@ export interface SchedulerTickSummary {
   slaBreachesAlerted: number;
   followUpJobsExecuted: number;
   overdueTasksAlerted: number;
+  visitRemindersSent: number;
   expiredIntegrationEventsPurged: number;
 }
 
@@ -89,6 +91,7 @@ export async function runSchedulerTick(params?: {
   let slaBreachesAlerted = 0;
   let followUpJobsExecuted = 0;
   let overdueTasksAlerted = 0;
+  let visitRemindersSent = 0;
   let expiredIntegrationEventsPurged = 0;
 
   for (const { id: orgId } of orgRows) {
@@ -446,12 +449,22 @@ export async function runSchedulerTick(params?: {
         overdueCount += 1;
       }
 
-      return { slaCount, cadenceCount, overdueCount };
+      const visitRemindersCount = await dispatchVisitRemindersTx({
+        tx,
+        orgId,
+        now,
+        demoMode: env.DEMO_MODE,
+        timeScale: env.DEMO_TIME_SCALE,
+        source,
+      });
+
+      return { slaCount, cadenceCount, overdueCount, visitRemindersCount };
     });
 
     slaBreachesAlerted += sweepResult.slaCount;
     followUpJobsExecuted += sweepResult.cadenceCount;
     overdueTasksAlerted += sweepResult.overdueCount;
+    visitRemindersSent += sweepResult.visitRemindersCount;
 
     // 4. Purge webhook payloads older than org's retention policy
     const purgeRes = await purgeExpiredIntegrationEvents({ orgId, now });
@@ -466,6 +479,7 @@ export async function runSchedulerTick(params?: {
     slaBreachesAlerted,
     followUpJobsExecuted,
     overdueTasksAlerted,
+    visitRemindersSent,
     expiredIntegrationEventsPurged,
   };
 }

@@ -47,7 +47,13 @@ export type AuditAction =
   | "automation_rule_updated"
   | "automation_rule_deleted"
   | "sla_settings_updated"
-  | "scheduler_tick_manual";
+  | "scheduler_tick_manual"
+  | "site_visit_scheduled"
+  | "site_visit_outcome_updated"
+  | "site_visit_feedback_added"
+  | "event_created"
+  | "event_registration_created"
+  | "event_checked_in";
 
 export interface RecordAuditLogInput {
   orgId: string;

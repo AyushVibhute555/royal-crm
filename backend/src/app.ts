@@ -20,6 +20,7 @@ import { registerCampaignsRoutes } from "./modules/campaigns/index.js";
 import { registerCronRoutes } from "./modules/cron/index.js";
 import { registerDashboardRoutes } from "./modules/dashboard/index.js";
 import { registerDocumentsRoutes } from "./modules/documents/index.js";
+import { registerEventsRoutes } from "./modules/events/index.js";
 import { registerHealthRoutes } from "./modules/health/index.js";
 import { registerInboxRoutes } from "./modules/inbox/index.js";
 import { registerIntegrationsRoutes } from "./modules/integrations/index.js";
@@ -29,6 +30,7 @@ import { registerLeadsRoutes } from "./modules/leads/index.js";
 import { registerNotificationsRoutes } from "./modules/notifications/index.js";
 import { registerPipelineRoutes } from "./modules/pipeline/index.js";
 import { registerPublicCaptureRoutes } from "./modules/public-capture/index.js";
+import { registerVisitsRoutes } from "./modules/visits/index.js";
 import { registerWebhookRoutes } from "./modules/webhooks/index.js";
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -102,6 +104,8 @@ export async function buildApp(): Promise<FastifyInstance> {
   await registerWebhookRoutes(app);
   await registerAutomationsRoutes(app);
   await registerNotificationsRoutes(app);
+  await registerVisitsRoutes(app);
+  await registerEventsRoutes(app);
   await registerCronRoutes(app);
 
   return app;
