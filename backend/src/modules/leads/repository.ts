@@ -16,11 +16,14 @@ import { getDb } from "../../db/client.js";
 import {
   auditLogs,
   campaigns,
+  consentRecords,
   contacts,
   creatives,
+  inventoryHolds,
   landingPages,
   leadEvents,
   leads,
+  parcels,
   plots,
   projects,
   savedViews,
@@ -335,11 +338,80 @@ export async function findLeadDetailById(leadId: string, orgId: string | null) {
     .where(eq(leadEvents.leadId, leadId))
     .orderBy(desc(leadEvents.createdAt));
 
+  const [consentRow] = await db
+    .select({
+      status: consentRecords.status,
+      channel: consentRecords.channel,
+      noticeText: consentRecords.noticeText,
+      consentedAt: consentRecords.consentedAt,
+    })
+    .from(consentRecords)
+    .where(eq(consentRecords.leadId, leadId))
+    .orderBy(desc(consentRecords.consentedAt))
+    .limit(1);
+
+  const activeHoldRows = await db
+    .select({
+      holdId: inventoryHolds.id,
+      assetType: inventoryHolds.assetType,
+      plotId: inventoryHolds.plotId,
+      parcelId: inventoryHolds.parcelId,
+      heldByUserId: inventoryHolds.heldByUserId,
+      expiresAt: inventoryHolds.expiresAt,
+      plotNumber: plots.plotNumber,
+      plotProjectId: plots.projectId,
+      plotAreaSqft: plots.areaSqft,
+      plotTotalPriceInr: plots.totalPriceInr,
+      parcelCode: parcels.parcelCode,
+      parcelProjectId: parcels.projectId,
+      parcelAreaSqft: parcels.areaSqft,
+      parcelTotalPriceInr: parcels.totalPriceInr,
+    })
+    .from(inventoryHolds)
+    .leftJoin(plots, eq(inventoryHolds.plotId, plots.id))
+    .leftJoin(parcels, eq(inventoryHolds.parcelId, parcels.id))
+    .where(and(eq(inventoryHolds.leadId, leadId), isNull(inventoryHolds.releasedAt)))
+    .orderBy(asc(inventoryHolds.expiresAt));
+
+  const projectIds = Array.from(
+    new Set(
+      activeHoldRows
+        .map((r) => r.plotProjectId ?? r.parcelProjectId)
+        .filter((v): v is string => Boolean(v)),
+    ),
+  );
+  const projectMap = new Map<string, string>();
+  if (projectIds.length > 0) {
+    const projRows = await db
+      .select({ id: projects.id, name: projects.name })
+      .from(projects)
+      .where(inArray(projects.id, projectIds));
+    for (const pr of projRows) {
+      projectMap.set(pr.id, pr.name);
+    }
+  }
+
   return {
     ...row,
     interestedPlots: plotRows,
+    heldUnits: activeHoldRows.map((h) => {
+      const projId = h.plotProjectId ?? h.parcelProjectId ?? "";
+      return {
+        holdId: h.holdId,
+        assetType: h.assetType as "plot" | "parcel",
+        assetId: (h.plotId ?? h.parcelId)!,
+        unitCode: h.plotNumber ?? h.parcelCode ?? "Unit",
+        projectId: projId,
+        projectName: projectMap.get(projId) ?? "Project",
+        areaSqft: h.plotAreaSqft ?? h.parcelAreaSqft ?? 0,
+        totalPriceInr: h.plotTotalPriceInr ?? h.parcelTotalPriceInr ?? 0,
+        expiresAt: h.expiresAt,
+        heldByUserId: h.heldByUserId,
+      };
+    }),
     tasks: taskRows,
     events: eventRows,
+    consent: consentRow ?? null,
   };
 }
 

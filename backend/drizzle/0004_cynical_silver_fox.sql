@@ -1,0 +1,2 @@
+CREATE TYPE "public"."consent_status" AS ENUM('granted', 'legacy_unverified', 'revoked');--> statement-breakpoint
+ALTER TABLE "consent_records" ADD COLUMN "status" "consent_status" DEFAULT 'granted' NOT NULL;

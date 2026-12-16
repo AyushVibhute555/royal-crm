@@ -15,6 +15,7 @@ import {
   eventRegistrations,
   events,
   integrationStatus,
+  inventoryHolds,
   landingPages,
   layouts,
   leadEvents,
@@ -85,6 +86,7 @@ async function clearOrgDemoDomainData(orgId: string) {
   await db.delete(creatives).where(eq(creatives.orgId, orgId));
   await db.delete(landingPages).where(eq(landingPages.orgId, orgId));
   await db.delete(campaigns).where(eq(campaigns.orgId, orgId));
+  await db.delete(inventoryHolds).where(eq(inventoryHolds.orgId, orgId));
   await db.delete(plots).where(eq(plots.orgId, orgId));
   await db.delete(parcels).where(eq(parcels.orgId, orgId));
   await db.delete(layouts).where(eq(layouts.orgId, orgId));
@@ -137,6 +139,9 @@ export async function runDemoSeed() {
     orgId: usersResult.orgId,
     users: usersResult.usersByKey.size,
     projects: projectsResult.projectsByKey.size,
+    plots: projectsResult.totalPlots,
+    parcels: projectsResult.totalParcels,
+    activeHolds: leadsResult.activeHoldsCount,
     leads: leadsResult.leadsList.length,
     bookings: leadsResult.bookedCount,
     conversations: inboxResult.conversationsCount,

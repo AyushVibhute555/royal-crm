@@ -1773,7 +1773,7 @@
     },
     "/api/leads/export": {
       "post": {
-        "summary": "Export filtered leads CSV (Owner/Admin only, audited & formula-safe)",
+        "summary": "Export filtered leads CSV (Owner/Admin only, audited, formula-safe, 5,000-row cap)",
         "tags": [
           "Leads"
         ],
@@ -2531,6 +2531,64 @@
                         "additionalProperties": false
                       }
                     },
+                    "heldUnits": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "holdId": {
+                            "type": "string"
+                          },
+                          "assetType": {
+                            "type": "string",
+                            "enum": [
+                              "plot",
+                              "parcel"
+                            ]
+                          },
+                          "assetId": {
+                            "type": "string"
+                          },
+                          "unitCode": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "projectName": {
+                            "type": "string"
+                          },
+                          "areaSqft": {
+                            "type": "number"
+                          },
+                          "totalPriceInr": {
+                            "type": "number"
+                          },
+                          "expiresAt": {
+                            "type": "string"
+                          },
+                          "canReleaseHold": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "holdId",
+                          "assetType",
+                          "assetId",
+                          "unitCode",
+                          "projectId",
+                          "projectName",
+                          "areaSqft",
+                          "totalPriceInr",
+                          "expiresAt",
+                          "canReleaseHold"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "serverNow": {
+                      "type": "string"
+                    },
                     "tasks": {
                       "type": "array",
                       "items": {
@@ -2679,6 +2737,39 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "consent": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "granted",
+                            "legacy_unverified",
+                            "revoked",
+                            "missing"
+                          ]
+                        },
+                        "channel": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "noticeText": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "consentedAt": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "channel",
+                        "noticeText",
+                        "consentedAt"
+                      ],
+                      "additionalProperties": false
+                    },
                     "revealQuota": {
                       "type": "object",
                       "properties": {
@@ -2704,11 +2795,14 @@
                     "lead",
                     "attribution",
                     "interestedPlots",
+                    "heldUnits",
+                    "serverNow",
                     "tasks",
                     "notes",
                     "timeline",
                     "duplicatesCount",
                     "restrictedDuplicateWarning",
+                    "consent",
                     "revealQuota"
                   ],
                   "additionalProperties": false
@@ -3134,6 +3228,64 @@
                         "additionalProperties": false
                       }
                     },
+                    "heldUnits": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "holdId": {
+                            "type": "string"
+                          },
+                          "assetType": {
+                            "type": "string",
+                            "enum": [
+                              "plot",
+                              "parcel"
+                            ]
+                          },
+                          "assetId": {
+                            "type": "string"
+                          },
+                          "unitCode": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "projectName": {
+                            "type": "string"
+                          },
+                          "areaSqft": {
+                            "type": "number"
+                          },
+                          "totalPriceInr": {
+                            "type": "number"
+                          },
+                          "expiresAt": {
+                            "type": "string"
+                          },
+                          "canReleaseHold": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "holdId",
+                          "assetType",
+                          "assetId",
+                          "unitCode",
+                          "projectId",
+                          "projectName",
+                          "areaSqft",
+                          "totalPriceInr",
+                          "expiresAt",
+                          "canReleaseHold"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "serverNow": {
+                      "type": "string"
+                    },
                     "tasks": {
                       "type": "array",
                       "items": {
@@ -3282,6 +3434,39 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "consent": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "granted",
+                            "legacy_unverified",
+                            "revoked",
+                            "missing"
+                          ]
+                        },
+                        "channel": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "noticeText": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "consentedAt": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "channel",
+                        "noticeText",
+                        "consentedAt"
+                      ],
+                      "additionalProperties": false
+                    },
                     "revealQuota": {
                       "type": "object",
                       "properties": {
@@ -3307,11 +3492,14 @@
                     "lead",
                     "attribution",
                     "interestedPlots",
+                    "heldUnits",
+                    "serverNow",
                     "tasks",
                     "notes",
                     "timeline",
                     "duplicatesCount",
                     "restrictedDuplicateWarning",
+                    "consent",
                     "revealQuota"
                   ],
                   "additionalProperties": false
@@ -4438,6 +4626,64 @@
                         "additionalProperties": false
                       }
                     },
+                    "heldUnits": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "holdId": {
+                            "type": "string"
+                          },
+                          "assetType": {
+                            "type": "string",
+                            "enum": [
+                              "plot",
+                              "parcel"
+                            ]
+                          },
+                          "assetId": {
+                            "type": "string"
+                          },
+                          "unitCode": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "projectName": {
+                            "type": "string"
+                          },
+                          "areaSqft": {
+                            "type": "number"
+                          },
+                          "totalPriceInr": {
+                            "type": "number"
+                          },
+                          "expiresAt": {
+                            "type": "string"
+                          },
+                          "canReleaseHold": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "holdId",
+                          "assetType",
+                          "assetId",
+                          "unitCode",
+                          "projectId",
+                          "projectName",
+                          "areaSqft",
+                          "totalPriceInr",
+                          "expiresAt",
+                          "canReleaseHold"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "serverNow": {
+                      "type": "string"
+                    },
                     "tasks": {
                       "type": "array",
                       "items": {
@@ -4586,6 +4832,39 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "consent": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "granted",
+                            "legacy_unverified",
+                            "revoked",
+                            "missing"
+                          ]
+                        },
+                        "channel": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "noticeText": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "consentedAt": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "channel",
+                        "noticeText",
+                        "consentedAt"
+                      ],
+                      "additionalProperties": false
+                    },
                     "revealQuota": {
                       "type": "object",
                       "properties": {
@@ -4611,12 +4890,1472 @@
                     "lead",
                     "attribution",
                     "interestedPlots",
+                    "heldUnits",
+                    "serverNow",
                     "tasks",
                     "notes",
                     "timeline",
                     "duplicatesCount",
                     "restrictedDuplicateWarning",
+                    "consent",
                     "revealQuota"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/projects": {
+      "get": {
+        "summary": "List projects with status counts, sales progress, RERA, and starting prices",
+        "tags": [
+          "Inventory"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner_admin",
+                        "manager",
+                        "agent",
+                        "marketing"
+                      ]
+                    },
+                    "serverNow": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
+                          "locality": {
+                            "type": "string"
+                          },
+                          "projectType": {
+                            "type": "string",
+                            "enum": [
+                              "plotted_layout",
+                              "farm_land"
+                            ]
+                          },
+                          "reraStatus": {
+                            "type": "string",
+                            "enum": [
+                              "registered",
+                              "not_applicable"
+                            ]
+                          },
+                          "reraNumber": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "reraDeclaration": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "description": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "startingPriceInr": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "counts": {
+                            "type": "object",
+                            "properties": {
+                              "total": {
+                                "type": "number"
+                              },
+                              "available": {
+                                "type": "number"
+                              },
+                              "hold": {
+                                "type": "number"
+                              },
+                              "booked": {
+                                "type": "number"
+                              },
+                              "sold": {
+                                "type": "number"
+                              },
+                              "salesProgressPct": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "total",
+                              "available",
+                              "hold",
+                              "booked",
+                              "sold",
+                              "salesProgressPct"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "slug",
+                          "city",
+                          "locality",
+                          "projectType",
+                          "reraStatus",
+                          "reraNumber",
+                          "reraDeclaration",
+                          "description",
+                          "startingPriceInr",
+                          "counts"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverNow",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/projects/{projectId}": {
+      "get": {
+        "summary": "Project detail with plot board and farm parcels (role-scoped)",
+        "tags": [
+          "Inventory"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "available",
+                "hold",
+                "booked",
+                "sold"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "facing",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            },
+            "in": "query",
+            "name": "minSqft",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            },
+            "in": "query",
+            "name": "maxSqft",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            },
+            "in": "query",
+            "name": "minPriceInr",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "number",
+              "minimum": 0
+            },
+            "in": "query",
+            "name": "maxPriceInr",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "projectId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner_admin",
+                        "manager",
+                        "agent",
+                        "marketing"
+                      ]
+                    },
+                    "serverNow": {
+                      "type": "string"
+                    },
+                    "restrictedForRole": {
+                      "type": "boolean"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "locality": {
+                          "type": "string"
+                        },
+                        "projectType": {
+                          "type": "string",
+                          "enum": [
+                            "plotted_layout",
+                            "farm_land"
+                          ]
+                        },
+                        "reraStatus": {
+                          "type": "string",
+                          "enum": [
+                            "registered",
+                            "not_applicable"
+                          ]
+                        },
+                        "reraNumber": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "reraDeclaration": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "description": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "startingPriceInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "counts": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "number"
+                            },
+                            "available": {
+                              "type": "number"
+                            },
+                            "hold": {
+                              "type": "number"
+                            },
+                            "booked": {
+                              "type": "number"
+                            },
+                            "sold": {
+                              "type": "number"
+                            },
+                            "salesProgressPct": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "total",
+                            "available",
+                            "hold",
+                            "booked",
+                            "sold",
+                            "salesProgressPct"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "slug",
+                        "city",
+                        "locality",
+                        "projectType",
+                        "reraStatus",
+                        "reraNumber",
+                        "reraDeclaration",
+                        "description",
+                        "startingPriceInr",
+                        "counts"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "layout": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "gridCols": {
+                          "type": "number"
+                        },
+                        "gridRows": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "gridCols",
+                        "gridRows"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "facings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "plots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "plotNumber": {
+                            "type": "string"
+                          },
+                          "areaSqft": {
+                            "type": "number"
+                          },
+                          "facing": {
+                            "type": "string"
+                          },
+                          "pricePerSqft": {
+                            "type": "number"
+                          },
+                          "totalPriceInr": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "available",
+                              "hold",
+                              "booked",
+                              "sold"
+                            ]
+                          },
+                          "boardRow": {
+                            "type": "number"
+                          },
+                          "boardCol": {
+                            "type": "number"
+                          },
+                          "dimensionsLabel": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "isCorner": {
+                            "type": "boolean"
+                          },
+                          "holdId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "holdLeadId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "holdLeadName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "heldByUserId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "heldByName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "holdDisplayLabel": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "holdExpiresAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "canReleaseHold": {
+                            "type": "boolean"
+                          },
+                          "canExtendHold": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "projectId",
+                          "plotNumber",
+                          "areaSqft",
+                          "facing",
+                          "pricePerSqft",
+                          "totalPriceInr",
+                          "status",
+                          "boardRow",
+                          "boardCol",
+                          "dimensionsLabel",
+                          "isCorner",
+                          "holdId",
+                          "holdLeadId",
+                          "holdLeadName",
+                          "heldByUserId",
+                          "heldByName",
+                          "holdDisplayLabel",
+                          "holdExpiresAt",
+                          "canReleaseHold",
+                          "canExtendHold"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "parcels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "parcelCode": {
+                            "type": "string"
+                          },
+                          "surveyNumber": {
+                            "type": "string"
+                          },
+                          "areaSqft": {
+                            "type": "number"
+                          },
+                          "displayUnit": {
+                            "type": "string"
+                          },
+                          "pricePerSqft": {
+                            "type": "number"
+                          },
+                          "totalPriceInr": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "available",
+                              "hold",
+                              "booked",
+                              "sold"
+                            ]
+                          },
+                          "waterSource": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "roadAccess": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "holdId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "holdLeadId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "holdLeadName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "heldByUserId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "heldByName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "holdDisplayLabel": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "holdExpiresAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "canReleaseHold": {
+                            "type": "boolean"
+                          },
+                          "canExtendHold": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "projectId",
+                          "parcelCode",
+                          "surveyNumber",
+                          "areaSqft",
+                          "displayUnit",
+                          "pricePerSqft",
+                          "totalPriceInr",
+                          "status",
+                          "waterSource",
+                          "roadAccess",
+                          "holdId",
+                          "holdLeadId",
+                          "holdLeadName",
+                          "heldByUserId",
+                          "heldByName",
+                          "holdDisplayLabel",
+                          "holdExpiresAt",
+                          "canReleaseHold",
+                          "canExtendHold"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverNow",
+                    "restrictedForRole",
+                    "project",
+                    "layout",
+                    "facings",
+                    "plots",
+                    "parcels"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/plots/{plotId}": {
+      "get": {
+        "summary": "Plot detail with role-scoped hold visibility",
+        "tags": [
+          "Inventory"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "plotId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner_admin",
+                        "manager",
+                        "agent",
+                        "marketing"
+                      ]
+                    },
+                    "serverNow": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "reraStatus": {
+                          "type": "string",
+                          "enum": [
+                            "registered",
+                            "not_applicable"
+                          ]
+                        },
+                        "reraNumber": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "reraDeclaration": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "reraStatus",
+                        "reraNumber",
+                        "reraDeclaration"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "plot": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "type": "string"
+                        },
+                        "plotNumber": {
+                          "type": "string"
+                        },
+                        "areaSqft": {
+                          "type": "number"
+                        },
+                        "facing": {
+                          "type": "string"
+                        },
+                        "pricePerSqft": {
+                          "type": "number"
+                        },
+                        "totalPriceInr": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "available",
+                            "hold",
+                            "booked",
+                            "sold"
+                          ]
+                        },
+                        "boardRow": {
+                          "type": "number"
+                        },
+                        "boardCol": {
+                          "type": "number"
+                        },
+                        "dimensionsLabel": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "isCorner": {
+                          "type": "boolean"
+                        },
+                        "holdId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "holdLeadId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "holdLeadName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "heldByUserId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "heldByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "holdDisplayLabel": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "holdExpiresAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "canReleaseHold": {
+                          "type": "boolean"
+                        },
+                        "canExtendHold": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "projectId",
+                        "plotNumber",
+                        "areaSqft",
+                        "facing",
+                        "pricePerSqft",
+                        "totalPriceInr",
+                        "status",
+                        "boardRow",
+                        "boardCol",
+                        "dimensionsLabel",
+                        "isCorner",
+                        "holdId",
+                        "holdLeadId",
+                        "holdLeadName",
+                        "heldByUserId",
+                        "heldByName",
+                        "holdDisplayLabel",
+                        "holdExpiresAt",
+                        "canReleaseHold",
+                        "canExtendHold"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverNow",
+                    "project",
+                    "plot"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/projects/{projectId}/rera": {
+      "patch": {
+        "summary": "Update project RERA status and number/declaration (Owner/Admin only, audited)",
+        "tags": [
+          "Inventory"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reraStatus": {
+                    "type": "string",
+                    "enum": [
+                      "registered",
+                      "not_applicable"
+                    ]
+                  },
+                  "reraNumber": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "reraDeclaration": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 240
+                  }
+                },
+                "required": [
+                  "reraStatus"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "projectId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "locality": {
+                      "type": "string"
+                    },
+                    "projectType": {
+                      "type": "string",
+                      "enum": [
+                        "plotted_layout",
+                        "farm_land"
+                      ]
+                    },
+                    "reraStatus": {
+                      "type": "string",
+                      "enum": [
+                        "registered",
+                        "not_applicable"
+                      ]
+                    },
+                    "reraNumber": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "reraDeclaration": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "startingPriceInr": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "counts": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "number"
+                        },
+                        "available": {
+                          "type": "number"
+                        },
+                        "hold": {
+                          "type": "number"
+                        },
+                        "booked": {
+                          "type": "number"
+                        },
+                        "sold": {
+                          "type": "number"
+                        },
+                        "salesProgressPct": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "total",
+                        "available",
+                        "hold",
+                        "booked",
+                        "sold",
+                        "salesProgressPct"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "city",
+                    "locality",
+                    "projectType",
+                    "reraStatus",
+                    "reraNumber",
+                    "reraDeclaration",
+                    "description",
+                    "startingPriceInr",
+                    "counts"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/plots/{plotId}/price": {
+      "patch": {
+        "summary": "Update plot price per sq ft (Owner/Admin only, refused if booked/sold)",
+        "tags": [
+          "Inventory"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pricePerSqft": {
+                    "type": "integer",
+                    "minimum": 50,
+                    "maximum": 500000
+                  }
+                },
+                "required": [
+                  "pricePerSqft"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "plotId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "owner_admin",
+                        "manager",
+                        "agent",
+                        "marketing"
+                      ]
+                    },
+                    "serverNow": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "reraStatus": {
+                          "type": "string",
+                          "enum": [
+                            "registered",
+                            "not_applicable"
+                          ]
+                        },
+                        "reraNumber": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "reraDeclaration": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "reraStatus",
+                        "reraNumber",
+                        "reraDeclaration"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "plot": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "type": "string"
+                        },
+                        "plotNumber": {
+                          "type": "string"
+                        },
+                        "areaSqft": {
+                          "type": "number"
+                        },
+                        "facing": {
+                          "type": "string"
+                        },
+                        "pricePerSqft": {
+                          "type": "number"
+                        },
+                        "totalPriceInr": {
+                          "type": "number"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "available",
+                            "hold",
+                            "booked",
+                            "sold"
+                          ]
+                        },
+                        "boardRow": {
+                          "type": "number"
+                        },
+                        "boardCol": {
+                          "type": "number"
+                        },
+                        "dimensionsLabel": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "isCorner": {
+                          "type": "boolean"
+                        },
+                        "holdId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "holdLeadId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "holdLeadName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "heldByUserId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "heldByName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "holdDisplayLabel": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "holdExpiresAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "canReleaseHold": {
+                          "type": "boolean"
+                        },
+                        "canExtendHold": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "projectId",
+                        "plotNumber",
+                        "areaSqft",
+                        "facing",
+                        "pricePerSqft",
+                        "totalPriceInr",
+                        "status",
+                        "boardRow",
+                        "boardCol",
+                        "dimensionsLabel",
+                        "isCorner",
+                        "holdId",
+                        "holdLeadId",
+                        "holdLeadName",
+                        "heldByUserId",
+                        "heldByName",
+                        "holdDisplayLabel",
+                        "holdExpiresAt",
+                        "canReleaseHold",
+                        "canExtendHold"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "serverNow",
+                    "project",
+                    "plot"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/holds": {
+      "post": {
+        "summary": "Place an inventory hold (48h default, row lock + advisory lock)",
+        "tags": [
+          "Inventory"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assetType": {
+                    "type": "string",
+                    "enum": [
+                      "plot",
+                      "parcel"
+                    ]
+                  },
+                  "assetId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "leadId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "assetType",
+                  "assetId",
+                  "leadId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "holdId": {
+                      "type": "string"
+                    },
+                    "assetType": {
+                      "type": "string",
+                      "enum": [
+                        "plot",
+                        "parcel"
+                      ]
+                    },
+                    "assetId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "available",
+                        "hold",
+                        "booked",
+                        "sold"
+                      ]
+                    },
+                    "expiresAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "serverNow": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "holdId",
+                    "assetType",
+                    "assetId",
+                    "status",
+                    "expiresAt",
+                    "serverNow"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/holds/{holdId}/release": {
+      "post": {
+        "summary": "Release an active inventory hold",
+        "tags": [
+          "Inventory"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "holdId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "holdId": {
+                      "type": "string"
+                    },
+                    "assetType": {
+                      "type": "string",
+                      "enum": [
+                        "plot",
+                        "parcel"
+                      ]
+                    },
+                    "assetId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "available",
+                        "hold",
+                        "booked",
+                        "sold"
+                      ]
+                    },
+                    "expiresAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "serverNow": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "holdId",
+                    "assetType",
+                    "assetId",
+                    "status",
+                    "expiresAt",
+                    "serverNow"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory/holds/{holdId}/extend": {
+      "post": {
+        "summary": "Extend an active hold up to 7-day (168h) total cap (Owner/Manager only)",
+        "tags": [
+          "Inventory"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hours": {
+                    "default": 48,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 168
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "holdId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "holdId": {
+                      "type": "string"
+                    },
+                    "assetType": {
+                      "type": "string",
+                      "enum": [
+                        "plot",
+                        "parcel"
+                      ]
+                    },
+                    "assetId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "available",
+                        "hold",
+                        "booked",
+                        "sold"
+                      ]
+                    },
+                    "expiresAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "serverNow": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "holdId",
+                    "assetType",
+                    "assetId",
+                    "status",
+                    "expiresAt",
+                    "serverNow"
                   ],
                   "additionalProperties": false
                 }

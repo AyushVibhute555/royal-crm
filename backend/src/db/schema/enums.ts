@@ -151,3 +151,9 @@ export const capiStatusEnum = pgEnum("capi_status", [
   "sent",
   "failed",
 ]);
+
+export const consentStatusEnum = pgEnum("consent_status", [
+  "granted",
+  "legacy_unverified",
+  "revoked",
+]);

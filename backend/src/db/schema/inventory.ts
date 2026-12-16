@@ -1,17 +1,19 @@
 import {
+  bigint,
   boolean,
+  check,
   doublePrecision,
   index,
   integer,
-  numeric,
+  jsonb,
   pgTable,
   text,
   timestamp,
   uniqueIndex,
   uuid,
-  jsonb,
 } from "drizzle-orm/pg-core";
-import { organizations } from "./auth.js";
+import { sql } from "drizzle-orm";
+import { organizations, users } from "./auth.js";
 import {
   inventoryStatusEnum,
   projectTypeEnum,
@@ -35,7 +37,7 @@ export const projects = pgTable(
     reraDeclaration: text("rera_declaration"),
     brochureUrl: text("brochure_url"),
     description: text("description"),
-    startingPriceInr: numeric("starting_price_inr", { precision: 14, scale: 0 }),
+    startingPriceInr: bigint("starting_price_inr", { mode: "number" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
@@ -84,10 +86,13 @@ export const plots = pgTable(
     plotNumber: text("plot_number").notNull(),
     areaSqft: doublePrecision("area_sqft").notNull(),
     facing: text("facing").notNull(),
-    pricePerSqft: integer("price_per_sqft").notNull(),
-    totalPriceInr: numeric("total_price_inr", { precision: 14, scale: 0 }).notNull(),
+    pricePerSqft: bigint("price_per_sqft", { mode: "number" }).notNull(),
+    totalPriceInr: bigint("total_price_inr", { mode: "number" }).notNull(),
     status: inventoryStatusEnum("status").notNull().default("available"),
     holdLeadId: uuid("hold_lead_id"),
+    heldByUserId: text("held_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     holdExpiresAt: timestamp("hold_expires_at", { withTimezone: true }),
     boardRow: integer("board_row").notNull().default(0),
     boardCol: integer("board_col").notNull().default(0),
@@ -119,10 +124,13 @@ export const parcels = pgTable(
     surveyNumber: text("survey_number").notNull(),
     areaSqft: doublePrecision("area_sqft").notNull(),
     displayUnit: text("display_unit").notNull().default("acre"),
-    pricePerSqft: integer("price_per_sqft").notNull(),
-    totalPriceInr: numeric("total_price_inr", { precision: 14, scale: 0 }).notNull(),
+    pricePerSqft: bigint("price_per_sqft", { mode: "number" }).notNull(),
+    totalPriceInr: bigint("total_price_inr", { mode: "number" }).notNull(),
     status: inventoryStatusEnum("status").notNull().default("available"),
     holdLeadId: uuid("hold_lead_id"),
+    heldByUserId: text("held_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     holdExpiresAt: timestamp("hold_expires_at", { withTimezone: true }),
     waterSource: text("water_source"),
     roadAccess: text("road_access"),
@@ -133,5 +141,46 @@ export const parcels = pgTable(
     index("parcels_org_id_idx").on(table.orgId),
     index("parcels_project_id_idx").on(table.projectId),
     index("parcels_status_idx").on(table.status),
+  ],
+);
+
+export const inventoryHolds = pgTable(
+  "inventory_holds",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    assetType: text("asset_type").notNull(), // "plot" | "parcel"
+    plotId: uuid("plot_id").references(() => plots.id, { onDelete: "cascade" }),
+    parcelId: uuid("parcel_id").references(() => parcels.id, {
+      onDelete: "cascade",
+    }),
+    leadId: uuid("lead_id").notNull(),
+    heldByUserId: text("held_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    releasedAt: timestamp("released_at", { withTimezone: true }),
+    releaseReason: text("release_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("inventory_holds_org_id_idx").on(table.orgId),
+    index("inventory_holds_user_active_idx").on(
+      table.heldByUserId,
+      table.releasedAt,
+    ),
+    index("inventory_holds_lead_idx").on(table.leadId),
+    check(
+      "inventory_holds_single_asset_chk",
+      sql`(${table.assetType} = 'plot' AND ${table.plotId} IS NOT NULL AND ${table.parcelId} IS NULL) OR (${table.assetType} = 'parcel' AND ${table.parcelId} IS NOT NULL AND ${table.plotId} IS NULL)`,
+    ),
+    uniqueIndex("inventory_holds_active_plot_uidx")
+      .on(table.plotId)
+      .where(sql`${table.releasedAt} IS NULL AND ${table.plotId} IS NOT NULL`),
+    uniqueIndex("inventory_holds_active_parcel_uidx")
+      .on(table.parcelId)
+      .where(sql`${table.releasedAt} IS NULL AND ${table.parcelId} IS NOT NULL`),
   ],
 );

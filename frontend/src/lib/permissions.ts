@@ -29,10 +29,13 @@ export function canAccessRoute(role: UserRole, pathname: string): boolean {
   ) {
     return true;
   }
+  if (path === "/inventory") {
+    return true;
+  }
   if (
     path.startsWith("/leads") ||
     path.startsWith("/pipeline") ||
-    path.startsWith("/inventory") ||
+    path.startsWith("/inventory/") ||
     path.startsWith("/visits")
   ) {
     return role !== "marketing";

@@ -248,8 +248,10 @@ export async function confirmCsvImportService(
           leadId: lead!.id,
           source: "import",
           channel: "csv_import",
+          status: "legacy_unverified",
           noticeVersion: "v1.0-2026",
-          noticeText: "Consent attested during CSV import by CRM administrator.",
+          noticeText:
+            "Imported via CSV without verified buyer opt-in (legacy_unverified). Marketing sends restricted.",
         });
 
         await tx.insert(leadEvents).values({
@@ -314,6 +316,12 @@ export async function confirmCsvImportService(
   };
 }
 
+export const MAX_EXPORT_ROWS = 5_000;
+
+/**
+ * Exports filtered leads as formula-safe CSV for Owner/Admin.
+ * Capped explicitly at 5,000 rows per export to prevent bulk PII scraping.
+ */
 export async function exportLeadsCsvService(
   user: AuthUserContext,
   ipAddress: string | null,
@@ -336,10 +344,10 @@ export async function exportLeadsCsvService(
 ) {
   const orgId = assertCanExportCsv(user);
 
-  const { rows } = await findLeadsPaginated({
+  const { total, rows } = await findLeadsPaginated({
     orgId,
     page: 1,
-    pageSize: 10_000,
+    pageSize: MAX_EXPORT_ROWS,
     q: body.filters.q,
     stage: body.filters.stage,
     source: body.filters.source,
@@ -353,6 +361,13 @@ export async function exportLeadsCsvService(
     sortBy: "createdAt",
     sortDir: "desc",
   });
+
+  if (total > MAX_EXPORT_ROWS) {
+    throw new AuthorizationError(
+      `CSV export is capped at ${MAX_EXPORT_ROWS.toLocaleString("en-IN")} rows (${total.toLocaleString("en-IN")} matched). Narrow your filters and try again.`,
+      400,
+    );
+  }
 
   const serializationRole = body.includeUnmasked ? "owner_admin" : "agent";
   const serialized = rows.map((row) =>

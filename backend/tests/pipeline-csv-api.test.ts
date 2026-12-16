@@ -323,6 +323,14 @@ describe("M2b Pipeline Kanban & CSV Import/Export API", () => {
     if (importedLead) {
       createdLeadIds.push(importedLead.id);
       createdContactIds.push(importedLead.contactId);
+
+      const importedDetail = await app.inject({
+        method: "GET",
+        url: `/api/leads/${importedLead.id}`,
+        headers: { cookie: manager.cookie },
+      });
+      expect(importedDetail.statusCode).toBe(200);
+      expect(importedDetail.json().consent.status).toBe("legacy_unverified");
     }
 
     // Verify "import" audit log written

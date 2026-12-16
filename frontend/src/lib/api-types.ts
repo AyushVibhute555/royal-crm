@@ -794,7 +794,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Export filtered leads CSV (Owner/Admin only, audited & formula-safe) */
+        /** Export filtered leads CSV (Owner/Admin only, audited, formula-safe, 5,000-row cap) */
         post: {
             parameters: {
                 query?: never;
@@ -1128,6 +1128,20 @@ export interface paths {
                                 areaSqft: number;
                                 status: string;
                             }[];
+                            heldUnits: {
+                                holdId: string;
+                                /** @enum {string} */
+                                assetType: "plot" | "parcel";
+                                assetId: string;
+                                unitCode: string;
+                                projectId: string;
+                                projectName: string;
+                                areaSqft: number;
+                                totalPriceInr: number;
+                                expiresAt: string;
+                                canReleaseHold: boolean;
+                            }[];
+                            serverNow: string;
                             tasks: {
                                 id: string;
                                 leadId: string;
@@ -1165,6 +1179,13 @@ export interface paths {
                             duplicatesCount: number;
                             /** @default null */
                             restrictedDuplicateWarning: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "granted" | "legacy_unverified" | "revoked" | "missing";
+                                channel: string | null;
+                                noticeText: string | null;
+                                consentedAt: string | null;
+                            };
                             revealQuota: {
                                 usedToday: number;
                                 dailyLimit: number;
@@ -1282,6 +1303,20 @@ export interface paths {
                                 areaSqft: number;
                                 status: string;
                             }[];
+                            heldUnits: {
+                                holdId: string;
+                                /** @enum {string} */
+                                assetType: "plot" | "parcel";
+                                assetId: string;
+                                unitCode: string;
+                                projectId: string;
+                                projectName: string;
+                                areaSqft: number;
+                                totalPriceInr: number;
+                                expiresAt: string;
+                                canReleaseHold: boolean;
+                            }[];
+                            serverNow: string;
                             tasks: {
                                 id: string;
                                 leadId: string;
@@ -1319,6 +1354,13 @@ export interface paths {
                             duplicatesCount: number;
                             /** @default null */
                             restrictedDuplicateWarning: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "granted" | "legacy_unverified" | "revoked" | "missing";
+                                channel: string | null;
+                                noticeText: string | null;
+                                consentedAt: string | null;
+                            };
                             revealQuota: {
                                 usedToday: number;
                                 dailyLimit: number;
@@ -1825,6 +1867,20 @@ export interface paths {
                                 areaSqft: number;
                                 status: string;
                             }[];
+                            heldUnits: {
+                                holdId: string;
+                                /** @enum {string} */
+                                assetType: "plot" | "parcel";
+                                assetId: string;
+                                unitCode: string;
+                                projectId: string;
+                                projectName: string;
+                                areaSqft: number;
+                                totalPriceInr: number;
+                                expiresAt: string;
+                                canReleaseHold: boolean;
+                            }[];
+                            serverNow: string;
                             tasks: {
                                 id: string;
                                 leadId: string;
@@ -1862,11 +1918,598 @@ export interface paths {
                             duplicatesCount: number;
                             /** @default null */
                             restrictedDuplicateWarning: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "granted" | "legacy_unverified" | "revoked" | "missing";
+                                channel: string | null;
+                                noticeText: string | null;
+                                consentedAt: string | null;
+                            };
                             revealQuota: {
                                 usedToday: number;
                                 dailyLimit: number;
                                 remainingToday: number;
                             };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventory/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List projects with status counts, sales progress, RERA, and starting prices */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            role: "owner_admin" | "manager" | "agent" | "marketing";
+                            serverNow: string;
+                            items: {
+                                id: string;
+                                name: string;
+                                slug: string;
+                                city: string;
+                                locality: string;
+                                /** @enum {string} */
+                                projectType: "plotted_layout" | "farm_land";
+                                /** @enum {string} */
+                                reraStatus: "registered" | "not_applicable";
+                                reraNumber: string | null;
+                                reraDeclaration: string | null;
+                                description: string | null;
+                                startingPriceInr: number | null;
+                                counts: {
+                                    total: number;
+                                    available: number;
+                                    hold: number;
+                                    booked: number;
+                                    sold: number;
+                                    salesProgressPct: number;
+                                };
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventory/projects/{projectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project detail with plot board and farm parcels (role-scoped) */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "available" | "hold" | "booked" | "sold";
+                    facing?: string;
+                    minSqft?: number;
+                    maxSqft?: number;
+                    minPriceInr?: number;
+                    maxPriceInr?: number;
+                    q?: string;
+                };
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            role: "owner_admin" | "manager" | "agent" | "marketing";
+                            serverNow: string;
+                            restrictedForRole: boolean;
+                            project: {
+                                id: string;
+                                name: string;
+                                slug: string;
+                                city: string;
+                                locality: string;
+                                /** @enum {string} */
+                                projectType: "plotted_layout" | "farm_land";
+                                /** @enum {string} */
+                                reraStatus: "registered" | "not_applicable";
+                                reraNumber: string | null;
+                                reraDeclaration: string | null;
+                                description: string | null;
+                                startingPriceInr: number | null;
+                                counts: {
+                                    total: number;
+                                    available: number;
+                                    hold: number;
+                                    booked: number;
+                                    sold: number;
+                                    salesProgressPct: number;
+                                };
+                            };
+                            layout: {
+                                id: string;
+                                name: string;
+                                gridCols: number;
+                                gridRows: number;
+                            } | null;
+                            facings: string[];
+                            plots: {
+                                id: string;
+                                projectId: string;
+                                plotNumber: string;
+                                areaSqft: number;
+                                facing: string;
+                                pricePerSqft: number;
+                                totalPriceInr: number;
+                                /** @enum {string} */
+                                status: "available" | "hold" | "booked" | "sold";
+                                boardRow: number;
+                                boardCol: number;
+                                dimensionsLabel: string | null;
+                                isCorner: boolean;
+                                holdId: string | null;
+                                holdLeadId: string | null;
+                                holdLeadName: string | null;
+                                heldByUserId: string | null;
+                                heldByName: string | null;
+                                holdDisplayLabel: string | null;
+                                holdExpiresAt: string | null;
+                                canReleaseHold: boolean;
+                                canExtendHold: boolean;
+                            }[];
+                            parcels: {
+                                id: string;
+                                projectId: string;
+                                parcelCode: string;
+                                surveyNumber: string;
+                                areaSqft: number;
+                                displayUnit: string;
+                                pricePerSqft: number;
+                                totalPriceInr: number;
+                                /** @enum {string} */
+                                status: "available" | "hold" | "booked" | "sold";
+                                waterSource: string | null;
+                                roadAccess: string | null;
+                                holdId: string | null;
+                                holdLeadId: string | null;
+                                holdLeadName: string | null;
+                                heldByUserId: string | null;
+                                heldByName: string | null;
+                                holdDisplayLabel: string | null;
+                                holdExpiresAt: string | null;
+                                canReleaseHold: boolean;
+                                canExtendHold: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventory/plots/{plotId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plot detail with role-scoped hold visibility */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    plotId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            role: "owner_admin" | "manager" | "agent" | "marketing";
+                            serverNow: string;
+                            project: {
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                reraStatus: "registered" | "not_applicable";
+                                reraNumber: string | null;
+                                reraDeclaration: string | null;
+                            };
+                            plot: {
+                                id: string;
+                                projectId: string;
+                                plotNumber: string;
+                                areaSqft: number;
+                                facing: string;
+                                pricePerSqft: number;
+                                totalPriceInr: number;
+                                /** @enum {string} */
+                                status: "available" | "hold" | "booked" | "sold";
+                                boardRow: number;
+                                boardCol: number;
+                                dimensionsLabel: string | null;
+                                isCorner: boolean;
+                                holdId: string | null;
+                                holdLeadId: string | null;
+                                holdLeadName: string | null;
+                                heldByUserId: string | null;
+                                heldByName: string | null;
+                                holdDisplayLabel: string | null;
+                                holdExpiresAt: string | null;
+                                canReleaseHold: boolean;
+                                canExtendHold: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventory/projects/{projectId}/rera": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update project RERA status and number/declaration (Owner/Admin only, audited) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        reraStatus: "registered" | "not_applicable";
+                        reraNumber?: string | null;
+                        reraDeclaration?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            slug: string;
+                            city: string;
+                            locality: string;
+                            /** @enum {string} */
+                            projectType: "plotted_layout" | "farm_land";
+                            /** @enum {string} */
+                            reraStatus: "registered" | "not_applicable";
+                            reraNumber: string | null;
+                            reraDeclaration: string | null;
+                            description: string | null;
+                            startingPriceInr: number | null;
+                            counts: {
+                                total: number;
+                                available: number;
+                                hold: number;
+                                booked: number;
+                                sold: number;
+                                salesProgressPct: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/inventory/plots/{plotId}/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update plot price per sq ft (Owner/Admin only, refused if booked/sold) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    plotId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        pricePerSqft: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            role: "owner_admin" | "manager" | "agent" | "marketing";
+                            serverNow: string;
+                            project: {
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                reraStatus: "registered" | "not_applicable";
+                                reraNumber: string | null;
+                                reraDeclaration: string | null;
+                            };
+                            plot: {
+                                id: string;
+                                projectId: string;
+                                plotNumber: string;
+                                areaSqft: number;
+                                facing: string;
+                                pricePerSqft: number;
+                                totalPriceInr: number;
+                                /** @enum {string} */
+                                status: "available" | "hold" | "booked" | "sold";
+                                boardRow: number;
+                                boardCol: number;
+                                dimensionsLabel: string | null;
+                                isCorner: boolean;
+                                holdId: string | null;
+                                holdLeadId: string | null;
+                                holdLeadName: string | null;
+                                heldByUserId: string | null;
+                                heldByName: string | null;
+                                holdDisplayLabel: string | null;
+                                holdExpiresAt: string | null;
+                                canReleaseHold: boolean;
+                                canExtendHold: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/inventory/holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Place an inventory hold (48h default, row lock + advisory lock) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        assetType: "plot" | "parcel";
+                        /** Format: uuid */
+                        assetId: string;
+                        /** Format: uuid */
+                        leadId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            holdId: string;
+                            /** @enum {string} */
+                            assetType: "plot" | "parcel";
+                            assetId: string;
+                            /** @enum {string} */
+                            status: "available" | "hold" | "booked" | "sold";
+                            expiresAt: string | null;
+                            serverNow: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventory/holds/{holdId}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release an active inventory hold */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    holdId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            holdId: string;
+                            /** @enum {string} */
+                            assetType: "plot" | "parcel";
+                            assetId: string;
+                            /** @enum {string} */
+                            status: "available" | "hold" | "booked" | "sold";
+                            expiresAt: string | null;
+                            serverNow: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventory/holds/{holdId}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Extend an active hold up to 7-day (168h) total cap (Owner/Manager only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    holdId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @default 48 */
+                        hours?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            holdId: string;
+                            /** @enum {string} */
+                            assetType: "plot" | "parcel";
+                            assetId: string;
+                            /** @enum {string} */
+                            status: "available" | "hold" | "booked" | "sold";
+                            expiresAt: string | null;
+                            serverNow: string;
                         };
                     };
                 };

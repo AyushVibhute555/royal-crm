@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
   Clock,
+  Lock,
   MapPin,
   MessageSquare,
   Plus,
   Trash2,
 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { NativeSelect, Textarea } from "@/components/ui/textarea";
 import type { LeadDetailResponse } from "@/lib/api-client";
 import { formatIndianCompact } from "@/lib/format";
+import { useHoldCountdown } from "@/lib/units";
 import {
   BUYER_TYPES,
   PREFERRED_LANGUAGES,
@@ -24,11 +28,44 @@ import {
   formatSourceLabel,
 } from "./constants";
 import {
+  leadsKeys,
   useAddNoteMutation,
   useCreateTaskMutation,
   useDeleteTaskMutation,
   useUpdateTaskMutation,
 } from "./queries";
+
+function HeldUnitRow({
+  unit,
+  serverNow,
+  onExpired,
+}: {
+  unit: LeadDetailResponse["heldUnits"][number];
+  serverNow: string;
+  onExpired: () => void;
+}) {
+  const countdown = useHoldCountdown(unit.expiresAt, serverNow, onExpired);
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-warning/30 bg-warning/5 px-2.5 py-2">
+      <div>
+        <Link
+          href={`/inventory/${unit.projectId}`}
+          className="font-semibold text-foreground hover:text-primary hover:underline"
+        >
+          {unit.assetType === "plot" ? "Plot" : "Parcel"} {unit.unitCode}
+        </Link>
+        <div className="text-[11px] text-muted-foreground">
+          {unit.projectName} • {Math.round(unit.areaSqft)} sq ft •{" "}
+          {formatIndianCompact(unit.totalPriceInr)}
+        </div>
+      </div>
+      <Badge variant="warning" className="font-mono text-[11px]">
+        <Clock className="h-3 w-3" />
+        {countdown.formatted}
+      </Badge>
+    </div>
+  );
+}
 
 interface LeadDetailTabsProps {
   detail: LeadDetailResponse;
@@ -46,6 +83,7 @@ function formatDateTimeIN(iso: string): string {
 
 export function LeadDetailTabs({ detail }: LeadDetailTabsProps) {
   const { lead } = detail;
+  const qc = useQueryClient();
 
   const [noteText, setNoteText] = useState("");
   const [taskTitle, setTaskTitle] = useState("");
@@ -191,23 +229,86 @@ export function LeadDetailTabs({ detail }: LeadDetailTabsProps) {
           </div>
         </div>
 
-        <div className="rounded-md border border-border bg-card p-3 text-xs">
-          <div className="mb-2 font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">
-            Interested plots ({detail.interestedPlots.length})
+        <div className="rounded-md border border-border bg-card p-3 text-xs space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">
+              Consent &amp; Opt-in Status
+            </span>
+            <Badge
+              variant={
+                detail.consent.status === "granted"
+                  ? "success"
+                  : detail.consent.status === "legacy_unverified"
+                    ? "warning"
+                    : "destructive"
+              }
+            >
+              {detail.consent.status === "granted"
+                ? "Granted"
+                : detail.consent.status === "legacy_unverified"
+                  ? "Legacy unverified (marketing restricted)"
+                  : detail.consent.status === "revoked"
+                    ? "Revoked"
+                    : "Missing"}
+            </Badge>
           </div>
-          {detail.interestedPlots.length === 0 ? (
+          {detail.consent.noticeText && (
             <p className="text-muted-foreground">
-              No plots shortlisted yet. Shortlisting links inventory in M4.
+              {detail.consent.noticeText}
             </p>
-          ) : (
+          )}
+        </div>
+
+        <div className="rounded-md border border-border bg-card p-3 text-xs space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-muted-foreground uppercase tracking-wide text-[11px]">
+              Plots ({detail.heldUnits.length} active holds,{" "}
+              {detail.interestedPlots.length} shortlisted)
+            </span>
+            <Link
+              href={
+                lead.projectId
+                  ? `/inventory/${lead.projectId}`
+                  : "/inventory"
+              }
+              className="inline-flex items-center gap-1 rounded border border-border px-2 py-1 text-[11px] font-medium text-foreground hover:bg-muted"
+            >
+              <Lock className="h-3 w-3" />
+              Hold a plot
+            </Link>
+          </div>
+
+          {detail.heldUnits.length > 0 ? (
+            <div className="space-y-1.5">
+              {detail.heldUnits.map((unit) => (
+                <HeldUnitRow
+                  key={unit.holdId}
+                  unit={unit}
+                  serverNow={detail.serverNow}
+                  onExpired={() =>
+                    void qc.invalidateQueries({
+                      queryKey: leadsKeys.detail(lead.id),
+                    })
+                  }
+                />
+              ))}
+            </div>
+          ) : null}
+
+          {detail.interestedPlots.length === 0 && detail.heldUnits.length === 0 ? (
+            <p className="text-muted-foreground">
+              No plots held or shortlisted yet. Use Hold a plot to reserve an
+              available unit on the layout board.
+            </p>
+          ) : detail.interestedPlots.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {detail.interestedPlots.map((p) => (
                 <Badge key={p.id} variant="outline">
-                  Plot {p.plotNumber} • {p.areaSqft} sq.ft ({p.status})
+                  Plot {p.plotNumber} • {p.areaSqft} sq ft ({p.status})
                 </Badge>
               ))}
             </div>
-          )}
+          ) : null}
         </div>
       </TabsContent>
 

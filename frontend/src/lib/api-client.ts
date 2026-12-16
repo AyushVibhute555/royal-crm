@@ -47,6 +47,15 @@ export type PipelineResponse =
   paths["/api/pipeline"]["get"]["responses"]["200"]["content"]["application/json"];
 export type PipelineColumnItem = PipelineResponse["columns"][number];
 export type PipelineCardItem = PipelineColumnItem["items"][number];
+export type ProjectsListResponse =
+  paths["/api/inventory/projects"]["get"]["responses"]["200"]["content"]["application/json"];
+export type ProjectSummaryItem = ProjectsListResponse["items"][number];
+export type ProjectDetailResponse =
+  paths["/api/inventory/projects/{projectId}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type PlotItem = ProjectDetailResponse["plots"][number];
+export type ParcelItem = ProjectDetailResponse["parcels"][number];
+export type HoldMutationResponse =
+  paths["/api/inventory/holds"]["post"]["responses"]["201"]["content"]["application/json"];
 
 export type AuditLogsListResponse =
   paths["/api/audit-logs"]["get"]["responses"]["200"]["content"]["application/json"];

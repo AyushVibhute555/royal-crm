@@ -95,8 +95,9 @@ export function CsvExportDialog({
           Export Filtered Leads CSV
         </DialogTitle>
         <DialogDescription>
-          Restricted to Owner / Admin. Every export records the stated reason,
-          applied filters, and row count in the append-only audit log.
+          Restricted to Owner / Admin and capped at 5,000 rows per export.
+          Every export records the stated reason, applied filters, and row count
+          in the append-only audit log.
         </DialogDescription>
 
         <form onSubmit={(e) => void handleExport(e)} className="mt-4 space-y-4">

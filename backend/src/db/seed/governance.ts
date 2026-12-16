@@ -129,19 +129,29 @@ export async function seedGovernanceAndAutomations(
   await db.insert(automationRuns).values(runRows);
 
   const consentRows: (typeof consentRecords.$inferInsert)[] =
-    leadsResult.leadsList.map((lead, idx) => ({
-      id: deterministicUuid(`consent:${idx + 1}`),
-      orgId,
-      contactId: lead.contactId,
-      leadId: lead.id,
-      source: lead.source,
-      channel: lead.source === "whatsapp" ? "whatsapp" : "web_form",
-      noticeVersion: "v1.0-2026",
-      noticeText:
-        "I authorise Royal Infra Realty to contact me via phone, WhatsApp, or SMS regarding plotted projects.",
-      consentedAt: lead.createdAt,
-      createdAt: lead.createdAt,
-    }));
+    leadsResult.leadsList.map((lead, idx) => {
+      const isLegacy =
+        lead.source === "offline" || (idx % 45 === 0 && lead.stage !== "booked");
+      return {
+        id: deterministicUuid(`consent:${idx + 1}`),
+        orgId,
+        contactId: lead.contactId,
+        leadId: lead.id,
+        source: lead.source,
+        channel: isLegacy
+          ? "legacy_upload"
+          : lead.source === "whatsapp"
+            ? "whatsapp"
+            : "web_form",
+        status: isLegacy ? ("legacy_unverified" as const) : ("granted" as const),
+        noticeVersion: "v1.0-2026",
+        noticeText: isLegacy
+          ? "Historical spreadsheet import without verified opt-in (legacy_unverified)."
+          : "I authorise Royal Infra Realty to contact me via phone, WhatsApp, or SMS regarding plotted projects.",
+        consentedAt: lead.createdAt,
+        createdAt: lead.createdAt,
+      };
+    });
   for (let i = 0; i < consentRows.length; i += 200) {
     await db.insert(consentRecords).values(consentRows.slice(i, i + 200));
   }
@@ -213,6 +223,9 @@ export async function seedGovernanceAndAutomations(
     { key: "daily_reveal_limit", value: { limit: 25 } },
     { key: "manager_export_approved", value: { approved: false } },
     { key: "default_area_unit", value: { unit: "sqft" } },
+    { key: "default_hold_hours", value: { hours: 48 } },
+    { key: "max_hold_hours", value: { hours: 168 } },
+    { key: "max_agent_holds", value: { limit: 3 } },
   ];
   for (const entry of settingEntries) {
     await db.insert(settings).values({

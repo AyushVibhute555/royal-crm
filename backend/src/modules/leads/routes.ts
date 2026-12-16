@@ -142,7 +142,8 @@ export async function registerLeadsRoutes(app: FastifyInstance): Promise<void> {
       config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
       schema: {
         tags: ["Leads"],
-        summary: "Export filtered leads CSV (Owner/Admin only, audited & formula-safe)",
+        summary:
+          "Export filtered leads CSV (Owner/Admin only, audited, formula-safe, 5,000-row cap)",
         body: csvExportBodySchema,
       },
     },

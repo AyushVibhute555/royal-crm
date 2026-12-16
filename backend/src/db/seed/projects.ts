@@ -16,7 +16,7 @@ export interface DemoProjectDefinition {
   gridCols: number;
   gridRows: number;
   pricePerSqftRange: [number, number];
-  startingPriceInr: string;
+  startingPriceInr: number;
   description: string;
 }
 
@@ -39,7 +39,7 @@ export const DEMO_PROJECT_DEFINITIONS: readonly DemoProjectDefinition[] = [
     gridCols: 12,
     gridRows: 12,
     pricePerSqftRange: [4200, 4850],
-    startingPriceInr: "5040000",
+    startingPriceInr: 5040000,
     description:
       "Gated plotted residential community 12 minutes from Kempegowda International Airport with underground utilities and landscaped avenues.",
   },
@@ -57,7 +57,7 @@ export const DEMO_PROJECT_DEFINITIONS: readonly DemoProjectDefinition[] = [
     gridCols: 15,
     gridRows: 15,
     pricePerSqftRange: [2850, 3400],
-    startingPriceInr: "3420000",
+    startingPriceInr: 3420000,
     description:
       "Well-connected MUDA-corridor plotted enclave designed for Mysuru families and long-term capital appreciation.",
   },
@@ -75,7 +75,7 @@ export const DEMO_PROJECT_DEFINITIONS: readonly DemoProjectDefinition[] = [
     gridCols: 12,
     gridRows: 8,
     pricePerSqftRange: [1450, 1850],
-    startingPriceInr: "1740000",
+    startingPriceInr: 1740000,
     description:
       "Clear-title residential plots in Gadag with wide concrete roads, parks, and ready water lines.",
   },
@@ -93,7 +93,7 @@ export const DEMO_PROJECT_DEFINITIONS: readonly DemoProjectDefinition[] = [
     gridCols: 6,
     gridRows: 4,
     pricePerSqftRange: [185, 250],
-    startingPriceInr: "8058600",
+    startingPriceInr: 8058600,
     description:
       "Managed agricultural and weekend farmhouse parcels (1 to 5 acres) with drip irrigation, fencing, and solar perimeter lighting.",
   },
@@ -102,7 +102,11 @@ export const DEMO_PROJECT_DEFINITIONS: readonly DemoProjectDefinition[] = [
 export interface SeededProjectsResult {
   projectsByKey: Map<string, { id: string; def: DemoProjectDefinition }>;
   plotIdsByProject: Map<string, string[]>;
+  availablePlotIdsByProject: Map<string, string[]>;
   parcelIdsByProject: Map<string, string[]>;
+  availableParcelIdsByProject: Map<string, string[]>;
+  totalPlots: number;
+  totalParcels: number;
 }
 
 const PLOT_DIMENSIONS = [
@@ -124,7 +128,11 @@ export async function seedProjects(
     { id: string; def: DemoProjectDefinition }
   >();
   const plotIdsByProject = new Map<string, string[]>();
+  const availablePlotIdsByProject = new Map<string, string[]>();
   const parcelIdsByProject = new Map<string, string[]>();
+  const availableParcelIdsByProject = new Map<string, string[]>();
+  let totalPlots = 0;
+  let totalParcels = 0;
 
   for (const def of DEMO_PROJECT_DEFINITIONS) {
     const projectId = deterministicUuid(`project:${def.key}`);
@@ -160,6 +168,7 @@ export async function seedProjects(
 
       const plotRows: (typeof plots.$inferInsert)[] = [];
       const plotIds: string[] = [];
+      const availablePlotIds: string[] = [];
 
       for (let i = 0; i < def.unitCount; i += 1) {
         const plotId = deterministicUuid(`plot:${def.key}:${i + 1}`);
@@ -173,6 +182,9 @@ export async function seedProjects(
         const status: "available" | "sold" = roll < 0.22 ? "sold" : "available";
 
         plotIds.push(plotId);
+        if (status === "available") {
+          availablePlotIds.push(plotId);
+        }
         plotRows.push({
           id: plotId,
           orgId,
@@ -182,7 +194,7 @@ export async function seedProjects(
           areaSqft: dim.sqft,
           facing,
           pricePerSqft: rate,
-          totalPriceInr: String(total),
+          totalPriceInr: total,
           status,
           boardRow: Math.floor(i / def.gridCols),
           boardCol: i % def.gridCols,
@@ -192,10 +204,13 @@ export async function seedProjects(
       }
 
       await db.insert(plots).values(plotRows);
+      totalPlots += plotRows.length;
       plotIdsByProject.set(projectId, plotIds);
+      availablePlotIdsByProject.set(projectId, availablePlotIds);
     } else {
       const parcelRows: (typeof parcels.$inferInsert)[] = [];
       const parcelIds: string[] = [];
+      const availableParcelIds: string[] = [];
 
       for (let i = 0; i < def.unitCount; i += 1) {
         const parcelId = deterministicUuid(`parcel:${def.key}:${i + 1}`);
@@ -212,6 +227,9 @@ export async function seedProjects(
         const status: "available" | "sold" = rng.next() < 0.2 ? "sold" : "available";
 
         parcelIds.push(parcelId);
+        if (status === "available") {
+          availableParcelIds.push(parcelId);
+        }
         parcelRows.push({
           id: parcelId,
           orgId,
@@ -221,7 +239,7 @@ export async function seedProjects(
           areaSqft,
           displayUnit: "acre",
           pricePerSqft: rate,
-          totalPriceInr: String(total),
+          totalPriceInr: total,
           status,
           waterSource: i % 2 === 0 ? "Borewell + Drip Grid" : "Shared Reservoir + Drip",
           roadAccess: "30 ft Tarred Estate Road",
@@ -229,9 +247,19 @@ export async function seedProjects(
       }
 
       await db.insert(parcels).values(parcelRows);
+      totalParcels += parcelRows.length;
       parcelIdsByProject.set(projectId, parcelIds);
+      availableParcelIdsByProject.set(projectId, availableParcelIds);
     }
   }
 
-  return { projectsByKey, plotIdsByProject, parcelIdsByProject };
+  return {
+    projectsByKey,
+    plotIdsByProject,
+    availablePlotIdsByProject,
+    parcelIdsByProject,
+    availableParcelIdsByProject,
+    totalPlots,
+    totalParcels,
+  };
 }

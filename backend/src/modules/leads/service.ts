@@ -4,6 +4,7 @@ import {
   type AuthUserContext,
 } from "../../middleware/authz.js";
 import { recordAuditLog } from "../audit/service.js";
+import { releaseExpiredHolds } from "../inventory/holds.service.js";
 import { findDuplicateCandidates } from "./dedupe.js";
 import { maskEmail, maskPhone } from "./masking.js";
 import {
@@ -290,6 +291,8 @@ export async function getLeadDetailService(
     user,
     leadId,
   );
+  await releaseExpiredHolds(orgId);
+  const refreshed = (await findLeadDetailById(leadId, orgId)) ?? detail;
 
   if (user.role === "agent") {
     await recordAuditLog({
@@ -379,8 +382,24 @@ export async function getLeadDetailService(
       fbclid: detail.lead.fbclid,
       gclid: detail.lead.gclid,
     },
-    interestedPlots: detail.interestedPlots,
-    tasks: detail.tasks.map((t) => ({
+    interestedPlots: refreshed.interestedPlots,
+    heldUnits: refreshed.heldUnits.map((h) => ({
+      holdId: h.holdId,
+      assetType: h.assetType,
+      assetId: h.assetId,
+      unitCode: h.unitCode,
+      projectId: h.projectId,
+      projectName: h.projectName,
+      areaSqft: h.areaSqft,
+      totalPriceInr: h.totalPriceInr,
+      expiresAt: h.expiresAt.toISOString(),
+      canReleaseHold:
+        user.role === "owner_admin" ||
+        user.role === "manager" ||
+        h.heldByUserId === user.id,
+    })),
+    serverNow: new Date().toISOString(),
+    tasks: refreshed.tasks.map((t) => ({
       ...t,
       dueAt: t.dueAt.toISOString(),
       completedAt: t.completedAt ? t.completedAt.toISOString() : null,
@@ -392,6 +411,19 @@ export async function getLeadDetailService(
     restrictedDuplicateWarning: hasHiddenDuplicates
       ? "Possible duplicate exists, ask a manager"
       : null,
+    consent: detail.consent
+      ? {
+          status: detail.consent.status,
+          channel: detail.consent.channel,
+          noticeText: detail.consent.noticeText,
+          consentedAt: detail.consent.consentedAt.toISOString(),
+        }
+      : {
+          status: "missing" as const,
+          channel: null,
+          noticeText: null,
+          consentedAt: null,
+        },
     revealQuota,
   };
 }

@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./auth.js";
 import { contacts, leads } from "./crm.js";
-import { capiStatusEnum, integrationModeEnum } from "./enums.js";
+import { capiStatusEnum, consentStatusEnum, integrationModeEnum } from "./enums.js";
 
 export const notifications = pgTable(
   "notifications",
@@ -78,6 +78,7 @@ export const consentRecords = pgTable(
     }),
     source: text("source").notNull(),
     channel: text("channel").notNull(),
+    status: consentStatusEnum("status").notNull().default("granted"),
     noticeVersion: text("notice_version").notNull(),
     noticeText: text("notice_text").notNull(),
     consentedAt: timestamp("consented_at", { withTimezone: true })

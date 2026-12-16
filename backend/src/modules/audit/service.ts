@@ -14,7 +14,13 @@ export type AuditAction =
   | "deletion_request"
   | "session_revoke"
   | "lead_merged"
-  | "import";
+  | "import"
+  | "hold_created"
+  | "hold_released"
+  | "hold_extended"
+  | "hold_expired"
+  | "inventory_price_updated"
+  | "project_rera_updated";
 
 export interface RecordAuditLogInput {
   orgId: string;

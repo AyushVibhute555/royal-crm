@@ -4,6 +4,7 @@ import {
   bookings,
   contactIdentities,
   contacts,
+  inventoryHolds,
   leadEvents,
   leads,
   parcels,
@@ -32,6 +33,7 @@ export interface SeededLeadSummary {
 export interface SeededLeadsResult {
   leadsList: SeededLeadSummary[];
   bookedCount: number;
+  activeHoldsCount: number;
 }
 
 export async function seedLeadsAndBookings(
@@ -56,11 +58,21 @@ export async function seedLeadsAndBookings(
   const leadsList: SeededLeadSummary[] = [];
 
   const bookedPlotIds: string[] = [];
-  const heldPlotIds: { plotId: string; leadId: string; expiresAt: Date }[] = [];
+  const bookedParcelIds: string[] = [];
+  const heldPlotIds: {
+    plotId: string;
+    leadId: string;
+    ownerId: string;
+    expiresAt: Date;
+  }[] = [];
 
   const allAvailablePlotsByProj = new Map<string, string[]>();
-  for (const [projId, ids] of projectsResult.plotIdsByProject.entries()) {
+  for (const [projId, ids] of projectsResult.availablePlotIdsByProject.entries()) {
     allAvailablePlotsByProj.set(projId, [...ids]);
+  }
+  const availableParcelsByProj = new Map<string, string[]>();
+  for (const [projId, ids] of projectsResult.availableParcelIdsByProject.entries()) {
+    availableParcelsByProj.set(projId, [...ids]);
   }
 
   let bookedCount = 0;
@@ -318,14 +330,16 @@ export async function seedLeadsAndBookings(
       const agreedPrice =
         project.def.projectType === "farm_land" ? 9500000 : 5400000;
       const tokenAmount = 200000;
-      const parcelIds = projectsResult.parcelIdsByProject.get(project.id);
+      const parcelIds = availableParcelsByProj.get(project.id);
       const parcelId =
         !chosenPlotId && parcelIds && parcelIds.length > 0
-          ? parcelIds[i % parcelIds.length]
+          ? parcelIds.pop() ?? null
           : null;
 
       if (chosenPlotId) {
         bookedPlotIds.push(chosenPlotId);
+      } else if (parcelId) {
+        bookedParcelIds.push(parcelId);
       }
 
       bookingRows.push({
@@ -380,10 +394,13 @@ export async function seedLeadsAndBookings(
         },
       );
     } else if (chosenPlotId) {
+      // Preserve RNG progression; keep seeded holds active for 14 days for demos.
+      rng.int(6, 44);
       heldPlotIds.push({
         plotId: chosenPlotId,
         leadId,
-        expiresAt: new Date(SEED_ANCHOR.getTime() + rng.int(6, 44) * HOUR_MS),
+        ownerId,
+        expiresAt: new Date(SEED_ANCHOR.getTime() + 14 * DAY_MS),
       });
     }
   }
@@ -409,30 +426,70 @@ export async function seedLeadsAndBookings(
       .set({ status: "booked" })
       .where(inArray(plots.id, bookedPlotIds));
   }
+  if (bookedParcelIds.length > 0) {
+    await db
+      .update(parcels)
+      .set({ status: "booked" })
+      .where(inArray(parcels.id, bookedParcelIds));
+  }
+
+  const holdInsertRows: (typeof inventoryHolds.$inferInsert)[] = [];
   for (const held of heldPlotIds) {
     await db
       .update(plots)
       .set({
         status: "hold",
         holdLeadId: held.leadId,
+        heldByUserId: held.ownerId,
         holdExpiresAt: held.expiresAt,
       })
       .where(eq(plots.id, held.plotId));
+    holdInsertRows.push({
+      id: deterministicUuid(`hold:plot:${held.plotId}`),
+      orgId,
+      assetType: "plot",
+      plotId: held.plotId,
+      parcelId: null,
+      leadId: held.leadId,
+      heldByUserId: held.ownerId,
+      expiresAt: held.expiresAt,
+    });
   }
 
-  // Ensure at least one Gundlupet farm parcel is on hold for demo visibility
+  // Ensure at least one Gundlupet farm parcel is on hold for 14 days
   const farmProj = projectsResult.projectsByKey.get("royal-farms");
-  const farmParcels = farmProj ? projectsResult.parcelIdsByProject.get(farmProj.id) : undefined;
-  if (farmParcels && farmParcels[0] && leadsList[19]) {
+  const farmParcels = farmProj ? availableParcelsByProj.get(farmProj.id) : undefined;
+  const farmHoldParcelId = farmParcels?.pop();
+  if (farmHoldParcelId && leadsList[19]) {
+    const farmHoldExpiresAt = new Date(SEED_ANCHOR.getTime() + 14 * DAY_MS);
     await db
       .update(parcels)
       .set({
         status: "hold",
         holdLeadId: leadsList[19].id,
-        holdExpiresAt: new Date(SEED_ANCHOR.getTime() + 30 * HOUR_MS),
+        heldByUserId: leadsList[19].ownerId,
+        holdExpiresAt: farmHoldExpiresAt,
       })
-      .where(eq(parcels.id, farmParcels[0]));
+      .where(eq(parcels.id, farmHoldParcelId));
+    holdInsertRows.push({
+      id: deterministicUuid(`hold:parcel:${farmHoldParcelId}`),
+      orgId,
+      assetType: "parcel",
+      plotId: null,
+      parcelId: farmHoldParcelId,
+      leadId: leadsList[19].id,
+      heldByUserId: leadsList[19].ownerId,
+      expiresAt: farmHoldExpiresAt,
+    });
   }
 
-  return { leadsList, bookedCount };
+  if (holdInsertRows.length > 0) {
+    await db.insert(inventoryHolds).values(holdInsertRows);
+  }
+
+  return {
+    leadsList,
+    bookedCount,
+    activeHoldsCount: holdInsertRows.length,
+  };
 }
