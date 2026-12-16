@@ -26,6 +26,7 @@ import {
   payments,
   plots,
   projects,
+  savedViews,
   scheduledJobs,
   settings,
   siteVisits,
@@ -89,6 +90,7 @@ async function clearOrgDemoDomainData(orgId: string) {
   await db.delete(layouts).where(eq(layouts.orgId, orgId));
   await db.delete(projects).where(eq(projects.orgId, orgId));
   await db.delete(settings).where(eq(settings.orgId, orgId));
+  await db.delete(savedViews).where(eq(savedViews.orgId, orgId));
   await db.delete(integrationStatus).where(eq(integrationStatus.orgId, orgId));
 }
 

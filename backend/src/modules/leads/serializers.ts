@@ -1,4 +1,5 @@
 import { maskEmail, maskPhone } from "./masking.js";
+import { SCORE_METHODOLOGY_LABEL } from "./scoring.js";
 import { getRolePermissions, type UserRole } from "../../middleware/authz.js";
 
 export interface RawContactRecord {
@@ -35,8 +36,19 @@ export interface RawLeadRecord {
   buyerType: string;
   score: number;
   scoreBand: string;
+  scoreReasons?: string[];
+  budgetMinInr?: string | null;
+  budgetMaxInr?: string | null;
+  tags?: string[];
+  lostReason?: string | null;
+  lostNote?: string | null;
   ownerId: string | null;
+  ownerName?: string | null;
   projectId: string | null;
+  projectName?: string | null;
+  campaignId?: string | null;
+  campaignName?: string | null;
+  lastActivityAt?: Date;
   createdAt: Date;
   contact: RawContactRecord;
 }
@@ -52,8 +64,20 @@ export interface SerializedLead {
   buyerType: string;
   score: number;
   scoreBand: string;
+  scoreReasons: string[];
+  scoreLabel: string;
+  budgetMinInr: number | null;
+  budgetMaxInr: number | null;
+  tags: string[];
+  lostReason: string | null;
+  lostNote: string | null;
   ownerId: string | null;
+  ownerName: string | null;
   projectId: string | null;
+  projectName: string | null;
+  campaignId: string | null;
+  campaignName: string | null;
+  lastActivityAt: string;
   createdAt: string;
   contact: SerializedContact;
 }
@@ -130,8 +154,20 @@ export function serializeLeadForRole(
     buyerType: lead.buyerType,
     score: lead.score,
     scoreBand: lead.scoreBand,
+    scoreReasons: lead.scoreReasons ?? [],
+    scoreLabel: SCORE_METHODOLOGY_LABEL,
+    budgetMinInr: lead.budgetMinInr ? Number(lead.budgetMinInr) : null,
+    budgetMaxInr: lead.budgetMaxInr ? Number(lead.budgetMaxInr) : null,
+    tags: lead.tags ?? [],
+    lostReason: lead.lostReason ?? null,
+    lostNote: lead.lostNote ?? null,
     ownerId: lead.ownerId,
+    ownerName: lead.ownerName ?? null,
     projectId: lead.projectId,
+    projectName: lead.projectName ?? null,
+    campaignId: lead.campaignId ?? null,
+    campaignName: lead.campaignName ?? null,
+    lastActivityAt: (lead.lastActivityAt ?? lead.createdAt).toISOString(),
     createdAt: lead.createdAt.toISOString(),
     contact: serializeContactForRole(lead.contact, role, options),
   };

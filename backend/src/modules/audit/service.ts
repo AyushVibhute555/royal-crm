@@ -12,7 +12,8 @@ export type AuditAction =
   | "role_change"
   | "setting_change"
   | "deletion_request"
-  | "session_revoke";
+  | "session_revoke"
+  | "lead_merged";
 
 export interface RecordAuditLogInput {
   orgId: string;

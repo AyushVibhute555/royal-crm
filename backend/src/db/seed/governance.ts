@@ -6,6 +6,7 @@ import {
   capiEvents,
   consentRecords,
   integrationStatus,
+  savedViews,
   settings,
 } from "../schema/index.js";
 import type { AppEnv } from "../../config/env.js";
@@ -273,4 +274,29 @@ export async function seedGovernanceAndAutomations(
     },
   ];
   await db.insert(integrationStatus).values(integrations);
+
+  await db.insert(savedViews).values([
+    {
+      id: deterministicUuid("view:hot-leads"),
+      orgId,
+      userId: ownerId,
+      entityType: "leads",
+      name: "Hot Priority Leads",
+      filtersJson: { stage: "qualified" },
+      columnsJson: ["name", "phone", "project", "stage", "score", "owner", "createdAt"],
+      sortJson: { sortBy: "score", sortDir: "desc" },
+      isShared: true,
+    },
+    {
+      id: deterministicUuid("view:untouched-new"),
+      orgId,
+      userId: ownerId,
+      entityType: "leads",
+      name: "Untouched New Leads",
+      filtersJson: { stage: "new" },
+      columnsJson: ["name", "phone", "source", "locality", "project", "owner", "createdAt"],
+      sortJson: { sortBy: "createdAt", sortDir: "desc" },
+      isShared: true,
+    },
+  ]);
 }

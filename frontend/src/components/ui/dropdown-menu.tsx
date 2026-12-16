@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { DropdownMenu as RadixDropdown } from "radix-ui";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const DropdownMenu = RadixDropdown.Root;
@@ -64,3 +65,26 @@ export const DropdownMenuSeparator = React.forwardRef<
   />
 ));
 DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
+
+export const DropdownMenuCheckboxItem = React.forwardRef<
+  React.ComponentRef<typeof RadixDropdown.CheckboxItem>,
+  React.ComponentPropsWithoutRef<typeof RadixDropdown.CheckboxItem>
+>(({ className, children, checked, ...props }, ref) => (
+  <RadixDropdown.CheckboxItem
+    ref={ref}
+    checked={checked}
+    className={cn(
+      "relative flex cursor-pointer select-none items-center rounded-md py-1.5 pl-7 pr-2.5 text-sm outline-none transition-colors focus:bg-secondary focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      className,
+    )}
+    {...props}
+  >
+    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+      <RadixDropdown.ItemIndicator>
+        <Check className="h-3.5 w-3.5" />
+      </RadixDropdown.ItemIndicator>
+    </span>
+    {children}
+  </RadixDropdown.CheckboxItem>
+));
+DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem";

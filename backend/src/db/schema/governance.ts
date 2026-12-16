@@ -161,3 +161,30 @@ export const integrationStatus = pgTable(
     ),
   ],
 );
+
+export const savedViews = pgTable(
+  "saved_views",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    entityType: text("entity_type").notNull().default("leads"),
+    name: text("name").notNull(),
+    filtersJson: jsonb("filters_json").$type<Record<string, unknown>>().notNull(),
+    columnsJson: jsonb("columns_json").$type<string[]>().notNull(),
+    sortJson: jsonb("sort_json")
+      .$type<{ sortBy: string; sortDir: "asc" | "desc" }>()
+      .notNull(),
+    isShared: boolean("is_shared").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("saved_views_org_id_idx").on(table.orgId),
+    index("saved_views_user_entity_idx").on(table.userId, table.entityType),
+  ],
+);

@@ -506,20 +506,173 @@
     },
     "/api/leads": {
       "get": {
-        "summary": "List role-scoped leads with server-side contact masking",
+        "summary": "Paginated, filtered, role-scoped leads with server-side masking",
         "tags": [
           "Leads"
         ],
         "parameters": [
           {
             "schema": {
-              "default": 10,
+              "default": 1,
               "type": "integer",
               "minimum": 1,
-              "maximum": 50
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
             },
             "in": "query",
             "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "contacted",
+                "qualified",
+                "visit_scheduled",
+                "visited",
+                "negotiation",
+                "booked",
+                "lost"
+              ]
+            },
+            "in": "query",
+            "name": "stage",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta",
+                "linkedin",
+                "google",
+                "offline",
+                "event",
+                "landing_page",
+                "whatsapp",
+                "referral"
+              ]
+            },
+            "in": "query",
+            "name": "source",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "campaignId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "ownerId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "locality",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "tag",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "dateFrom",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "dateTo",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "createdAt",
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "lastActivityAt",
+                "score",
+                "fullName",
+                "stage"
+              ]
+            },
+            "in": "query",
+            "name": "sortBy",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "in": "query",
+            "name": "sortDir",
             "required": false
           }
         ],
@@ -546,6 +699,18 @@
                         "all",
                         "owner_only"
                       ]
+                    },
+                    "page": {
+                      "type": "number"
+                    },
+                    "pageSize": {
+                      "type": "number"
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "totalPages": {
+                      "type": "number"
                     },
                     "items": {
                       "type": "array",
@@ -584,12 +749,62 @@
                           "scoreBand": {
                             "type": "string"
                           },
+                          "scoreReasons": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "scoreLabel": {
+                            "type": "string"
+                          },
+                          "budgetMinInr": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "budgetMaxInr": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "lostReason": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "lostNote": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "ownerId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "ownerName": {
                             "nullable": true,
                             "type": "string"
                           },
                           "projectId": {
                             "nullable": true,
+                            "type": "string"
+                          },
+                          "projectName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "campaignId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "campaignName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "lastActivityAt": {
                             "type": "string"
                           },
                           "createdAt": {
@@ -663,8 +878,20 @@
                           "buyerType",
                           "score",
                           "scoreBand",
+                          "scoreReasons",
+                          "scoreLabel",
+                          "budgetMinInr",
+                          "budgetMaxInr",
+                          "tags",
+                          "lostReason",
+                          "lostNote",
                           "ownerId",
+                          "ownerName",
                           "projectId",
+                          "projectName",
+                          "campaignId",
+                          "campaignName",
+                          "lastActivityAt",
                           "createdAt",
                           "contact"
                         ],
@@ -675,7 +902,3368 @@
                   "required": [
                     "role",
                     "scope",
+                    "page",
+                    "pageSize",
+                    "total",
+                    "totalPages",
                     "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a lead or log a re-enquiry if phone/email matches",
+        "tags": [
+          "Leads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "phone": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "email": {
+                    "anyOf": [
+                      {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      }
+                    ]
+                  },
+                  "locality": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "projectId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "source": {
+                    "default": "landing_page",
+                    "type": "string",
+                    "enum": [
+                      "meta",
+                      "linkedin",
+                      "google",
+                      "offline",
+                      "event",
+                      "landing_page",
+                      "whatsapp",
+                      "referral"
+                    ]
+                  },
+                  "preferredLanguage": {
+                    "default": "en",
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "kn",
+                      "hi"
+                    ]
+                  },
+                  "buyerType": {
+                    "default": "end_user",
+                    "type": "string",
+                    "enum": [
+                      "end_user",
+                      "investor",
+                      "nri",
+                      "weekend_home"
+                    ]
+                  },
+                  "budgetMinInr": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "budgetMaxInr": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "ownerId": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 15,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "note": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "fullName"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "fullName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "stage": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "locality": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "preferredLanguage": {
+                          "type": "string"
+                        },
+                        "buyerType": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "scoreBand": {
+                          "type": "string"
+                        },
+                        "scoreReasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "scoreLabel": {
+                          "type": "string"
+                        },
+                        "budgetMinInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "budgetMaxInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "lostReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lostNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastActivityAt": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "fullName": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "phone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "email": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "maskedPhone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "maskedEmail": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "canReveal": {
+                              "type": "boolean"
+                            },
+                            "city": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "locality": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "preferredLanguage": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "fullName",
+                            "phone",
+                            "email",
+                            "maskedPhone",
+                            "maskedEmail",
+                            "canReveal",
+                            "city",
+                            "locality",
+                            "preferredLanguage"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fullName",
+                        "stage",
+                        "status",
+                        "source",
+                        "locality",
+                        "preferredLanguage",
+                        "buyerType",
+                        "score",
+                        "scoreBand",
+                        "scoreReasons",
+                        "scoreLabel",
+                        "budgetMinInr",
+                        "budgetMaxInr",
+                        "tags",
+                        "lostReason",
+                        "lostNote",
+                        "ownerId",
+                        "ownerName",
+                        "projectId",
+                        "projectName",
+                        "campaignId",
+                        "campaignName",
+                        "lastActivityAt",
+                        "createdAt",
+                        "contact"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "deduplicated": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "item",
+                    "deduplicated"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "fullName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "stage": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "locality": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "preferredLanguage": {
+                          "type": "string"
+                        },
+                        "buyerType": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "scoreBand": {
+                          "type": "string"
+                        },
+                        "scoreReasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "scoreLabel": {
+                          "type": "string"
+                        },
+                        "budgetMinInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "budgetMaxInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "lostReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lostNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastActivityAt": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "fullName": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "phone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "email": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "maskedPhone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "maskedEmail": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "canReveal": {
+                              "type": "boolean"
+                            },
+                            "city": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "locality": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "preferredLanguage": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "fullName",
+                            "phone",
+                            "email",
+                            "maskedPhone",
+                            "maskedEmail",
+                            "canReveal",
+                            "city",
+                            "locality",
+                            "preferredLanguage"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fullName",
+                        "stage",
+                        "status",
+                        "source",
+                        "locality",
+                        "preferredLanguage",
+                        "buyerType",
+                        "score",
+                        "scoreBand",
+                        "scoreReasons",
+                        "scoreLabel",
+                        "budgetMinInr",
+                        "budgetMaxInr",
+                        "tags",
+                        "lostReason",
+                        "lostNote",
+                        "ownerId",
+                        "ownerName",
+                        "projectId",
+                        "projectName",
+                        "campaignId",
+                        "campaignName",
+                        "lastActivityAt",
+                        "createdAt",
+                        "contact"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "deduplicated": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "item",
+                    "deduplicated"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/options": {
+      "get": {
+        "summary": "Filter and form options for leads",
+        "tags": [
+          "Leads"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "city"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "campaigns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "channel": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "channel"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "owners": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "role"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "localities": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "projects",
+                    "campaigns",
+                    "owners",
+                    "localities",
+                    "tags"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/views": {
+      "get": {
+        "summary": "List saved lead table views",
+        "tags": [
+          "Leads"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "isShared": {
+                            "type": "boolean"
+                          },
+                          "isOwner": {
+                            "type": "boolean"
+                          },
+                          "filtersJson": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "columnsJson": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "sortJson": {
+                            "type": "object",
+                            "properties": {
+                              "sortBy": {
+                                "type": "string"
+                              },
+                              "sortDir": {
+                                "type": "string",
+                                "enum": [
+                                  "asc",
+                                  "desc"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "sortBy",
+                              "sortDir"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "isShared",
+                          "isOwner",
+                          "filtersJson",
+                          "columnsJson",
+                          "sortJson",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a saved lead view",
+        "tags": [
+          "Leads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  },
+                  "isShared": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "filtersJson": {
+                    "default": {},
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  "columnsJson": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "sortJson": {
+                    "type": "object",
+                    "properties": {
+                      "sortBy": {
+                        "type": "string"
+                      },
+                      "sortDir": {
+                        "type": "string",
+                        "enum": [
+                          "asc",
+                          "desc"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "sortBy",
+                      "sortDir"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "columnsJson",
+                  "sortJson"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "isShared": {
+                      "type": "boolean"
+                    },
+                    "isOwner": {
+                      "type": "boolean"
+                    },
+                    "filtersJson": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    },
+                    "columnsJson": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "sortJson": {
+                      "type": "object",
+                      "properties": {
+                        "sortBy": {
+                          "type": "string"
+                        },
+                        "sortDir": {
+                          "type": "string",
+                          "enum": [
+                            "asc",
+                            "desc"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "sortBy",
+                        "sortDir"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "isShared",
+                    "isOwner",
+                    "filtersJson",
+                    "columnsJson",
+                    "sortJson",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/views/{viewId}": {
+      "delete": {
+        "summary": "Delete a saved lead view",
+        "tags": [
+          "Leads"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "viewId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/bulk": {
+      "post": {
+        "summary": "Bulk assign, change stage, or tag leads",
+        "tags": [
+          "Leads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadIds": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "assign",
+                      "change_stage",
+                      "add_tag"
+                    ]
+                  },
+                  "ownerId": {
+                    "type": "string"
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "contacted",
+                      "qualified",
+                      "visit_scheduled",
+                      "visited",
+                      "negotiation",
+                      "booked",
+                      "lost"
+                    ]
+                  },
+                  "lostReason": {
+                    "type": "string"
+                  },
+                  "lostNote": {
+                    "type": "string"
+                  },
+                  "tag": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "leadIds",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updatedCount": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "updatedCount"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/{id}": {
+      "get": {
+        "summary": "Get lead detail, attribution, tasks, notes, and timeline",
+        "tags": [
+          "Leads"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lead": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "fullName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "stage": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "locality": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "preferredLanguage": {
+                          "type": "string"
+                        },
+                        "buyerType": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "scoreBand": {
+                          "type": "string"
+                        },
+                        "scoreReasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "scoreLabel": {
+                          "type": "string"
+                        },
+                        "budgetMinInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "budgetMaxInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "lostReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lostNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastActivityAt": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "fullName": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "phone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "email": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "maskedPhone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "maskedEmail": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "canReveal": {
+                              "type": "boolean"
+                            },
+                            "city": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "locality": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "preferredLanguage": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "fullName",
+                            "phone",
+                            "email",
+                            "maskedPhone",
+                            "maskedEmail",
+                            "canReveal",
+                            "city",
+                            "locality",
+                            "preferredLanguage"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fullName",
+                        "stage",
+                        "status",
+                        "source",
+                        "locality",
+                        "preferredLanguage",
+                        "buyerType",
+                        "score",
+                        "scoreBand",
+                        "scoreReasons",
+                        "scoreLabel",
+                        "budgetMinInr",
+                        "budgetMaxInr",
+                        "tags",
+                        "lostReason",
+                        "lostNote",
+                        "ownerId",
+                        "ownerName",
+                        "projectId",
+                        "projectName",
+                        "campaignId",
+                        "campaignName",
+                        "lastActivityAt",
+                        "createdAt",
+                        "contact"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "attribution": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string"
+                        },
+                        "campaignName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "adSet": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "creativeName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "landingPageSlug": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmSource": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmMedium": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmCampaign": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmContent": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmTerm": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "fbclid": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "gclid": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "campaignName",
+                        "adSet",
+                        "creativeName",
+                        "landingPageSlug",
+                        "utmSource",
+                        "utmMedium",
+                        "utmCampaign",
+                        "utmContent",
+                        "utmTerm",
+                        "fbclid",
+                        "gclid"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "interestedPlots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "plotNumber": {
+                            "type": "string"
+                          },
+                          "areaSqft": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "plotNumber",
+                          "areaSqft",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "leadId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "taskType": {
+                            "type": "string"
+                          },
+                          "dueAt": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "completed",
+                              "cancelled"
+                            ]
+                          },
+                          "completedAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "assignedToId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "assignedToName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "leadId",
+                          "title",
+                          "description",
+                          "taskType",
+                          "dueAt",
+                          "status",
+                          "completedAt",
+                          "assignedToId",
+                          "assignedToName",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "actorName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "nullable": true,
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventType",
+                          "summary",
+                          "actorName",
+                          "metadata",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "timeline": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "actorName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "nullable": true,
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventType",
+                          "summary",
+                          "actorName",
+                          "metadata",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "duplicatesCount": {
+                      "type": "number"
+                    },
+                    "revealQuota": {
+                      "type": "object",
+                      "properties": {
+                        "usedToday": {
+                          "type": "number"
+                        },
+                        "dailyLimit": {
+                          "type": "number"
+                        },
+                        "remainingToday": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "usedToday",
+                        "dailyLimit",
+                        "remainingToday"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lead",
+                    "attribution",
+                    "interestedPlots",
+                    "tasks",
+                    "notes",
+                    "timeline",
+                    "duplicatesCount",
+                    "revealQuota"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update lead fields, stage (Lost requires reason), owner, or tags",
+        "tags": [
+          "Leads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "phone": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "email": {
+                    "anyOf": [
+                      {
+                        "nullable": true,
+                        "type": "string",
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      }
+                    ]
+                  },
+                  "locality": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "projectId": {
+                    "nullable": true,
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "preferredLanguage": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "kn",
+                      "hi"
+                    ]
+                  },
+                  "buyerType": {
+                    "type": "string",
+                    "enum": [
+                      "end_user",
+                      "investor",
+                      "nri",
+                      "weekend_home"
+                    ]
+                  },
+                  "budgetMinInr": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "budgetMaxInr": {
+                    "nullable": true,
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "new",
+                      "contacted",
+                      "qualified",
+                      "visit_scheduled",
+                      "visited",
+                      "negotiation",
+                      "booked",
+                      "lost"
+                    ]
+                  },
+                  "lostReason": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "lostNote": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "ownerId": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lead": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "fullName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "stage": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "locality": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "preferredLanguage": {
+                          "type": "string"
+                        },
+                        "buyerType": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "scoreBand": {
+                          "type": "string"
+                        },
+                        "scoreReasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "scoreLabel": {
+                          "type": "string"
+                        },
+                        "budgetMinInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "budgetMaxInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "lostReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lostNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastActivityAt": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "fullName": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "phone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "email": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "maskedPhone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "maskedEmail": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "canReveal": {
+                              "type": "boolean"
+                            },
+                            "city": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "locality": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "preferredLanguage": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "fullName",
+                            "phone",
+                            "email",
+                            "maskedPhone",
+                            "maskedEmail",
+                            "canReveal",
+                            "city",
+                            "locality",
+                            "preferredLanguage"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fullName",
+                        "stage",
+                        "status",
+                        "source",
+                        "locality",
+                        "preferredLanguage",
+                        "buyerType",
+                        "score",
+                        "scoreBand",
+                        "scoreReasons",
+                        "scoreLabel",
+                        "budgetMinInr",
+                        "budgetMaxInr",
+                        "tags",
+                        "lostReason",
+                        "lostNote",
+                        "ownerId",
+                        "ownerName",
+                        "projectId",
+                        "projectName",
+                        "campaignId",
+                        "campaignName",
+                        "lastActivityAt",
+                        "createdAt",
+                        "contact"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "attribution": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string"
+                        },
+                        "campaignName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "adSet": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "creativeName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "landingPageSlug": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmSource": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmMedium": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmCampaign": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmContent": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmTerm": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "fbclid": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "gclid": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "campaignName",
+                        "adSet",
+                        "creativeName",
+                        "landingPageSlug",
+                        "utmSource",
+                        "utmMedium",
+                        "utmCampaign",
+                        "utmContent",
+                        "utmTerm",
+                        "fbclid",
+                        "gclid"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "interestedPlots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "plotNumber": {
+                            "type": "string"
+                          },
+                          "areaSqft": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "plotNumber",
+                          "areaSqft",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "leadId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "taskType": {
+                            "type": "string"
+                          },
+                          "dueAt": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "completed",
+                              "cancelled"
+                            ]
+                          },
+                          "completedAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "assignedToId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "assignedToName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "leadId",
+                          "title",
+                          "description",
+                          "taskType",
+                          "dueAt",
+                          "status",
+                          "completedAt",
+                          "assignedToId",
+                          "assignedToName",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "actorName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "nullable": true,
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventType",
+                          "summary",
+                          "actorName",
+                          "metadata",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "timeline": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "actorName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "nullable": true,
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventType",
+                          "summary",
+                          "actorName",
+                          "metadata",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "duplicatesCount": {
+                      "type": "number"
+                    },
+                    "revealQuota": {
+                      "type": "object",
+                      "properties": {
+                        "usedToday": {
+                          "type": "number"
+                        },
+                        "dailyLimit": {
+                          "type": "number"
+                        },
+                        "remainingToday": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "usedToday",
+                        "dailyLimit",
+                        "remainingToday"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lead",
+                    "attribution",
+                    "interestedPlots",
+                    "tasks",
+                    "notes",
+                    "timeline",
+                    "duplicatesCount",
+                    "revealQuota"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/{id}/reveal": {
+      "post": {
+        "summary": "Reveal masked phone/email (logged to audit_logs, 25/day limit)",
+        "tags": [
+          "Leads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 240
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "phone": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "email": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "usedToday": {
+                      "type": "number"
+                    },
+                    "dailyLimit": {
+                      "type": "number"
+                    },
+                    "remainingToday": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "phone",
+                    "email",
+                    "usedToday",
+                    "dailyLimit",
+                    "remainingToday"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/{id}/notes": {
+      "post": {
+        "summary": "Add a note to a lead timeline",
+        "tags": [
+          "Leads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "eventType": {
+                      "type": "string"
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "actorName": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "metadata": {
+                      "nullable": true,
+                      "type": "object",
+                      "additionalProperties": {}
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "eventType",
+                    "summary",
+                    "actorName",
+                    "metadata",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/{id}/tasks": {
+      "get": {
+        "summary": "List tasks for a lead",
+        "tags": [
+          "Leads"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "leadId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "taskType": {
+                            "type": "string"
+                          },
+                          "dueAt": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "completed",
+                              "cancelled"
+                            ]
+                          },
+                          "completedAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "assignedToId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "assignedToName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "leadId",
+                          "title",
+                          "description",
+                          "taskType",
+                          "dueAt",
+                          "status",
+                          "completedAt",
+                          "assignedToId",
+                          "assignedToName",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a task for a lead",
+        "tags": [
+          "Leads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "taskType": {
+                    "default": "follow_up",
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "assignedToId": {
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "dueAt"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "leadId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "taskType": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "completed",
+                        "cancelled"
+                      ]
+                    },
+                    "completedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "assignedToId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "assignedToName": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "leadId",
+                    "title",
+                    "description",
+                    "taskType",
+                    "dueAt",
+                    "status",
+                    "completedAt",
+                    "assignedToId",
+                    "assignedToName",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/{id}/tasks/{taskId}": {
+      "patch": {
+        "summary": "Update or complete a lead task",
+        "tags": [
+          "Leads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "completed",
+                      "cancelled"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "taskId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "leadId": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "taskType": {
+                      "type": "string"
+                    },
+                    "dueAt": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "completed",
+                        "cancelled"
+                      ]
+                    },
+                    "completedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "assignedToId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "assignedToName": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "leadId",
+                    "title",
+                    "description",
+                    "taskType",
+                    "dueAt",
+                    "status",
+                    "completedAt",
+                    "assignedToId",
+                    "assignedToName",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a lead task",
+        "tags": [
+          "Leads"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "taskId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/{id}/duplicates": {
+      "get": {
+        "summary": "Find exact and pg_trgm fuzzy duplicate candidates",
+        "tags": [
+          "Leads"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "leadId": {
+                            "type": "string"
+                          },
+                          "fullName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "maskedPhone": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "phone": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "maskedEmail": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "email": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "locality": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "budgetMinInr": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "budgetMaxInr": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "preferredLanguage": {
+                            "type": "string"
+                          },
+                          "buyerType": {
+                            "type": "string"
+                          },
+                          "ownerId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "stage": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "matchType": {
+                            "type": "string",
+                            "enum": [
+                              "exact_phone",
+                              "exact_email",
+                              "fuzzy_name_locality"
+                            ]
+                          },
+                          "similarityScore": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "leadId",
+                          "fullName",
+                          "maskedPhone",
+                          "phone",
+                          "maskedEmail",
+                          "email",
+                          "locality",
+                          "projectId",
+                          "budgetMinInr",
+                          "budgetMaxInr",
+                          "preferredLanguage",
+                          "buyerType",
+                          "ownerId",
+                          "stage",
+                          "createdAt",
+                          "matchType",
+                          "similarityScore"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/leads/{id}/merge": {
+      "post": {
+        "summary": "Merge a duplicate lead with field choices and combined timeline",
+        "tags": [
+          "Leads"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "duplicateLeadId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "fieldChoices": {
+                    "type": "object",
+                    "properties": {
+                      "fullName": {
+                        "default": "primary",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "duplicate"
+                        ]
+                      },
+                      "phone": {
+                        "default": "primary",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "duplicate"
+                        ]
+                      },
+                      "email": {
+                        "default": "primary",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "duplicate"
+                        ]
+                      },
+                      "locality": {
+                        "default": "primary",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "duplicate"
+                        ]
+                      },
+                      "projectId": {
+                        "default": "primary",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "duplicate"
+                        ]
+                      },
+                      "budget": {
+                        "default": "primary",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "duplicate"
+                        ]
+                      },
+                      "preferredLanguage": {
+                        "default": "primary",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "duplicate"
+                        ]
+                      },
+                      "buyerType": {
+                        "default": "primary",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "duplicate"
+                        ]
+                      },
+                      "ownerId": {
+                        "default": "primary",
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "duplicate"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "duplicateLeadId",
+                  "fieldChoices"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lead": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "fullName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "stage": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "locality": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "preferredLanguage": {
+                          "type": "string"
+                        },
+                        "buyerType": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "scoreBand": {
+                          "type": "string"
+                        },
+                        "scoreReasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "scoreLabel": {
+                          "type": "string"
+                        },
+                        "budgetMinInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "budgetMaxInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "tags": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "lostReason": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lostNote": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "ownerName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "projectName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "campaignName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "lastActivityAt": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "contact": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "fullName": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "phone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "email": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "maskedPhone": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "maskedEmail": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "canReveal": {
+                              "type": "boolean"
+                            },
+                            "city": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "locality": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "preferredLanguage": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "fullName",
+                            "phone",
+                            "email",
+                            "maskedPhone",
+                            "maskedEmail",
+                            "canReveal",
+                            "city",
+                            "locality",
+                            "preferredLanguage"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "fullName",
+                        "stage",
+                        "status",
+                        "source",
+                        "locality",
+                        "preferredLanguage",
+                        "buyerType",
+                        "score",
+                        "scoreBand",
+                        "scoreReasons",
+                        "scoreLabel",
+                        "budgetMinInr",
+                        "budgetMaxInr",
+                        "tags",
+                        "lostReason",
+                        "lostNote",
+                        "ownerId",
+                        "ownerName",
+                        "projectId",
+                        "projectName",
+                        "campaignId",
+                        "campaignName",
+                        "lastActivityAt",
+                        "createdAt",
+                        "contact"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "attribution": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string"
+                        },
+                        "campaignName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "adSet": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "creativeName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "landingPageSlug": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmSource": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmMedium": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmCampaign": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmContent": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "utmTerm": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "fbclid": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "gclid": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "campaignName",
+                        "adSet",
+                        "creativeName",
+                        "landingPageSlug",
+                        "utmSource",
+                        "utmMedium",
+                        "utmCampaign",
+                        "utmContent",
+                        "utmTerm",
+                        "fbclid",
+                        "gclid"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "interestedPlots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "plotNumber": {
+                            "type": "string"
+                          },
+                          "areaSqft": {
+                            "type": "number"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "plotNumber",
+                          "areaSqft",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "leadId": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "taskType": {
+                            "type": "string"
+                          },
+                          "dueAt": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "completed",
+                              "cancelled"
+                            ]
+                          },
+                          "completedAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "assignedToId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "assignedToName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "leadId",
+                          "title",
+                          "description",
+                          "taskType",
+                          "dueAt",
+                          "status",
+                          "completedAt",
+                          "assignedToId",
+                          "assignedToName",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "actorName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "nullable": true,
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventType",
+                          "summary",
+                          "actorName",
+                          "metadata",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "timeline": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "actorName": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "metadata": {
+                            "nullable": true,
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventType",
+                          "summary",
+                          "actorName",
+                          "metadata",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "duplicatesCount": {
+                      "type": "number"
+                    },
+                    "revealQuota": {
+                      "type": "object",
+                      "properties": {
+                        "usedToday": {
+                          "type": "number"
+                        },
+                        "dailyLimit": {
+                          "type": "number"
+                        },
+                        "remainingToday": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "usedToday",
+                        "dailyLimit",
+                        "remainingToday"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "lead",
+                    "attribution",
+                    "interestedPlots",
+                    "tasks",
+                    "notes",
+                    "timeline",
+                    "duplicatesCount",
+                    "revealQuota"
                   ],
                   "additionalProperties": false
                 }

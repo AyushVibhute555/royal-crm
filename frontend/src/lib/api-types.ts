@@ -352,11 +352,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List role-scoped leads with server-side contact masking */
+        /** Paginated, filtered, role-scoped leads with server-side masking */
         get: {
             parameters: {
                 query?: {
+                    page?: number;
+                    pageSize?: number;
                     limit?: number;
+                    q?: string;
+                    stage?: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost";
+                    source?: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral";
+                    campaignId?: string;
+                    projectId?: string;
+                    ownerId?: string;
+                    locality?: string;
+                    tag?: string;
+                    dateFrom?: string;
+                    dateTo?: string;
+                    sortBy?: "createdAt" | "lastActivityAt" | "score" | "fullName" | "stage";
+                    sortDir?: "asc" | "desc";
                 };
                 header?: never;
                 path?: never;
@@ -375,6 +389,10 @@ export interface paths {
                             role: "owner_admin" | "manager" | "agent" | "marketing";
                             /** @enum {string} */
                             scope: "all" | "owner_only";
+                            page: number;
+                            pageSize: number;
+                            total: number;
+                            totalPages: number;
                             items: {
                                 id: string;
                                 fullName: string | null;
@@ -386,8 +404,20 @@ export interface paths {
                                 buyerType: string;
                                 score: number;
                                 scoreBand: string;
+                                scoreReasons: string[];
+                                scoreLabel: string;
+                                budgetMinInr: number | null;
+                                budgetMaxInr: number | null;
+                                tags: string[];
+                                lostReason: string | null;
+                                lostNote: string | null;
                                 ownerId: string | null;
+                                ownerName: string | null;
                                 projectId: string | null;
+                                projectName: string | null;
+                                campaignId: string | null;
+                                campaignName: string | null;
+                                lastActivityAt: string;
                                 createdAt: string;
                                 contact: {
                                     id: string;
@@ -408,7 +438,1226 @@ export interface paths {
             };
         };
         put?: never;
+        /** Create a lead or log a re-enquiry if phone/email matches */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        fullName: string;
+                        phone?: string | null;
+                        email?: (string | null) | "";
+                        locality?: string | null;
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        /**
+                         * @default landing_page
+                         * @enum {string}
+                         */
+                        source?: "meta" | "linkedin" | "google" | "offline" | "event" | "landing_page" | "whatsapp" | "referral";
+                        /**
+                         * @default en
+                         * @enum {string}
+                         */
+                        preferredLanguage?: "en" | "kn" | "hi";
+                        /**
+                         * @default end_user
+                         * @enum {string}
+                         */
+                        buyerType?: "end_user" | "investor" | "nri" | "weekend_home";
+                        budgetMinInr?: number | null;
+                        budgetMaxInr?: number | null;
+                        ownerId?: string | null;
+                        tags?: string[];
+                        note?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            item: {
+                                id: string;
+                                fullName: string | null;
+                                stage: string;
+                                status: string;
+                                source: string;
+                                locality: string | null;
+                                preferredLanguage: string;
+                                buyerType: string;
+                                score: number;
+                                scoreBand: string;
+                                scoreReasons: string[];
+                                scoreLabel: string;
+                                budgetMinInr: number | null;
+                                budgetMaxInr: number | null;
+                                tags: string[];
+                                lostReason: string | null;
+                                lostNote: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                projectId: string | null;
+                                projectName: string | null;
+                                campaignId: string | null;
+                                campaignName: string | null;
+                                lastActivityAt: string;
+                                createdAt: string;
+                                contact: {
+                                    id: string;
+                                    fullName: string | null;
+                                    phone: string | null;
+                                    email: string | null;
+                                    maskedPhone: string | null;
+                                    maskedEmail: string | null;
+                                    canReveal: boolean;
+                                    city: string | null;
+                                    locality: string | null;
+                                    preferredLanguage: string | null;
+                                };
+                            };
+                            deduplicated: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            item: {
+                                id: string;
+                                fullName: string | null;
+                                stage: string;
+                                status: string;
+                                source: string;
+                                locality: string | null;
+                                preferredLanguage: string;
+                                buyerType: string;
+                                score: number;
+                                scoreBand: string;
+                                scoreReasons: string[];
+                                scoreLabel: string;
+                                budgetMinInr: number | null;
+                                budgetMaxInr: number | null;
+                                tags: string[];
+                                lostReason: string | null;
+                                lostNote: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                projectId: string | null;
+                                projectName: string | null;
+                                campaignId: string | null;
+                                campaignName: string | null;
+                                lastActivityAt: string;
+                                createdAt: string;
+                                contact: {
+                                    id: string;
+                                    fullName: string | null;
+                                    phone: string | null;
+                                    email: string | null;
+                                    maskedPhone: string | null;
+                                    maskedEmail: string | null;
+                                    canReveal: boolean;
+                                    city: string | null;
+                                    locality: string | null;
+                                    preferredLanguage: string | null;
+                                };
+                            };
+                            deduplicated: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Filter and form options for leads */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            projects: {
+                                id: string;
+                                name: string;
+                                city: string;
+                            }[];
+                            campaigns: {
+                                id: string;
+                                name: string;
+                                channel: string;
+                            }[];
+                            owners: {
+                                id: string;
+                                name: string;
+                                role: string;
+                            }[];
+                            localities: string[];
+                            tags: string[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List saved lead table views */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                name: string;
+                                isShared: boolean;
+                                isOwner: boolean;
+                                filtersJson: {
+                                    [key: string]: unknown;
+                                };
+                                columnsJson: string[];
+                                sortJson: {
+                                    sortBy: string;
+                                    /** @enum {string} */
+                                    sortDir: "asc" | "desc";
+                                };
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a saved lead view */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @default false */
+                        isShared?: boolean;
+                        /** @default {} */
+                        filtersJson?: {
+                            [key: string]: unknown;
+                        };
+                        columnsJson: string[];
+                        sortJson: {
+                            sortBy: string;
+                            /** @enum {string} */
+                            sortDir: "asc" | "desc";
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            isShared: boolean;
+                            isOwner: boolean;
+                            filtersJson: {
+                                [key: string]: unknown;
+                            };
+                            columnsJson: string[];
+                            sortJson: {
+                                sortBy: string;
+                                /** @enum {string} */
+                                sortDir: "asc" | "desc";
+                            };
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/views/{viewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a saved lead view */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    viewId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bulk assign, change stage, or tag leads */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        leadIds: string[];
+                        /** @enum {string} */
+                        action: "assign" | "change_stage" | "add_tag";
+                        ownerId?: string;
+                        /** @enum {string} */
+                        stage?: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost";
+                        lostReason?: string;
+                        lostNote?: string;
+                        tag?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            updatedCount: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get lead detail, attribution, tasks, notes, and timeline */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            lead: {
+                                id: string;
+                                fullName: string | null;
+                                stage: string;
+                                status: string;
+                                source: string;
+                                locality: string | null;
+                                preferredLanguage: string;
+                                buyerType: string;
+                                score: number;
+                                scoreBand: string;
+                                scoreReasons: string[];
+                                scoreLabel: string;
+                                budgetMinInr: number | null;
+                                budgetMaxInr: number | null;
+                                tags: string[];
+                                lostReason: string | null;
+                                lostNote: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                projectId: string | null;
+                                projectName: string | null;
+                                campaignId: string | null;
+                                campaignName: string | null;
+                                lastActivityAt: string;
+                                createdAt: string;
+                                contact: {
+                                    id: string;
+                                    fullName: string | null;
+                                    phone: string | null;
+                                    email: string | null;
+                                    maskedPhone: string | null;
+                                    maskedEmail: string | null;
+                                    canReveal: boolean;
+                                    city: string | null;
+                                    locality: string | null;
+                                    preferredLanguage: string | null;
+                                };
+                            };
+                            attribution: {
+                                source: string;
+                                campaignName: string | null;
+                                adSet: string | null;
+                                creativeName: string | null;
+                                landingPageSlug: string | null;
+                                utmSource: string | null;
+                                utmMedium: string | null;
+                                utmCampaign: string | null;
+                                utmContent: string | null;
+                                utmTerm: string | null;
+                                fbclid: string | null;
+                                gclid: string | null;
+                            };
+                            interestedPlots: {
+                                id: string;
+                                plotNumber: string;
+                                areaSqft: number;
+                                status: string;
+                            }[];
+                            tasks: {
+                                id: string;
+                                leadId: string;
+                                title: string;
+                                description: string | null;
+                                taskType: string;
+                                dueAt: string;
+                                /** @enum {string} */
+                                status: "open" | "completed" | "cancelled";
+                                completedAt: string | null;
+                                assignedToId: string | null;
+                                assignedToName: string | null;
+                                createdAt: string;
+                            }[];
+                            notes: {
+                                id: string;
+                                eventType: string;
+                                summary: string;
+                                actorName: string | null;
+                                metadata: {
+                                    [key: string]: unknown;
+                                } | null;
+                                createdAt: string;
+                            }[];
+                            timeline: {
+                                id: string;
+                                eventType: string;
+                                summary: string;
+                                actorName: string | null;
+                                metadata: {
+                                    [key: string]: unknown;
+                                } | null;
+                                createdAt: string;
+                            }[];
+                            duplicatesCount: number;
+                            revealQuota: {
+                                usedToday: number;
+                                dailyLimit: number;
+                                remainingToday: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update lead fields, stage (Lost requires reason), owner, or tags */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        fullName?: string;
+                        phone?: string | null;
+                        email?: (string | null) | "";
+                        locality?: string | null;
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        /** @enum {string} */
+                        preferredLanguage?: "en" | "kn" | "hi";
+                        /** @enum {string} */
+                        buyerType?: "end_user" | "investor" | "nri" | "weekend_home";
+                        budgetMinInr?: number | null;
+                        budgetMaxInr?: number | null;
+                        /** @enum {string} */
+                        stage?: "new" | "contacted" | "qualified" | "visit_scheduled" | "visited" | "negotiation" | "booked" | "lost";
+                        lostReason?: string | null;
+                        lostNote?: string | null;
+                        ownerId?: string | null;
+                        tags?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            lead: {
+                                id: string;
+                                fullName: string | null;
+                                stage: string;
+                                status: string;
+                                source: string;
+                                locality: string | null;
+                                preferredLanguage: string;
+                                buyerType: string;
+                                score: number;
+                                scoreBand: string;
+                                scoreReasons: string[];
+                                scoreLabel: string;
+                                budgetMinInr: number | null;
+                                budgetMaxInr: number | null;
+                                tags: string[];
+                                lostReason: string | null;
+                                lostNote: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                projectId: string | null;
+                                projectName: string | null;
+                                campaignId: string | null;
+                                campaignName: string | null;
+                                lastActivityAt: string;
+                                createdAt: string;
+                                contact: {
+                                    id: string;
+                                    fullName: string | null;
+                                    phone: string | null;
+                                    email: string | null;
+                                    maskedPhone: string | null;
+                                    maskedEmail: string | null;
+                                    canReveal: boolean;
+                                    city: string | null;
+                                    locality: string | null;
+                                    preferredLanguage: string | null;
+                                };
+                            };
+                            attribution: {
+                                source: string;
+                                campaignName: string | null;
+                                adSet: string | null;
+                                creativeName: string | null;
+                                landingPageSlug: string | null;
+                                utmSource: string | null;
+                                utmMedium: string | null;
+                                utmCampaign: string | null;
+                                utmContent: string | null;
+                                utmTerm: string | null;
+                                fbclid: string | null;
+                                gclid: string | null;
+                            };
+                            interestedPlots: {
+                                id: string;
+                                plotNumber: string;
+                                areaSqft: number;
+                                status: string;
+                            }[];
+                            tasks: {
+                                id: string;
+                                leadId: string;
+                                title: string;
+                                description: string | null;
+                                taskType: string;
+                                dueAt: string;
+                                /** @enum {string} */
+                                status: "open" | "completed" | "cancelled";
+                                completedAt: string | null;
+                                assignedToId: string | null;
+                                assignedToName: string | null;
+                                createdAt: string;
+                            }[];
+                            notes: {
+                                id: string;
+                                eventType: string;
+                                summary: string;
+                                actorName: string | null;
+                                metadata: {
+                                    [key: string]: unknown;
+                                } | null;
+                                createdAt: string;
+                            }[];
+                            timeline: {
+                                id: string;
+                                eventType: string;
+                                summary: string;
+                                actorName: string | null;
+                                metadata: {
+                                    [key: string]: unknown;
+                                } | null;
+                                createdAt: string;
+                            }[];
+                            duplicatesCount: number;
+                            revealQuota: {
+                                usedToday: number;
+                                dailyLimit: number;
+                                remainingToday: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/leads/{id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reveal masked phone/email (logged to audit_logs, 25/day limit) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            phone: string | null;
+                            email: string | null;
+                            usedToday: number;
+                            dailyLimit: number;
+                            remainingToday: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a note to a lead timeline */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        body: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            eventType: string;
+                            summary: string;
+                            actorName: string | null;
+                            metadata: {
+                                [key: string]: unknown;
+                            } | null;
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/{id}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List tasks for a lead */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                leadId: string;
+                                title: string;
+                                description: string | null;
+                                taskType: string;
+                                dueAt: string;
+                                /** @enum {string} */
+                                status: "open" | "completed" | "cancelled";
+                                completedAt: string | null;
+                                assignedToId: string | null;
+                                assignedToName: string | null;
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a task for a lead */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title: string;
+                        description?: string | null;
+                        /** @default follow_up */
+                        taskType?: string;
+                        /** Format: date-time */
+                        dueAt: string;
+                        assignedToId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            leadId: string;
+                            title: string;
+                            description: string | null;
+                            taskType: string;
+                            dueAt: string;
+                            /** @enum {string} */
+                            status: "open" | "completed" | "cancelled";
+                            completedAt: string | null;
+                            assignedToId: string | null;
+                            assignedToName: string | null;
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/{id}/tasks/{taskId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a lead task */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update or complete a lead task */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    taskId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title?: string;
+                        description?: string | null;
+                        /** Format: date-time */
+                        dueAt?: string;
+                        /** @enum {string} */
+                        status?: "open" | "completed" | "cancelled";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            leadId: string;
+                            title: string;
+                            description: string | null;
+                            taskType: string;
+                            dueAt: string;
+                            /** @enum {string} */
+                            status: "open" | "completed" | "cancelled";
+                            completedAt: string | null;
+                            assignedToId: string | null;
+                            assignedToName: string | null;
+                            createdAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/leads/{id}/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find exact and pg_trgm fuzzy duplicate candidates */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                leadId: string;
+                                fullName: string | null;
+                                maskedPhone: string | null;
+                                phone: string | null;
+                                maskedEmail: string | null;
+                                email: string | null;
+                                locality: string | null;
+                                projectId: string | null;
+                                budgetMinInr: number | null;
+                                budgetMaxInr: number | null;
+                                preferredLanguage: string;
+                                buyerType: string;
+                                ownerId: string | null;
+                                stage: string;
+                                createdAt: string;
+                                /** @enum {string} */
+                                matchType: "exact_phone" | "exact_email" | "fuzzy_name_locality";
+                                similarityScore: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/leads/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge a duplicate lead with field choices and combined timeline */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        duplicateLeadId: string;
+                        fieldChoices: {
+                            /**
+                             * @default primary
+                             * @enum {string}
+                             */
+                            fullName?: "primary" | "duplicate";
+                            /**
+                             * @default primary
+                             * @enum {string}
+                             */
+                            phone?: "primary" | "duplicate";
+                            /**
+                             * @default primary
+                             * @enum {string}
+                             */
+                            email?: "primary" | "duplicate";
+                            /**
+                             * @default primary
+                             * @enum {string}
+                             */
+                            locality?: "primary" | "duplicate";
+                            /**
+                             * @default primary
+                             * @enum {string}
+                             */
+                            projectId?: "primary" | "duplicate";
+                            /**
+                             * @default primary
+                             * @enum {string}
+                             */
+                            budget?: "primary" | "duplicate";
+                            /**
+                             * @default primary
+                             * @enum {string}
+                             */
+                            preferredLanguage?: "primary" | "duplicate";
+                            /**
+                             * @default primary
+                             * @enum {string}
+                             */
+                            buyerType?: "primary" | "duplicate";
+                            /**
+                             * @default primary
+                             * @enum {string}
+                             */
+                            ownerId?: "primary" | "duplicate";
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            lead: {
+                                id: string;
+                                fullName: string | null;
+                                stage: string;
+                                status: string;
+                                source: string;
+                                locality: string | null;
+                                preferredLanguage: string;
+                                buyerType: string;
+                                score: number;
+                                scoreBand: string;
+                                scoreReasons: string[];
+                                scoreLabel: string;
+                                budgetMinInr: number | null;
+                                budgetMaxInr: number | null;
+                                tags: string[];
+                                lostReason: string | null;
+                                lostNote: string | null;
+                                ownerId: string | null;
+                                ownerName: string | null;
+                                projectId: string | null;
+                                projectName: string | null;
+                                campaignId: string | null;
+                                campaignName: string | null;
+                                lastActivityAt: string;
+                                createdAt: string;
+                                contact: {
+                                    id: string;
+                                    fullName: string | null;
+                                    phone: string | null;
+                                    email: string | null;
+                                    maskedPhone: string | null;
+                                    maskedEmail: string | null;
+                                    canReveal: boolean;
+                                    city: string | null;
+                                    locality: string | null;
+                                    preferredLanguage: string | null;
+                                };
+                            };
+                            attribution: {
+                                source: string;
+                                campaignName: string | null;
+                                adSet: string | null;
+                                creativeName: string | null;
+                                landingPageSlug: string | null;
+                                utmSource: string | null;
+                                utmMedium: string | null;
+                                utmCampaign: string | null;
+                                utmContent: string | null;
+                                utmTerm: string | null;
+                                fbclid: string | null;
+                                gclid: string | null;
+                            };
+                            interestedPlots: {
+                                id: string;
+                                plotNumber: string;
+                                areaSqft: number;
+                                status: string;
+                            }[];
+                            tasks: {
+                                id: string;
+                                leadId: string;
+                                title: string;
+                                description: string | null;
+                                taskType: string;
+                                dueAt: string;
+                                /** @enum {string} */
+                                status: "open" | "completed" | "cancelled";
+                                completedAt: string | null;
+                                assignedToId: string | null;
+                                assignedToName: string | null;
+                                createdAt: string;
+                            }[];
+                            notes: {
+                                id: string;
+                                eventType: string;
+                                summary: string;
+                                actorName: string | null;
+                                metadata: {
+                                    [key: string]: unknown;
+                                } | null;
+                                createdAt: string;
+                            }[];
+                            timeline: {
+                                id: string;
+                                eventType: string;
+                                summary: string;
+                                actorName: string | null;
+                                metadata: {
+                                    [key: string]: unknown;
+                                } | null;
+                                createdAt: string;
+                            }[];
+                            duplicatesCount: number;
+                            revealQuota: {
+                                usedToday: number;
+                                dailyLimit: number;
+                                remainingToday: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;

@@ -10,6 +10,33 @@ export type DashboardOverviewResponse =
   paths["/api/dashboard/overview"]["get"]["responses"]["200"]["content"]["application/json"];
 export type LeadsListResponse =
   paths["/api/leads"]["get"]["responses"]["200"]["content"]["application/json"];
+export type LeadItem = LeadsListResponse["items"][number];
+export type LeadOptionsResponse =
+  paths["/api/leads/options"]["get"]["responses"]["200"]["content"]["application/json"];
+export type LeadDetailResponse =
+  paths["/api/leads/{id}"]["get"]["responses"]["200"]["content"]["application/json"];
+export type SavedViewItem =
+  paths["/api/leads/views"]["get"]["responses"]["200"]["content"]["application/json"]["items"][number];
+export type DuplicateCandidateItem =
+  paths["/api/leads/{id}/duplicates"]["get"]["responses"]["200"]["content"]["application/json"]["items"][number];
+export type RevealContactResponse =
+  paths["/api/leads/{id}/reveal"]["post"]["responses"]["200"]["content"]["application/json"];
+export type LeadTaskItem = LeadDetailResponse["tasks"][number];
+export type LeadEventItem = LeadDetailResponse["timeline"][number];
+
+export type CreateLeadBody = NonNullable<
+  paths["/api/leads"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type UpdateLeadBody = NonNullable<
+  paths["/api/leads/{id}"]["patch"]["requestBody"]
+>["content"]["application/json"];
+export type BulkLeadsBody = NonNullable<
+  paths["/api/leads/bulk"]["post"]["requestBody"]
+>["content"]["application/json"];
+export type MergeLeadBody = NonNullable<
+  paths["/api/leads/{id}/merge"]["post"]["requestBody"]
+>["content"]["application/json"];
+
 export type AuditLogsListResponse =
   paths["/api/audit-logs"]["get"]["responses"]["200"]["content"]["application/json"];
 export type ApiComponents = components;
@@ -19,4 +46,25 @@ export function createBrowserApiClient() {
     baseUrl: "",
     credentials: "include",
   });
+}
+
+export function extractApiErrorMessage(
+  error: unknown,
+  fallback = "Something went wrong. Please try again.",
+): string {
+  if (
+    error &&
+    typeof error === "object" &&
+    "error" in error &&
+    error.error &&
+    typeof error.error === "object" &&
+    "message" in error.error &&
+    typeof error.error.message === "string"
+  ) {
+    return error.error.message;
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return fallback;
 }

@@ -15,6 +15,13 @@
       "when": 1797340000000,
       "tag": "0001_audit_logs_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797397490213,
+      "tag": "0002_chemical_mindworm",
+      "breakpoints": true
     }
   ]
 }
