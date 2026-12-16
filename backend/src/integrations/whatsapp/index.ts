@@ -5,7 +5,6 @@ export type IntegrationMode = "live" | "simulated" | "not_connected";
 export const whatsappAdapter = {
   mode(): IntegrationMode {
     const env = getEnv();
-    // WhatsApp Cloud API arrives in M5; honestly report not_connected until credentials & M5 go live.
     if (
       env.WHATSAPP_MODE === "live" &&
       env.WHATSAPP_ACCESS_TOKEN &&
@@ -13,9 +12,26 @@ export const whatsappAdapter = {
     ) {
       return "live";
     }
+    // Honestly report not_connected when WHATSAPP_MODE=simulated (simulated inbox runs locally).
     return "not_connected";
   },
-  parseInbound(payload: unknown) {
-    return { raw: payload };
-  },
 };
+
+export {
+  buildWhatsappGraphPayload,
+  isRecipientAllowlisted,
+  normalizeAllowlistToken,
+  redactWhatsappSecrets,
+  sendViaWhatsappCloudApi,
+  setWhatsappCloudFetchForTests,
+} from "./cloud-api.js";
+export {
+  extractWhatsappEventKey,
+  parseWhatsappWebhookPayload,
+} from "./webhook-parser.js";
+export { processWhatsappCloudWebhook } from "./webhook-processor.js";
+export type {
+  ParsedWhatsappInboundMessage,
+  ParsedWhatsappStatusUpdate,
+  ParsedWhatsappWebhookBatch,
+} from "./webhook-parser.js";

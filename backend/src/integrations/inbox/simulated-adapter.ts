@@ -20,12 +20,6 @@ export function createSimulatedChannelAdapter(
   return {
     channel,
     mode(): ChannelIntegrationMode {
-      const env = getEnv();
-      if (channel === "whatsapp" && env.WHATSAPP_MODE === "live") {
-        throw new Error(
-          "WHATSAPP_MODE=live is refused in M5a (live WhatsApp Cloud API arrives in M5b).",
-        );
-      }
       return "simulated";
     },
     async send(

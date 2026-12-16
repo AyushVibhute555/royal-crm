@@ -7060,6 +7060,8 @@ export interface paths {
                         variables?: {
                             [key: string]: string;
                         };
+                        /** Format: uuid */
+                        projectId?: string;
                         clientMessageId?: string;
                     };
                 };
@@ -7892,6 +7894,98 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/inbox/share-brochure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Share project brochure on WhatsApp for a lead (uses Brochure template with RERA & consent checks) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        leadId: string;
+                        /** Format: uuid */
+                        projectId?: string;
+                        plotLabel?: string;
+                        /** @enum {string} */
+                        language?: "en" | "kn";
+                        clientMessageId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            deduplicated: boolean;
+                            message: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: uuid */
+                                conversationId: string;
+                                /** @enum {string} */
+                                channel: "whatsapp" | "instagram" | "messenger";
+                                /** @enum {string} */
+                                direction: "inbound" | "outbound" | "internal_note";
+                                /** @enum {string} */
+                                kind: "text" | "template" | "internal_note" | "system";
+                                /** @enum {string} */
+                                status: "queued" | "sent" | "delivered" | "read" | "failed";
+                                body: string;
+                                /** Format: uuid */
+                                templateId: string | null;
+                                templateName: string | null;
+                                renderedVariables: {
+                                    [key: string]: unknown;
+                                } | null;
+                                providerMessageId: string | null;
+                                clientMessageId: string | null;
+                                errorCode: string | null;
+                                errorMessage: string | null;
+                                sentByUserId: string | null;
+                                sentByUserName: string | null;
+                                isSimulated: boolean;
+                                sentAt: string | null;
+                                deliveredAt: string | null;
+                                readAt: string | null;
+                                createdAt: string;
+                            };
+                            serviceWindow: {
+                                hasInbound: boolean;
+                                isOpen: boolean;
+                                expiresAt: string | null;
+                                remainingSeconds: number;
+                            };
+                            /** Format: uuid */
+                            conversationId: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/integrations/status": {
         parameters: {
             query?: never;
@@ -8006,6 +8100,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/integrations/whatsapp-verify-token/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reveal WHATSAPP_VERIFY_TOKEN (Owner only, audited) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            token: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/integrations/events": {
         parameters: {
             query?: never;
@@ -8017,7 +8149,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    provider?: "meta_leads" | "linkedin_leads";
+                    provider?: "meta_leads" | "linkedin_leads" | "whatsapp_cloud";
                     status?: "received" | "processed" | "duplicate" | "failed";
                     dateFrom?: string;
                     dateTo?: string;
@@ -8491,7 +8623,65 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        provider: "meta_leads" | "linkedin_leads";
+                        provider: "meta_leads" | "linkedin_leads" | "whatsapp_cloud";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            ok: boolean;
+                            /** @enum {string} */
+                            label: "Simulated";
+                            createdCount: number;
+                            events: {
+                                provider: string;
+                                eventKey: string;
+                                status: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/integrations/simulate/whatsapp-webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** DEMO_MODE + Owner: simulate a signed WhatsApp Cloud webhook (inbound phone, phoneless BSUID, or read status) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @default bsuid_inbound
+                         * @enum {string}
+                         */
+                        scenario?: "phone_inbound" | "bsuid_inbound" | "status_read";
+                        messageText?: string;
+                        targetWamid?: string;
                     };
                 };
             };

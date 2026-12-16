@@ -474,3 +474,37 @@ export function useCreateSavedReplyMutation() {
     },
   });
 }
+
+export function useShareBrochureOnWhatsappMutation() {
+  const api = createBrowserApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (params: {
+      leadId: string;
+      projectId?: string;
+      plotLabel?: string;
+      language?: "en" | "kn";
+    }) => {
+      const clientMessageId =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `brochure-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const { data, error } = await api.POST("/api/inbox/share-brochure", {
+        body: {
+          ...params,
+          clientMessageId,
+        },
+      });
+      if (error || !data) {
+        throw new Error(
+          extractApiErrorMessage(error, "Could not send brochure on WhatsApp"),
+        );
+      }
+      return data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: inboxKeys.all });
+      void qc.invalidateQueries({ queryKey: ["leads"] });
+    },
+  });
+}

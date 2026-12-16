@@ -7,9 +7,11 @@ import {
   handleListIntegrationEvents,
   handleReplayIntegrationEvent,
   handleRevealMetaVerifyToken,
+  handleRevealWhatsappVerifyToken,
   handleSimulateBatch,
   handleSimulateLinkedinLead,
   handleSimulateMetaLead,
+  handleSimulateWhatsappWebhook,
   handleTestConnection,
   handleUpdateCapiMapping,
   handleUpdateRetention,
@@ -25,6 +27,7 @@ import {
   simulateBatchBodySchema,
   simulateLinkedinLeadBodySchema,
   simulateMetaLeadBodySchema,
+  simulateWhatsappWebhookBodySchema,
   simulationActionResponseSchema,
   testConnectionBodySchema,
   updateCapiMappingBodySchema,
@@ -59,6 +62,19 @@ export async function registerIntegrationsRoutes(
       },
     },
     handleRevealMetaVerifyToken,
+  );
+
+  typed.post(
+    "/api/integrations/whatsapp-verify-token/reveal",
+    {
+      config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
+      schema: {
+        tags: ["Integrations"],
+        summary: "Reveal WHATSAPP_VERIFY_TOKEN (Owner only, audited)",
+        response: { 200: revealVerifyTokenResponseSchema },
+      },
+    },
+    handleRevealWhatsappVerifyToken,
   );
 
   typed.get(
@@ -180,5 +196,19 @@ export async function registerIntegrationsRoutes(
       },
     },
     handleTestConnection,
+  );
+
+  typed.post(
+    "/api/integrations/simulate/whatsapp-webhook",
+    {
+      schema: {
+        tags: ["Integrations"],
+        summary:
+          "DEMO_MODE + Owner: simulate a signed WhatsApp Cloud webhook (inbound phone, phoneless BSUID, or read status)",
+        body: simulateWhatsappWebhookBodySchema,
+        response: { 200: simulationActionResponseSchema },
+      },
+    },
+    handleSimulateWhatsappWebhook,
   );
 }

@@ -19,6 +19,7 @@ import {
   handleQuickTaskFromConversation,
   handleSendTemplateMessage,
   handleSendTextMessage,
+  handleShareBrochure,
   handleSimulateCustomerReply,
   handleUpdateConversationStatus,
   handleUpdateSavedReply,
@@ -44,6 +45,7 @@ import {
   sendMessageResponseSchema,
   sendTemplateMessageBodySchema,
   sendTextMessageBodySchema,
+  shareBrochureBodySchema,
   simulateCustomerReplyBodySchema,
   templateIdParamsSchema,
   unreadCountResponseSchema,
@@ -372,5 +374,30 @@ export async function registerInboxRoutes(
       },
     },
     handleDeleteTemplate,
+  );
+
+  typed.post(
+    "/api/inbox/share-brochure",
+    {
+      config: {
+        rateLimit: {
+          max: 30,
+          timeWindow: "1 minute",
+          keyGenerator: rateLimitKeyBySession,
+        },
+      },
+      schema: {
+        tags: ["Inbox"],
+        summary:
+          "Share project brochure on WhatsApp for a lead (uses Brochure template with RERA & consent checks)",
+        body: shareBrochureBodySchema,
+        response: {
+          200: sendMessageResponseSchema.extend({
+            conversationId: z.string().uuid(),
+          }),
+        },
+      },
+    },
+    handleShareBrochure,
   );
 }

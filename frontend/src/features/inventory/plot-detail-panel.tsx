@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Compass, Edit3, FileText, Lock, ReceiptIndianRupee, Unlock } from "lucide-react";
+import { Clock, Compass, Edit3, FileText, Lock, MessageSquareShare, ReceiptIndianRupee, Unlock } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,11 @@ interface PlotDetailPanelProps {
     areaSqft: number;
     basicCostInr: number;
   }) => void;
+  onOpenShareWhatsappDialog?: (target: {
+    plotLabel: string;
+    heldLeadId?: string | null;
+    heldLeadName?: string | null;
+  }) => void;
   onOpenReleaseDialog: (hold: { holdId: string; unitLabel: string }) => void;
   onOpenExtendDialog: (hold: { holdId: string; unitLabel: string }) => void;
   onOpenEditPrice: (plot: {
@@ -64,6 +69,7 @@ export function PlotDetailPanel({
   onOpenHoldDialog,
   onOpenBookDialog,
   onOpenCostSheetDialog,
+  onOpenShareWhatsappDialog,
   onOpenReleaseDialog,
   onOpenExtendDialog,
   onOpenEditPrice,
@@ -309,6 +315,25 @@ export function PlotDetailPanel({
           >
             <FileText className="h-4 w-4" />
             Generate cost sheet
+          </Button>
+        )}
+
+        {onOpenShareWhatsappDialog && (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            data-testid="plot-share-wa-btn"
+            onClick={() =>
+              onOpenShareWhatsappDialog({
+                plotLabel: label,
+                heldLeadId: d.status === "hold" ? d.holdLeadId : null,
+                heldLeadName: d.status === "hold" ? d.holdLeadName : null,
+              })
+            }
+          >
+            <MessageSquareShare className="h-4 w-4" />
+            Share on WhatsApp
           </Button>
         )}
       </div>

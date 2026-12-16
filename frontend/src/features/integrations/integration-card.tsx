@@ -57,7 +57,9 @@ export function IntegrationCard({
 
   const canRunTest =
     card.canTestConnection &&
-    (card.key === "meta_leads" || card.key === "linkedin_leads");
+    (card.key === "meta_leads" ||
+      card.key === "linkedin_leads" ||
+      card.key === "whatsapp_cloud");
 
   const handleCopyWebhook = async () => {
     if (!card.webhookUrl) return;
@@ -77,7 +79,9 @@ export function IntegrationCard({
       return;
     }
     try {
-      const res = await revealMutation.mutateAsync();
+      const providerKey =
+        card.key === "whatsapp_cloud" ? "whatsapp_cloud" : "meta_leads";
+      const res = await revealMutation.mutateAsync(providerKey);
       setRevealedToken(res.token);
       toast.success("Verify token revealed (audit logged)");
     } catch (err) {
@@ -86,7 +90,13 @@ export function IntegrationCard({
   };
 
   const handleTestConnection = async () => {
-    if (card.key !== "meta_leads" && card.key !== "linkedin_leads") return;
+    if (
+      card.key !== "meta_leads" &&
+      card.key !== "linkedin_leads" &&
+      card.key !== "whatsapp_cloud"
+    ) {
+      return;
+    }
     try {
       const res = await testMutation.mutateAsync(card.key);
       toast.success(
@@ -161,7 +171,8 @@ export function IntegrationCard({
           </div>
         )}
 
-        {card.verifyTokenMasked && (
+        {(card.verifyTokenMasked !== null ||
+          (card.canRevealVerifyToken && userRole === "owner_admin")) && (
           <div className="space-y-1">
             <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               Verify Token
@@ -171,9 +182,13 @@ export function IntegrationCard({
                 className="truncate text-[11px] font-mono"
                 data-testid={`verify-token-${card.key}`}
               >
-                {revealedToken ?? card.verifyTokenMasked}
+                {revealedToken !== null
+                  ? revealedToken || "Not configured"
+                  : (card.verifyTokenMasked ?? "Not configured")}
               </code>
-              {card.canRevealVerifyToken && userRole === "owner_admin" && (
+              {card.canRevealVerifyToken &&
+                userRole === "owner_admin" &&
+                card.verifyTokenMasked !== null && (
                 <Button
                   type="button"
                   variant="ghost"

@@ -106,3 +106,27 @@ Royal Infra Realty CRM supports two free/low-cost deployment topologies:
 1. **Netlify Frontend:** In Netlify **Deploys**, click **Publish deploy** on the previous green deploy.
 2. **Render Backend:** In Render **Events**, click **Rollback to previous deploy** (because `audit_logs` and schema migrations are forward-only, keep migrations backward-compatible).
 3. **Docker Compose VPS:** Check out the prior Git commit (`git checkout <prev-sha>`) and run `docker compose up -d --build`.
+
+---
+
+## Switching WhatsApp Cloud API to Live Mode
+
+By default `WHATSAPP_MODE="simulated"` runs without outbound network calls so local development and demos are free and deterministic. To enable live Meta WhatsApp Cloud API:
+
+1. **Expose the backend webhook endpoint over HTTPS:**
+   - Meta webhooks must target your backend URL directly (`${BACKEND_PUBLIC_URL}/api/webhooks/whatsapp`), never the Netlify frontend proxy.
+2. **Set required environment variables in `backend/.env` (or Render/VPS env):**
+   - `WHATSAPP_MODE="live"`
+   - `WHATSAPP_PHONE_NUMBER_ID="<Meta Phone Number ID>"`
+   - `WHATSAPP_ACCESS_TOKEN="<System User Permanent Token>"`
+   - `WHATSAPP_VERIFY_TOKEN="<Random verification string matching Meta App Dashboard>"`
+   - `META_APP_SECRET="<Meta App Secret for X-Hub-Signature-256 verification>"`
+   - `META_GRAPH_VERSION="v27.0"`
+   - `WHATSAPP_ALLOWLIST="+9198XXXXXXXX,+9199YYYYYYYY"` (comma-separated E.164 phone numbers, `wa_id`s, or BSUIDs; leave restricted to your test numbers during sandbox verification)
+3. **Verify webhook handshake in Meta App Dashboard:**
+   - Callback URL: `https://<backend-host>/api/webhooks/whatsapp`
+   - Verify token: matches `WHATSAPP_VERIFY_TOKEN`
+   - Subscribe to the `messages` webhook field.
+4. **Seeded Data Safety:**
+   - Synthetic seeded leads (`is_demo_seed=true`) are unconditionally blocked from live Graph API sends with `DEMO_CONTACT_LIVE_BLOCKED` (`403`). Only real inbound/captured leads (`is_demo_seed=false`) whose phone/`wa_id`/`bsuid` appears in `WHATSAPP_ALLOWLIST` can receive live messages when `WHATSAPP_MODE=live`.
+

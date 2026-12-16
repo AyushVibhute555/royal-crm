@@ -16,12 +16,14 @@ import type {
   savedReplyIdParamsSchema,
   sendTemplateMessageBodySchema,
   sendTextMessageBodySchema,
+  shareBrochureBodySchema,
   simulateCustomerReplyBodySchema,
   templateIdParamsSchema,
   updateConversationStatusBodySchema,
   updateSavedReplyBodySchema,
   updateTemplateBodySchema,
 } from "./schemas.js";
+import { shareBrochureOnWhatsappService } from "./brochure.service.js";
 import {
   addInternalNoteService,
   assignConversationService,
@@ -373,4 +375,22 @@ export async function handleDeleteTemplate(
   return reply
     .status(200)
     .send(await deleteTemplateService(session.user, request.params.id));
+}
+
+export async function handleShareBrochure(
+  request: FastifyRequest<{
+    Body: z.infer<typeof shareBrochureBodySchema>;
+  }>,
+  reply: FastifyReply,
+) {
+  const session = await requireSession(request);
+  return reply
+    .status(200)
+    .send(
+      await shareBrochureOnWhatsappService(
+        session.user,
+        request.body,
+        getClientIp(request),
+      ),
+    );
 }

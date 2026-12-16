@@ -41,7 +41,9 @@ function statusBadge(status: IntegrationEventItem["status"]) {
 }
 
 export function EventsLogTab({ userRole }: { userRole: string }) {
-  const [provider, setProvider] = useState<"" | "meta_leads" | "linkedin_leads">("");
+  const [provider, setProvider] = useState<
+    "" | "meta_leads" | "linkedin_leads" | "whatsapp_cloud"
+  >("");
   const [status, setStatus] = useState<
     "" | "received" | "processed" | "duplicate" | "failed"
   >("");
@@ -195,12 +197,19 @@ export function EventsLogTab({ userRole }: { userRole: string }) {
                   className="h-8 rounded-md border border-input bg-background px-2 text-xs"
                   value={provider}
                   onChange={(e) =>
-                    setProvider(e.target.value as "" | "meta_leads" | "linkedin_leads")
+                    setProvider(
+                      e.target.value as
+                        | ""
+                        | "meta_leads"
+                        | "linkedin_leads"
+                        | "whatsapp_cloud",
+                    )
                   }
                 >
                   <option value="">All Providers</option>
                   <option value="meta_leads">Meta Lead Ads</option>
                   <option value="linkedin_leads">LinkedIn Lead Gen</option>
+                  <option value="whatsapp_cloud">WhatsApp Cloud API</option>
                 </select>
                 <select
                   aria-label="Filter by status"

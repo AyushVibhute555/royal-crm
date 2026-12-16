@@ -26,6 +26,7 @@ import {
 } from "@/features/bookings/booking-wizard-dialog";
 import { CostSheetDialog } from "@/features/bookings/cost-sheet-dialog";
 import { ProjectSampleDocsCard } from "@/features/bookings/project-sample-docs-card";
+import { ShareWhatsappDialog } from "@/features/inbox/share-whatsapp-dialog";
 import {
   EditPlotPriceDialog,
   EditReraDialog,
@@ -89,6 +90,11 @@ export function ProjectBoardView({
     label: string;
     areaSqft: number;
     basicCostInr: number;
+  } | null>(null);
+  const [shareWhatsappTarget, setShareWhatsappTarget] = useState<{
+    plotLabel: string;
+    heldLeadId?: string | null;
+    heldLeadName?: string | null;
   } | null>(null);
 
   const boardQuery = useProjectDetailQuery(projectId, filters);
@@ -340,6 +346,7 @@ export function ProjectBoardView({
             onOpenCostSheetDialog={(target) =>
               setCostSheetUnit({ ...target, projectId: proj.id })
             }
+            onOpenShareWhatsappDialog={(target) => setShareWhatsappTarget(target)}
             onOpenReleaseDialog={setReleaseTarget}
             onOpenExtendDialog={setExtendTarget}
             onOpenEditPrice={setEditPricePlot}
@@ -385,6 +392,14 @@ export function ProjectBoardView({
         onClose={() => setCostSheetUnit(null)}
         defaultAsset={costSheetUnit}
         defaultAreaUnit={areaUnit}
+      />
+      <ShareWhatsappDialog
+        open={Boolean(shareWhatsappTarget)}
+        onOpenChange={(o) => !o && setShareWhatsappTarget(null)}
+        defaultLeadId={shareWhatsappTarget?.heldLeadId ?? undefined}
+        defaultLeadName={shareWhatsappTarget?.heldLeadName ?? undefined}
+        projectId={proj.id}
+        plotLabel={shareWhatsappTarget?.plotLabel}
       />
     </div>
   );

@@ -1,10 +1,12 @@
+import { getEnv } from "../../config/env.js";
+import { liveWhatsappChannelAdapter } from "./live-whatsapp-adapter.js";
 import {
   createSimulatedChannelAdapter,
   progressSimulatedStatuses,
 } from "./simulated-adapter.js";
 import type { InboxChannel, InboxChannelAdapter } from "./types.js";
 
-const adapters: Record<InboxChannel, InboxChannelAdapter> = {
+const simulatedAdapters: Record<InboxChannel, InboxChannelAdapter> = {
   whatsapp: createSimulatedChannelAdapter("whatsapp"),
   instagram: createSimulatedChannelAdapter("instagram"),
   messenger: createSimulatedChannelAdapter("messenger"),
@@ -13,7 +15,10 @@ const adapters: Record<InboxChannel, InboxChannelAdapter> = {
 export function getInboxChannelAdapter(
   channel: InboxChannel,
 ): InboxChannelAdapter {
-  return adapters[channel];
+  if (channel === "whatsapp" && getEnv().WHATSAPP_MODE === "live") {
+    return liveWhatsappChannelAdapter;
+  }
+  return simulatedAdapters[channel];
 }
 
 export { progressSimulatedStatuses };

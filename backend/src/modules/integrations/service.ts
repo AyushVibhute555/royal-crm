@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { and, count, desc, eq, gte, lte, type SQL } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { z } from "zod";
-import { getEnv } from "../../config/env.js";
+import { getEnv, getWhatsAppAllowlist } from "../../config/env.js";
 import { getDb } from "../../db/client.js";
 import {
   campaigns,
@@ -27,6 +27,7 @@ import { recordAuditLog } from "../audit/service.js";
 import { replayIntegrationEventById } from "../webhooks/service.js";
 import { maskWebhookPayload } from "./masking.js";
 import { getOrgIntegrationRetentionDays } from "./retention.js";
+import { simulateWhatsappWebhookService } from "./whatsapp-simulator.js";
 import type {
   listIntegrationEventsQuerySchema,
   simulateBatchBodySchema,
@@ -224,18 +225,21 @@ export async function getIntegrationsStatusService(user: AuthUserContext) {
       displayName: "WhatsApp Cloud API",
       mode: whatsappAdapter.mode(),
       description:
-        "Two-way Cloud API inbox templates, 24-hour customer service window, and delivery receipts.",
-      note: "Arrives in Milestone M5. Requires Cloud API access token & allowlist setup.",
+        "Two-way Cloud API inbox templates, 24-hour customer service window, BSUID phoneless threads, and delivery receipts.",
+      note:
+        whatsappAdapter.mode() === "live"
+          ? `Live Cloud API active (${env.META_GRAPH_VERSION}; ${getWhatsAppAllowlist().length} allowlisted token(s); is_demo_seed contacts always blocked).`
+          : "WHATSAPP_MODE=simulated locally. Signed webhooks at /api/webhooks/whatsapp ingest messages & statuses; outbound stays simulated.",
       webhookUrl: `${baseUrl}/api/webhooks/whatsapp`,
       signatureHeader: "X-Hub-Signature-256",
       verifyTokenMasked: maskTokenHint(env.WHATSAPP_VERIFY_TOKEN),
-      canRevealVerifyToken: false,
-      canTestConnection: false,
-      arrivesInMilestone: "M5",
+      canRevealVerifyToken: user.role === "owner_admin",
+      canTestConnection: env.DEMO_MODE && user.role === "owner_admin",
+      arrivesInMilestone: null,
       checklist: [
-        "Set WHATSAPP_PHONE_NUMBER_ID & WHATSAPP_ACCESS_TOKEN",
-        "Register GET/POST webhook directly on backend URL",
-        "Add allowlisted test numbers in WHATSAPP_ALLOWLIST",
+        "Set WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_ACCESS_TOKEN & META_APP_SECRET",
+        "Register GET/POST webhook directly on backend /api/webhooks/whatsapp",
+        "Add approved test numbers or BSUIDs to WHATSAPP_ALLOWLIST",
       ],
       lastEventAt: waStatus?.lastEventAt?.toISOString() ?? null,
       lastError: waStatus?.lastError ?? null,
@@ -985,6 +989,17 @@ export async function testConnectionService(
       server,
       user,
       { formName: "Connection Test Event" },
+      ipAddress,
+    );
+  }
+  if (body.provider === "whatsapp_cloud") {
+    return simulateWhatsappWebhookService(
+      server,
+      user,
+      {
+        scenario: "bsuid_inbound",
+        messageText: "Connection test inbound message (BSUID)",
+      },
       ipAddress,
     );
   }

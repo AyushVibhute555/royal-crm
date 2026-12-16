@@ -8,6 +8,7 @@ export interface OutboundChannelSendInput {
   channel: InboxChannel;
   recipientPhoneE164: string | null;
   recipientWaId: string | null;
+  recipientBsuid?: string | null;
   isDemoSeed: boolean;
   kind: "text" | "template";
   body: string;
@@ -17,7 +18,7 @@ export interface OutboundChannelSendInput {
 
 export interface OutboundChannelSendResult {
   mode: "simulated" | "live";
-  providerMessageId: string;
+  providerMessageId: string | null;
   status: "sent" | "queued" | "failed";
   sentAt: Date;
   errorCode?: string | null;

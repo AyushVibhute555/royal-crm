@@ -74,13 +74,28 @@ export function parseEnv(raw: Record<string, string | undefined>): AppEnv {
   const data = parsed.data;
   if (data.META_CAPI_MODE === "live") {
     throw new Error(
-      "Invalid environment configuration: META_CAPI_MODE=live is refused in M4b; set META_CAPI_MODE=simulated.",
+      "Invalid environment configuration: META_CAPI_MODE=live is refused in M4b/M5; set META_CAPI_MODE=simulated.",
     );
   }
   if (data.WHATSAPP_MODE === "live") {
-    throw new Error(
-      "Invalid environment configuration: WHATSAPP_MODE=live is refused in M5a (live WhatsApp Cloud API arrives in M5b); set WHATSAPP_MODE=simulated.",
-    );
+    const missingWa: string[] = [];
+    if (!data.WHATSAPP_PHONE_NUMBER_ID) {
+      missingWa.push("WHATSAPP_PHONE_NUMBER_ID");
+    }
+    if (!data.WHATSAPP_ACCESS_TOKEN || data.WHATSAPP_ACCESS_TOKEN.length < 16) {
+      missingWa.push("WHATSAPP_ACCESS_TOKEN (>=16 chars)");
+    }
+    if (!data.WHATSAPP_VERIFY_TOKEN || data.WHATSAPP_VERIFY_TOKEN.length < 8) {
+      missingWa.push("WHATSAPP_VERIFY_TOKEN (>=8 chars)");
+    }
+    if (!data.META_APP_SECRET || data.META_APP_SECRET.length < 16) {
+      missingWa.push("META_APP_SECRET (>=16 chars)");
+    }
+    if (missingWa.length > 0) {
+      throw new Error(
+        `Invalid environment configuration: WHATSAPP_MODE=live requires ${missingWa.join(", ")} (no built-in secret defaults allowed).`,
+      );
+    }
   }
   const webhooksEnabled =
     data.WEBHOOKS_ENABLED !== undefined

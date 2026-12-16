@@ -250,6 +250,15 @@ export const sendTextMessageBodySchema = z.object({
 export const sendTemplateMessageBodySchema = z.object({
   templateId: z.string().uuid(),
   variables: z.record(z.string(), z.string()).default({}),
+  projectId: z.string().uuid().optional(),
+  clientMessageId: z.string().trim().min(4).max(120).optional(),
+});
+
+export const shareBrochureBodySchema = z.object({
+  leadId: z.string().uuid(),
+  projectId: z.string().uuid().optional(),
+  plotLabel: z.string().trim().max(120).optional(),
+  language: z.enum(["en", "kn"]).optional(),
   clientMessageId: z.string().trim().min(4).max(120).optional(),
 });
 

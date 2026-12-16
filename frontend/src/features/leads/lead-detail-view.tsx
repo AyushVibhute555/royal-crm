@@ -6,6 +6,7 @@ import {
   Eye,
   GitMerge,
   Lock,
+  MessageSquareShare,
   Sparkles,
   Tag,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { NativeSelect } from "@/components/ui/textarea";
 import { BookingWizardDialog } from "@/features/bookings/booking-wizard-dialog";
 import { CostSheetDialog } from "@/features/bookings/cost-sheet-dialog";
+import { ShareWhatsappDialog } from "@/features/inbox/share-whatsapp-dialog";
 import type { LeadOptionsResponse } from "@/lib/api-client";
 import {
   LEAD_STAGES,
@@ -63,6 +65,7 @@ export function LeadDetailView({
   const [mergeOpen, setMergeOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [costSheetOpen, setCostSheetOpen] = useState(false);
+  const [shareWhatsappOpen, setShareWhatsappOpen] = useState(false);
 
   if (detailQuery.isLoading) {
     return (
@@ -266,6 +269,17 @@ export function LeadDetailView({
             <Button
               type="button"
               size="sm"
+              variant="outline"
+              className="h-8 gap-1.5 text-xs"
+              onClick={() => setShareWhatsappOpen(true)}
+              data-testid="lead-share-wa-btn"
+            >
+              <MessageSquareShare className="h-3.5 w-3.5" />
+              Send WhatsApp brochure
+            </Button>
+            <Button
+              type="button"
+              size="sm"
               variant={detail.duplicatesCount > 0 ? "secondary" : "outline"}
               className="h-8 gap-1.5 text-xs"
               onClick={() => setMergeOpen(true)}
@@ -465,6 +479,14 @@ export function LeadDetailView({
         onClose={() => setCostSheetOpen(false)}
         defaultLeadId={lead.id}
         defaultLeadName={lead.fullName ?? "Lead"}
+      />
+
+      <ShareWhatsappDialog
+        open={shareWhatsappOpen}
+        onOpenChange={setShareWhatsappOpen}
+        defaultLeadId={lead.id}
+        defaultLeadName={lead.fullName ?? "Lead"}
+        projectId={lead.projectId ?? undefined}
       />
     </div>
   );

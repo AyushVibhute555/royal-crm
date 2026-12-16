@@ -15,6 +15,7 @@ import {
   users,
 } from "../../db/schema/index.js";
 import { getInboxChannelAdapter } from "../../integrations/inbox/index.js";
+import { isRecipientAllowlisted } from "../../integrations/whatsapp/index.js";
 import { recordAuditLog } from "../audit/service.js";
 import { AuthorizationError, type AuthUserContext } from "../../middleware/authz.js";
 import {
@@ -240,11 +241,29 @@ export async function sendTextMessageService(
 
     const [identity] = conv.contactIdentityId
       ? await tx
-          .select({ waId: contactIdentities.waId })
+          .select({
+            waId: contactIdentities.waId,
+            bsuid: contactIdentities.bsuid,
+          })
           .from(contactIdentities)
           .where(eq(contactIdentities.id, conv.contactIdentityId))
           .limit(1)
       : [];
+
+    if (
+      adapter.mode() === "live" &&
+      !isRecipientAllowlisted({
+        phoneE164: contactRow.primaryPhoneE164,
+        waId: identity?.waId ?? null,
+        bsuid: identity?.bsuid ?? null,
+      })
+    ) {
+      throw new InboxRuleError(
+        "RECIPIENT_NOT_ALLOWLISTED",
+        "Recipient is not in WHATSAPP_ALLOWLIST. Add this phone number or BSUID to WHATSAPP_ALLOWLIST before sending live messages.",
+        403,
+      );
+    }
 
     const sendRes = await adapter.send({
       orgId,
@@ -252,6 +271,7 @@ export async function sendTextMessageService(
       channel: conv.channel,
       recipientPhoneE164: contactRow.primaryPhoneE164,
       recipientWaId: identity?.waId ?? null,
+      recipientBsuid: identity?.bsuid ?? null,
       isDemoSeed: contactRow.isDemoSeed,
       kind: "text",
       body: cleanBody,
@@ -269,8 +289,10 @@ export async function sendTextMessageService(
         status: sendRes.status,
         body: cleanBody,
         providerMessageId: sendRes.providerMessageId,
+        errorCode: sendRes.errorCode ?? null,
+        errorMessage: sendRes.errorMessage ?? null,
         clientMessageId: body.clientMessageId ?? null,
-        sentAt: sendRes.sentAt,
+        sentAt: sendRes.status === "failed" ? null : sendRes.sentAt,
         metadata: { simulated: sendRes.mode === "simulated" },
       })
       .returning();
@@ -351,13 +373,14 @@ export async function sendTextMessageService(
         conversationId,
         channel: txResult.channel,
         kind: "text",
+        status: txResult.message.status,
         simulated: txResult.message.isSimulated,
       },
     });
   }
 
   return {
-    ok: true,
+    ok: txResult.message.status !== "failed",
     deduplicated: txResult.deduplicated,
     message: txResult.message,
     serviceWindow: txResult.serviceWindow,
@@ -473,9 +496,31 @@ export async function sendTemplateMessageService(
           .limit(1)
       : [];
 
+    const [overrideProject] = body.projectId
+      ? await tx
+          .select({
+            reraStatus: projects.reraStatus,
+            reraNumber: projects.reraNumber,
+            reraDeclaration: projects.reraDeclaration,
+            name: projects.name,
+          })
+          .from(projects)
+          .where(and(eq(projects.orgId, orgId), eq(projects.id, body.projectId)))
+          .limit(1)
+      : [];
+
+    const effectiveProject = overrideProject ?? (leadWithProj?.projectReraStatus
+      ? {
+          reraStatus: leadWithProj.projectReraStatus,
+          reraNumber: leadWithProj.projectReraNumber,
+          reraDeclaration: leadWithProj.projectReraDeclaration,
+          name: leadWithProj.projectName,
+        }
+      : null);
+
     const mergedVars: Record<string, string> = {
       ...(leadWithProj?.leadName ? { lead_name: leadWithProj.leadName } : { lead_name: contactRow.fullName }),
-      ...(leadWithProj?.projectName ? { project_name: leadWithProj.projectName } : {}),
+      ...(effectiveProject?.name ? { project_name: effectiveProject.name } : {}),
       ...body.variables,
     };
 
@@ -485,11 +530,11 @@ export async function sendTemplateMessageService(
       variables: mergedVars,
     });
 
-    const projectContext = leadWithProj?.projectReraStatus
+    const projectContext = effectiveProject
       ? {
-          reraStatus: leadWithProj.projectReraStatus,
-          reraNumber: leadWithProj.projectReraNumber,
-          reraDeclaration: leadWithProj.projectReraDeclaration,
+          reraStatus: effectiveProject.reraStatus,
+          reraNumber: effectiveProject.reraNumber,
+          reraDeclaration: effectiveProject.reraDeclaration,
         }
       : null;
 
@@ -509,11 +554,29 @@ export async function sendTemplateMessageService(
     const now = new Date();
     const [identity] = conv.contactIdentityId
       ? await tx
-          .select({ waId: contactIdentities.waId })
+          .select({
+            waId: contactIdentities.waId,
+            bsuid: contactIdentities.bsuid,
+          })
           .from(contactIdentities)
           .where(eq(contactIdentities.id, conv.contactIdentityId))
           .limit(1)
       : [];
+
+    if (
+      adapter.mode() === "live" &&
+      !isRecipientAllowlisted({
+        phoneE164: contactRow.primaryPhoneE164,
+        waId: identity?.waId ?? null,
+        bsuid: identity?.bsuid ?? null,
+      })
+    ) {
+      throw new InboxRuleError(
+        "RECIPIENT_NOT_ALLOWLISTED",
+        "Recipient is not in WHATSAPP_ALLOWLIST. Add this phone number or BSUID to WHATSAPP_ALLOWLIST before sending live messages.",
+        403,
+      );
+    }
 
     const sendRes = await adapter.send({
       orgId,
@@ -521,6 +584,7 @@ export async function sendTemplateMessageService(
       channel: conv.channel,
       recipientPhoneE164: contactRow.primaryPhoneE164,
       recipientWaId: identity?.waId ?? null,
+      recipientBsuid: identity?.bsuid ?? null,
       isDemoSeed: contactRow.isDemoSeed,
       kind: "template",
       body: withRera.body,
@@ -550,8 +614,10 @@ export async function sendTemplateMessageService(
         body: withRera.body,
         renderedVariables: variableSnapshot,
         providerMessageId: sendRes.providerMessageId,
+        errorCode: sendRes.errorCode ?? null,
+        errorMessage: sendRes.errorMessage ?? null,
         clientMessageId: body.clientMessageId ?? null,
-        sentAt: sendRes.sentAt,
+        sentAt: sendRes.status === "failed" ? null : sendRes.sentAt,
         metadata: { simulated: sendRes.mode === "simulated" },
       })
       .returning();
@@ -633,6 +699,7 @@ export async function sendTemplateMessageService(
         conversationId,
         channel: txResult.channel,
         kind: "template",
+        status: txResult.message.status,
         templateId: txResult.templateId,
         simulated: txResult.message.isSimulated,
       },
@@ -640,7 +707,7 @@ export async function sendTemplateMessageService(
   }
 
   return {
-    ok: true,
+    ok: txResult.message.status !== "failed",
     deduplicated: txResult.deduplicated,
     message: txResult.message,
     serviceWindow: txResult.serviceWindow,

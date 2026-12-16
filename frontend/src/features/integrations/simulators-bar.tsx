@@ -13,6 +13,7 @@ import {
   useSimulateBatchMutation,
   useSimulateLinkedinLeadMutation,
   useSimulateMetaLeadMutation,
+  useSimulateWhatsappWebhookMutation,
 } from "./queries";
 
 export function SimulatorsBar({
@@ -44,10 +45,27 @@ export function SimulatorsBar({
     () => linkedinCampaigns[0]?.id ?? "",
   );
   const [batchCount, setBatchCount] = useState<number>(5);
+  const [waScenario, setWaScenario] = useState<"bsuid_inbound" | "phone_inbound">(
+    "bsuid_inbound",
+  );
 
   const simMeta = useSimulateMetaLeadMutation();
   const simLinkedin = useSimulateLinkedinLeadMutation();
   const simBatch = useSimulateBatchMutation();
+  const simWhatsapp = useSimulateWhatsappWebhookMutation();
+
+  const handleSimulateWhatsapp = async () => {
+    try {
+      const res = await simWhatsapp.mutateAsync({ scenario: waScenario });
+      toast.success(
+        `${res.label}: WhatsApp Cloud webhook processed (${res.events[0]?.eventKey ?? "ok"})`,
+      );
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "WhatsApp simulation failed",
+      );
+    }
+  };
 
   const handleSimulateMeta = async () => {
     try {
@@ -125,7 +143,7 @@ export function SimulatorsBar({
         </div>
       </CardHeader>
 
-      <CardContent className="grid gap-4 md:grid-cols-3">
+      <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {/* Meta Lead Ad Simulator */}
         <div className="space-y-2.5 rounded-md border border-border bg-card p-3">
           <div className="flex items-center justify-between">
@@ -261,6 +279,50 @@ export function SimulatorsBar({
             {simBatch.isPending
               ? "Running Batch..."
               : "Simulate batch (Simulated)"}
+          </Button>
+        </div>
+
+        {/* WhatsApp Cloud Webhook Simulator */}
+        <div className="space-y-2.5 rounded-md border border-border bg-card p-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold">WhatsApp Cloud Webhook</span>
+            <Badge variant="outline" className="text-[10px]">
+              Simulated
+            </Badge>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="sim-wa-scenario" className="text-[11px]">
+              Inbound scenario
+            </Label>
+            <select
+              id="sim-wa-scenario"
+              className="h-8 w-full rounded-md border border-input bg-background px-2 text-xs"
+              value={waScenario}
+              onChange={(e) =>
+                setWaScenario(e.target.value as "bsuid_inbound" | "phone_inbound")
+              }
+            >
+              <option value="bsuid_inbound">Phoneless BSUID Inbound</option>
+              <option value="phone_inbound">Phone-shared Inbound</option>
+            </select>
+          </div>
+          <p className="text-[11px] leading-snug text-muted-foreground">
+            Sends an <code>X-Hub-Signature-256</code> signed webhook directly to{" "}
+            <code>/api/webhooks/whatsapp</code>.
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="w-full"
+            disabled={simWhatsapp.isPending}
+            onClick={handleSimulateWhatsapp}
+            data-testid="simulate-whatsapp-webhook-btn"
+          >
+            <Play className="mr-1.5 size-3.5" />
+            {simWhatsapp.isPending
+              ? "Simulating WhatsApp..."
+              : "Simulate WhatsApp webhook (Simulated)"}
           </Button>
         </div>
       </CardContent>

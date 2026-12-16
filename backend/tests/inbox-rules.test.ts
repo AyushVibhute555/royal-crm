@@ -176,7 +176,7 @@ describe("M5a Unit: Inbox 24h Service Window, Templates, RERA Footer, Consent & 
     expect(forOwner.email).toBe("kiran.rao@example.com");
   });
 
-  it("blocks live dispatch to is_demo_seed contacts and refuses WHATSAPP_MODE=live in M5a env", () => {
+  it("blocks live dispatch to is_demo_seed contacts and requires live credentials when WHATSAPP_MODE=live", () => {
     expect(() =>
       assertDemoContactNotDispatchedLive({
         isDemoSeed: true,
@@ -192,6 +192,6 @@ describe("M5a Unit: Inbox 24h Service Window, Templates, RERA Footer, Consent & 
         WEBHOOKS_ENABLED: "false",
         WHATSAPP_MODE: "live",
       }),
-    ).toThrow(/WHATSAPP_MODE=live is refused in M5a/);
+    ).toThrow(/WHATSAPP_MODE=live requires/);
   });
 });

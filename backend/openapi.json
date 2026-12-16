@@ -21404,6 +21404,11 @@
                       "type": "string"
                     }
                   },
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
                   "clientMessageId": {
                     "type": "string",
                     "minLength": 4,
@@ -23097,6 +23102,249 @@
         }
       }
     },
+    "/api/inbox/share-brochure": {
+      "post": {
+        "summary": "Share project brochure on WhatsApp for a lead (uses Brochure template with RERA & consent checks)",
+        "tags": [
+          "Inbox"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "leadId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "plotLabel": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "kn"
+                    ]
+                  },
+                  "clientMessageId": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "leadId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deduplicated": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "conversationId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "instagram",
+                            "messenger"
+                          ]
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "inbound",
+                            "outbound",
+                            "internal_note"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "text",
+                            "template",
+                            "internal_note",
+                            "system"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "queued",
+                            "sent",
+                            "delivered",
+                            "read",
+                            "failed"
+                          ]
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "templateId": {
+                          "nullable": true,
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "templateName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "renderedVariables": {
+                          "nullable": true,
+                          "type": "object",
+                          "additionalProperties": {}
+                        },
+                        "providerMessageId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "clientMessageId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "errorCode": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "errorMessage": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sentByUserId": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "sentByUserName": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "isSimulated": {
+                          "type": "boolean"
+                        },
+                        "sentAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "deliveredAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "readAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "conversationId",
+                        "channel",
+                        "direction",
+                        "kind",
+                        "status",
+                        "body",
+                        "templateId",
+                        "templateName",
+                        "renderedVariables",
+                        "providerMessageId",
+                        "clientMessageId",
+                        "errorCode",
+                        "errorMessage",
+                        "sentByUserId",
+                        "sentByUserName",
+                        "isSimulated",
+                        "sentAt",
+                        "deliveredAt",
+                        "readAt",
+                        "createdAt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "serviceWindow": {
+                      "type": "object",
+                      "properties": {
+                        "hasInbound": {
+                          "type": "boolean"
+                        },
+                        "isOpen": {
+                          "type": "boolean"
+                        },
+                        "expiresAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "remainingSeconds": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "hasInbound",
+                        "isOpen",
+                        "expiresAt",
+                        "remainingSeconds"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "conversationId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "deduplicated",
+                    "message",
+                    "serviceWindow",
+                    "conversationId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/integrations/status": {
       "get": {
         "summary": "Integration hub status cards from adapter mode() + 7-day counts",
@@ -23343,6 +23591,35 @@
         }
       }
     },
+    "/api/integrations/whatsapp-verify-token/reveal": {
+      "post": {
+        "summary": "Reveal WHATSAPP_VERIFY_TOKEN (Owner only, audited)",
+        "tags": [
+          "Integrations"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/integrations/events": {
       "get": {
         "summary": "List webhook integration events with masked phone/email (Marketing gets counts only)",
@@ -23355,7 +23632,8 @@
               "type": "string",
               "enum": [
                 "meta_leads",
-                "linkedin_leads"
+                "linkedin_leads",
+                "whatsapp_cloud"
               ]
             },
             "in": "query",
@@ -24253,13 +24531,111 @@
                     "type": "string",
                     "enum": [
                       "meta_leads",
-                      "linkedin_leads"
+                      "linkedin_leads",
+                      "whatsapp_cloud"
                     ]
                   }
                 },
                 "required": [
                   "provider"
                 ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "label": {
+                      "type": "string",
+                      "enum": [
+                        "Simulated"
+                      ]
+                    },
+                    "createdCount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "provider": {
+                            "type": "string"
+                          },
+                          "eventKey": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "provider",
+                          "eventKey",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "label",
+                    "createdCount",
+                    "events"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/integrations/simulate/whatsapp-webhook": {
+      "post": {
+        "summary": "DEMO_MODE + Owner: simulate a signed WhatsApp Cloud webhook (inbound phone, phoneless BSUID, or read status)",
+        "tags": [
+          "Integrations"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scenario": {
+                    "default": "bsuid_inbound",
+                    "type": "string",
+                    "enum": [
+                      "phone_inbound",
+                      "bsuid_inbound",
+                      "status_read"
+                    ]
+                  },
+                  "messageText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "targetWamid": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 120
+                  }
+                }
               }
             }
           }

@@ -23,26 +23,30 @@ describe("parseEnv", () => {
     expect(parsed.APP_URL).toBe("http://localhost:4000");
   });
 
-  it("parses boolean and numeric flags accurately and refuses WHATSAPP_MODE=live in M5a", () => {
+  it("parses boolean and numeric flags accurately and validates WHATSAPP_MODE=live credentials", () => {
     const parsed = parseEnv({
       ...baseEnv,
       DEMO_MODE: "true",
       DEMO_TIME_SCALE: "60",
       TRUSTED_PROXY_HOPS: "1",
-      WHATSAPP_MODE: "simulated",
+      WHATSAPP_MODE: "live",
+      WHATSAPP_PHONE_NUMBER_ID: "123456789012345",
+      WHATSAPP_ACCESS_TOKEN: "wa-test-access-token-16plus-chars",
+      WHATSAPP_VERIFY_TOKEN: "wa-verify-token-8",
+      META_APP_SECRET: "meta-app-secret-16plus-chars",
     });
 
     expect(parsed.DEMO_MODE).toBe(true);
     expect(parsed.DEMO_TIME_SCALE).toBe(60);
     expect(parsed.TRUSTED_PROXY_HOPS).toBe(1);
-    expect(parsed.WHATSAPP_MODE).toBe("simulated");
+    expect(parsed.WHATSAPP_MODE).toBe("live");
 
     expect(() =>
       parseEnv({
         ...baseEnv,
         WHATSAPP_MODE: "live",
       }),
-    ).toThrow(/WHATSAPP_MODE=live is refused in M5a/);
+    ).toThrow(/WHATSAPP_MODE=live requires/);
   });
 
   it("fails startup when DATABASE_URL, BETTER_AUTH_SECRET, or PUBLIC_FORM_SECRET is missing or invalid", () => {

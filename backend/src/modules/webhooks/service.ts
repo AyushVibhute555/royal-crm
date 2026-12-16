@@ -14,16 +14,31 @@ import {
   extractMetaLeadgenItems,
   metaLeadsAdapter,
 } from "../../integrations/meta-leads/index.js";
+import {
+  extractWhatsappEventKey,
+  processWhatsappCloudWebhook,
+  redactWhatsappSecrets,
+} from "../../integrations/whatsapp/index.js";
 
-export type WebhookProviderKey = "meta_leads" | "linkedin_leads";
+export type WebhookProviderKey =
+  | "meta_leads"
+  | "linkedin_leads"
+  | "whatsapp_cloud";
+
+function mapEventProviderToStatusProvider(provider: WebhookProviderKey): string {
+  if (provider === "meta_leads") return "meta_lead_ads";
+  if (provider === "linkedin_leads") return "linkedin_lead_gen";
+  return "whatsapp_cloud";
+}
 
 export function sanitizeWebhookError(err: unknown): string {
   const env = getEnv();
   const raw = err instanceof Error ? err.message : String(err ?? "Unknown webhook error");
-  let sanitized = raw;
+  let sanitized = redactWhatsappSecrets(raw);
   for (const secret of [
     env.META_APP_SECRET,
     env.META_LEADS_VERIFY_TOKEN,
+    env.WHATSAPP_VERIFY_TOKEN,
     env.LINKEDIN_SIMULATED_SECRET,
     env.PUBLIC_FORM_SECRET,
     env.BETTER_AUTH_SECRET,
@@ -58,6 +73,8 @@ export function extractEventKey(
       if (items[0]?.leadgen_id) {
         return items[0].leadgen_id;
       }
+    } else if (provider === "whatsapp_cloud") {
+      return extractWhatsappEventKey(rawBody, parsedPayload);
     } else {
       return linkedinLeadsAdapter.extractEventKey(parsedPayload);
     }
@@ -74,6 +91,9 @@ export async function runWebhookAdapterForProvider(
 ) {
   if (provider === "meta_leads") {
     return metaLeadsAdapter.processEvent(orgId, payload);
+  }
+  if (provider === "whatsapp_cloud") {
+    return processWhatsappCloudWebhook(orgId, payload);
   }
   return linkedinLeadsAdapter.processEvent(orgId, payload);
 }
@@ -137,8 +157,10 @@ export async function ingestSignedWebhookEvent(params: {
       .where(
         and(
           eq(integrationStatus.orgId, orgId),
-          eq(integrationStatus.provider,
-            params.provider === "meta_leads" ? "meta_lead_ads" : "linkedin_lead_gen"),
+          eq(
+            integrationStatus.provider,
+            mapEventProviderToStatusProvider(params.provider),
+          ),
         ),
       );
 
@@ -177,7 +199,7 @@ export async function ingestSignedWebhookEvent(params: {
           eq(integrationStatus.orgId, orgId),
           eq(
             integrationStatus.provider,
-            params.provider === "meta_leads" ? "meta_lead_ads" : "linkedin_lead_gen",
+            mapEventProviderToStatusProvider(params.provider),
           ),
         ),
       );
@@ -206,7 +228,7 @@ export async function ingestSignedWebhookEvent(params: {
           eq(integrationStatus.orgId, orgId),
           eq(
             integrationStatus.provider,
-            params.provider === "meta_leads" ? "meta_lead_ads" : "linkedin_lead_gen",
+            mapEventProviderToStatusProvider(params.provider),
           ),
         ),
       );
@@ -249,7 +271,11 @@ export async function replayIntegrationEventById(
   }
 
   const provider = ev.provider as WebhookProviderKey;
-  if (provider !== "meta_leads" && provider !== "linkedin_leads") {
+  if (
+    provider !== "meta_leads" &&
+    provider !== "linkedin_leads" &&
+    provider !== "whatsapp_cloud"
+  ) {
     throw new Error(`Unsupported webhook provider for replay: ${ev.provider}`);
   }
 

@@ -11,6 +11,7 @@ import {
   FileText,
   FlaskConical,
   Lock,
+  PhoneCall,
   RefreshCw,
   Send,
   StickyNote,
@@ -370,12 +371,52 @@ export function ConversationThreadPane({
                 {conv.contact.fullName}
               </span>
               <Badge variant="outline" className="text-[10px] capitalize">
-                {conv.channel} · Simulated
+                {conv.channel} ·{" "}
+                {conv.adapterMode === "live" ? "Live" : "Simulated"}
               </Badge>
             </div>
-            <div className="text-[11px] text-muted-foreground">
-              {conv.contact.phone ?? "No phone"}
-              {conv.contact.email ? ` • ${conv.contact.email}` : ""}
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+              {conv.contact.phone ? (
+                <span>
+                  {conv.contact.phone}
+                  {conv.contact.email ? ` • ${conv.contact.email}` : ""}
+                </span>
+              ) : (
+                <>
+                  <Badge
+                    variant="outline"
+                    className="h-5 px-1.5 text-[10px]"
+                    data-testid="bsuid-no-phone-badge"
+                  >
+                    Phone not shared (BSUID)
+                  </Badge>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-5 gap-1 px-2 text-[10px]"
+                    disabled={sendTextMutation.isPending}
+                    data-testid="request-phone-btn"
+                    onClick={() => {
+                      if (!conv.serviceWindow.hasInbound || !windowCountdown.isOpen) {
+                        setTemplateOpen(true);
+                        return;
+                      }
+                      const reqId =
+                        typeof crypto !== "undefined" && "randomUUID" in crypto
+                          ? crypto.randomUUID()
+                          : `req-phone-${Date.now()}`;
+                      void sendTextWithId(
+                        "Thank you for contacting Royal Infra Realty. Could you please share your preferred phone number so our advisor can share the plot brochure and coordinate a call?",
+                        reqId,
+                      );
+                    }}
+                  >
+                    <PhoneCall className="size-2.5" />
+                    Request phone number
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -579,6 +620,14 @@ export function ConversationThreadPane({
                         </div>
                       )}
                       <SafeMessageText text={msg.body} />
+                      {msg.status === "failed" && msg.errorMessage && (
+                        <div
+                          className="mt-1.5 rounded bg-destructive/20 px-2 py-1 text-[10px] text-destructive-foreground"
+                          data-testid={`message-failed-reason-${msg.id}`}
+                        >
+                          Delivery failed: {msg.errorMessage}
+                        </div>
+                      )}
                       <div
                         className={cn(
                           "mt-1 flex items-center justify-end gap-1.5 text-[10px]",

@@ -10,7 +10,7 @@ export const integrationKeys = {
   all: ["integrations"] as const,
   status: () => ["integrations", "status"] as const,
   events: (filters: {
-    provider?: "meta_leads" | "linkedin_leads";
+    provider?: "meta_leads" | "linkedin_leads" | "whatsapp_cloud";
     status?: "received" | "processed" | "duplicate" | "failed";
     dateFrom?: string;
     dateTo?: string;
@@ -36,7 +36,7 @@ export function useIntegrationsStatusQuery() {
 }
 
 export function useIntegrationEventsQuery(filters: {
-  provider?: "meta_leads" | "linkedin_leads";
+  provider?: "meta_leads" | "linkedin_leads" | "whatsapp_cloud";
   status?: "received" | "processed" | "duplicate" | "failed";
   dateFrom?: string;
   dateTo?: string;
@@ -87,10 +87,14 @@ export function useCapiOverviewQuery() {
 export function useRevealVerifyTokenMutation() {
   const api = createBrowserApiClient();
   return useMutation({
-    mutationFn: async () => {
-      const { data, error } = await api.POST(
-        "/api/integrations/meta-verify-token/reveal",
-      );
+    mutationFn: async (
+      provider: "meta_leads" | "whatsapp_cloud" = "meta_leads",
+    ) => {
+      const path =
+        provider === "whatsapp_cloud"
+          ? "/api/integrations/whatsapp-verify-token/reveal"
+          : "/api/integrations/meta-verify-token/reveal";
+      const { data, error } = await api.POST(path);
       if (error || !data) {
         throw new Error(
           extractApiErrorMessage(error, "Unable to reveal verify token"),
@@ -243,11 +247,44 @@ export function useSimulateBatchMutation() {
   });
 }
 
+export function useSimulateWhatsappWebhookMutation() {
+  const api = createBrowserApiClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: {
+      scenario: "phone_inbound" | "bsuid_inbound" | "status_read";
+      messageText?: string;
+      targetWamid?: string;
+    }) => {
+      const { data, error } = await api.POST(
+        "/api/integrations/simulate/whatsapp-webhook",
+        { body },
+      );
+      if (error || !data) {
+        throw new Error(
+          extractApiErrorMessage(
+            error,
+            "WhatsApp webhook simulation failed",
+          ),
+        );
+      }
+      return data;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: integrationKeys.all });
+      void qc.invalidateQueries({ queryKey: ["leads"] });
+      void qc.invalidateQueries({ queryKey: ["inbox"] });
+    },
+  });
+}
+
 export function useTestConnectionMutation() {
   const api = createBrowserApiClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (provider: "meta_leads" | "linkedin_leads") => {
+    mutationFn: async (
+      provider: "meta_leads" | "linkedin_leads" | "whatsapp_cloud",
+    ) => {
       const { data, error } = await api.POST(
         "/api/integrations/test-connection",
         { body: { provider } },
@@ -262,6 +299,7 @@ export function useTestConnectionMutation() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: integrationKeys.all });
       void qc.invalidateQueries({ queryKey: ["leads"] });
+      void qc.invalidateQueries({ queryKey: ["inbox"] });
     },
   });
 }

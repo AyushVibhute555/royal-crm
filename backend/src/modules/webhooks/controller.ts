@@ -105,11 +105,17 @@ export async function handleWhatsappWebhook(
     });
   }
 
+  const res = await ingestSignedWebhookEvent({
+    provider: "whatsapp_cloud",
+    rawBody,
+  });
+
   return reply.status(200).send({
     ok: true,
     mode: whatsappAdapter.mode(),
     received: true,
-    status: "ignored",
+    status: res.status,
+    eventId: res.eventId || undefined,
   });
 }
 

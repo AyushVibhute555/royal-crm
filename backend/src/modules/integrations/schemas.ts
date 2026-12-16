@@ -5,6 +5,7 @@ export const integrationModeSchema = z.enum(["live", "simulated", "not_connected
 export const integrationProviderFilterSchema = z.enum([
   "meta_leads",
   "linkedin_leads",
+  "whatsapp_cloud",
 ]);
 
 export const integrationEventStatusSchema = z.enum([
@@ -168,8 +169,16 @@ export const simulateBatchBodySchema = z.object({
   count: z.coerce.number().int().min(1).max(25).default(5),
 });
 
+export const simulateWhatsappWebhookBodySchema = z.object({
+  scenario: z
+    .enum(["phone_inbound", "bsuid_inbound", "status_read"])
+    .default("bsuid_inbound"),
+  messageText: z.string().trim().min(1).max(500).optional(),
+  targetWamid: z.string().trim().min(4).max(120).optional(),
+});
+
 export const testConnectionBodySchema = z.object({
-  provider: z.enum(["meta_leads", "linkedin_leads"]),
+  provider: z.enum(["meta_leads", "linkedin_leads", "whatsapp_cloud"]),
 });
 
 export const simulationActionResponseSchema = z.object({

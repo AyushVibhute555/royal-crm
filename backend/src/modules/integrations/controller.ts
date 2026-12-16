@@ -8,6 +8,7 @@ import type {
   simulateBatchBodySchema,
   simulateLinkedinLeadBodySchema,
   simulateMetaLeadBodySchema,
+  simulateWhatsappWebhookBodySchema,
   testConnectionBodySchema,
   updateCapiMappingBodySchema,
   updateRetentionBodySchema,
@@ -25,6 +26,10 @@ import {
   updateCapiMappingService,
   updateRetentionService,
 } from "./service.js";
+import {
+  revealWhatsappVerifyTokenService,
+  simulateWhatsappWebhookService,
+} from "./whatsapp-simulator.js";
 
 export async function handleGetIntegrationsStatus(
   request: FastifyRequest,
@@ -180,6 +185,40 @@ export async function handleTestConnection(
     .status(200)
     .send(
       await testConnectionService(
+        request.server,
+        session.user,
+        request.body,
+        getClientIp(request),
+      ),
+    );
+}
+
+export async function handleRevealWhatsappVerifyToken(
+  request: FastifyRequest,
+  reply: FastifyReply,
+) {
+  const session = await requireSession(request);
+  return reply
+    .status(200)
+    .send(
+      await revealWhatsappVerifyTokenService(
+        session.user,
+        getClientIp(request),
+      ),
+    );
+}
+
+export async function handleSimulateWhatsappWebhook(
+  request: FastifyRequest<{
+    Body: z.infer<typeof simulateWhatsappWebhookBodySchema>;
+  }>,
+  reply: FastifyReply,
+) {
+  const session = await requireSession(request);
+  return reply
+    .status(200)
+    .send(
+      await simulateWhatsappWebhookService(
         request.server,
         session.user,
         request.body,
