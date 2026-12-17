@@ -34,9 +34,9 @@ export function proxy(request: NextRequest) {
   const sessionCookie = getSessionCookie(request);
 
   if (pathname === "/login") {
-    if (sessionCookie) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
-    }
+    // Do not redirect to /dashboard on cookie presence alone: an expired or
+    // revoked cookie would bounce between /dashboard (backend check) and /login.
+    // login/page.tsx performs the real backend session verification before redirecting.
     return NextResponse.next();
   }
 

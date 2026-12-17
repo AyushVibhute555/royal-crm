@@ -67,6 +67,25 @@ test.describe("M0 Foundation", () => {
     ).toBeVisible();
   });
 
+  test("stale or revoked session cookie does not cause redirect loop on /dashboard", async ({
+    context,
+    page,
+  }) => {
+    await context.addCookies([
+      {
+        name: "better-auth.session_token",
+        value: "stale-invalid-session-token-from-previous-run",
+        domain: "localhost",
+        path: "/",
+      },
+    ]);
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login/);
+    await expect(
+      page.getByRole("heading", { name: "Sign in to your workspace" }),
+    ).toBeVisible();
+  });
+
   test("public sign-up endpoint is disabled", async ({ request }) => {
     const response = await request.post("/api/auth/sign-up/email", {
       data: {
