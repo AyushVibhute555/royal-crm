@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -87,6 +88,9 @@ export const messageTemplates = pgTable(
     isReraRequired: boolean("is_rera_required").notNull().default(false),
     needsNativeReview: boolean("needs_native_review").notNull().default(false),
     providerTemplateName: text("provider_template_name"),
+    version: integer("version").notNull().default(1),
+    isActive: boolean("is_active").notNull().default(true),
+    supersedesTemplateId: uuid("supersedes_template_id"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),

@@ -177,6 +177,10 @@ export async function offboardAgent(user: AuthUserContext, body: {
   const db = getDb();
 
   return db.transaction(async (tx) => {
+    await tx.select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.orgId, user.orgId!), eq(users.role, "owner_admin"), eq(users.isActive, true)))
+      .for("update");
     const [target] = await tx.select({
       id: users.id,
       role: users.role,

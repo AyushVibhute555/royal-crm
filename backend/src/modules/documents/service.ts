@@ -362,6 +362,9 @@ export async function generateBookingAckPdfService(
     milestones: ledger.installments,
     termsNotice: orgCfg.bookingAckTerms.notice,
     termsClauses: orgCfg.bookingAckTerms.clauses,
+    reraLineSnapshot: row.booking.reraLineSnapshot,
+    termsNoticeSnapshot: row.booking.termsNoticeSnapshot,
+    termsClausesSnapshot: row.booking.termsClausesSnapshot,
   });
 
   const pdfBuffer = await renderDocumentPdfBuffer(viewModel);

@@ -13,10 +13,12 @@ import {
   payments,
   plots,
   projects,
+  organizations,
 } from "../../db/schema/index.js";
 import { AuthorizationError, type AuthUserContext } from "../../middleware/authz.js";
 import { maybeRecordSimulatedCapiEventTx } from "../../integrations/capi/index.js";
 import { safeTriggerAutomations } from "../../automation/index.js";
+import { formatReraLineText } from "../documents/view-models.js";
 import { maskEmail, maskPhone } from "../leads/masking.js";
 import {
   buildMilestonesFromTemplate,
@@ -520,6 +522,19 @@ export async function createBookingService(
       }
 
       const cfg = await getOrgBookingSettings(orgId, tx);
+      const [orgSnapshot] = await tx
+        .select({ name: organizations.name })
+        .from(organizations)
+        .where(eq(organizations.id, orgId))
+        .limit(1);
+      const reraLineSnapshot = formatReraLineText(
+        projectRow.reraStatus,
+        projectRow.reraNumber,
+        projectRow.reraDeclaration,
+      );
+      const termsHashSnapshot = createHash("sha256")
+        .update(JSON.stringify(cfg.bookingAckTerms))
+        .digest("hex");
       const { agreedPriceInr } = evaluateDiscountPolicy({
         basePriceInr,
         discountInr: rawBody.discountInr,
@@ -568,6 +583,12 @@ export async function createBookingService(
           parcelId: rawBody.assetType === "parcel" ? rawBody.assetId : null,
           bookedById: user.id,
           bookingNumber,
+          companyNameSnapshot: orgSnapshot?.name ?? "Royal Infra Realty",
+          reraLineSnapshot,
+          termsVersionSnapshot: `terms-${termsHashSnapshot.slice(0, 12)}`,
+          termsHashSnapshot,
+          termsNoticeSnapshot: cfg.bookingAckTerms.notice,
+          termsClausesSnapshot: cfg.bookingAckTerms.clauses,
           basePriceInr,
           discountInr: rawBody.discountInr,
           discountReason:

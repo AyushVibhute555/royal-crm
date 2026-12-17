@@ -31,6 +31,7 @@ import { registerNotificationsRoutes } from "./modules/notifications/index.js";
 import { registerPipelineRoutes } from "./modules/pipeline/index.js";
 import { registerPublicCaptureRoutes } from "./modules/public-capture/index.js";
 import { registerSecurityRoutes } from "./modules/security/index.js";
+import { registerSettingsRoutes } from "./modules/settings/index.js";
 import { registerReportsRoutes } from "./modules/reports/index.js";
 import { registerVisitsRoutes } from "./modules/visits/index.js";
 import { registerWebhookRoutes } from "./modules/webhooks/index.js";
@@ -93,6 +94,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await registerAuthRoutes(app);
   await registerDashboardRoutes(app);
   await registerSecurityRoutes(app);
+  await registerSettingsRoutes(app);
   await registerReportsRoutes(app);
   await registerLeadsRoutes(app);
   await registerInventoryRoutes(app);

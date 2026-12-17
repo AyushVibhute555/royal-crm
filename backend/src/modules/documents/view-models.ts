@@ -206,6 +206,9 @@ export function buildBookingAckViewModel(input: {
   milestones: { sortOrder: number; milestoneName: string; dueDate: string; amountInr: number }[];
   termsNotice: string;
   termsClauses: string[];
+  reraLineSnapshot?: string | null;
+  termsNoticeSnapshot?: string | null;
+  termsClausesSnapshot?: string[] | null;
 }): BookingAckViewModel {
   return {
     kind: "booking_acknowledgement",
@@ -221,7 +224,7 @@ export function buildBookingAckViewModel(input: {
     bookedDateIST: getDateStringIST(input.bookedAt),
     projectName: input.projectName,
     projectLocation: `${input.projectLocality}, ${input.projectCity}`,
-    reraLine: formatReraLineText(
+    reraLine: input.reraLineSnapshot ?? formatReraLineText(
       input.reraStatus,
       input.reraNumber,
       input.reraDeclaration,
@@ -248,8 +251,8 @@ export function buildBookingAckViewModel(input: {
       dueDate: m.dueDate,
       amountFormatted: formatInr(m.amountInr),
     })),
-    termsNotice: input.termsNotice,
-    termsClauses: input.termsClauses,
+    termsNotice: input.termsNoticeSnapshot ?? input.termsNotice,
+    termsClauses: input.termsClausesSnapshot ?? input.termsClauses,
   };
 }
 
