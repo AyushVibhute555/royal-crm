@@ -29,6 +29,9 @@ import {
 import { computeRuleBasedLeadScore } from "./scoring.js";
 import { serializeLeadForRole } from "./serializers.js";
 import type { z } from "zod";
+import { and, eq, gte } from "drizzle-orm";
+import { getDb } from "../../db/client.js";
+import { auditLogs } from "../../db/schema/index.js";
 import type {
   bulkLeadsBodySchema,
   createLeadBodySchema,
@@ -301,15 +304,31 @@ export async function getLeadDetailService(
   const refreshed = (await findLeadDetailById(leadId, orgId)) ?? detail;
 
   if (user.role === "agent") {
-    await recordAuditLog({
-      orgId,
-      actorUserId: user.id,
-      actorRole: user.role,
-      action: "lead_viewed",
-      targetType: "lead",
-      targetId: leadId,
-      ipAddress,
-    }).catch(() => {});
+    const db = getDb();
+    const cutoff = new Date(Date.now() - 10 * 60 * 1000);
+    const [recent] = await db
+      .select({ id: auditLogs.id })
+      .from(auditLogs)
+      .where(and(
+        eq(auditLogs.orgId, orgId),
+        eq(auditLogs.actorUserId, user.id),
+        eq(auditLogs.action, "lead_viewed"),
+        eq(auditLogs.targetType, "lead"),
+        eq(auditLogs.targetId, leadId),
+        gte(auditLogs.createdAt, cutoff),
+      ))
+      .limit(1);
+    if (!recent) {
+      await recordAuditLog({
+        orgId,
+        actorUserId: user.id,
+        actorRole: user.role,
+        action: "lead_viewed",
+        targetType: "lead",
+        targetId: leadId,
+        ipAddress,
+      }).catch(() => {});
+    }
   }
 
   const allDuplicates = await findDuplicateCandidates({

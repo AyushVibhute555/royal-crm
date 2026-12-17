@@ -8,9 +8,13 @@ const globalForDb = globalThis as unknown as {
 };
 
 function createPool(): Pool {
-  const { DATABASE_URL } = getEnv();
+  const env = getEnv();
+  const connectionString =
+    env.NODE_ENV === "test" && env.DATABASE_URL_TEST
+      ? env.DATABASE_URL_TEST
+      : env.DATABASE_URL;
   return new Pool({
-    connectionString: DATABASE_URL,
+    connectionString,
     max: 10,
   });
 }

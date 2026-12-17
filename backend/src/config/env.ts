@@ -21,6 +21,10 @@ const envSchema = z.object({
     z.string().url().default("http://localhost:4000"),
   ),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  DATABASE_URL_TEST: z.preprocess(
+    emptyToUndefined,
+    z.string().min(1).optional(),
+  ),
   BETTER_AUTH_SECRET: z
     .string()
     .min(16, "BETTER_AUTH_SECRET must be at least 16 characters"),

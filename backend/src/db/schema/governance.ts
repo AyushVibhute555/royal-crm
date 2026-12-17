@@ -181,6 +181,50 @@ export const integrationStatus = pgTable(
   ],
 );
 
+export const dataRequests = pgTable(
+  "data_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orgId: uuid("org_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    leadId: uuid("lead_id").references(() => leads.id, {
+      onDelete: "set null",
+    }),
+    contactId: uuid("contact_id").references(() => contacts.id, {
+      onDelete: "set null",
+    }),
+    requestType: text("request_type").notNull(),
+    status: text("status").notNull().default("requested"),
+    subjectName: text("subject_name").notNull(),
+    subjectReference: text("subject_reference").notNull(),
+    reason: text("reason").notNull(),
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+    approvedById: text("approved_by_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    executedById: text("executed_by_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    executedAt: timestamp("executed_at", { withTimezone: true }),
+    createdById: text("created_by_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("data_requests_org_status_idx").on(table.orgId, table.status),
+    index("data_requests_lead_idx").on(table.leadId),
+    index("data_requests_contact_idx").on(table.contactId),
+  ],
+);
+
 export const savedViews = pgTable(
   "saved_views",
   {

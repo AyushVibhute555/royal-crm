@@ -1,6 +1,9 @@
 import { fromNodeHeaders } from "better-auth/node";
 import type { FastifyRequest } from "fastify";
+import { eq } from "drizzle-orm";
 import { getAuth } from "../auth/index.js";
+import { getDb } from "../db/client.js";
+import { sessions, users } from "../db/schema/index.js";
 import {
   AuthorizationError,
   assertRole,
@@ -31,6 +34,28 @@ export async function getRequestSession(
   if (!result) {
     return null;
   }
+  const db = getDb();
+  const sessionUserId = (result.user as { id: string }).id;
+  const [activeSession] = await db
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(eq(sessions.id, result.session.id))
+    .limit(1);
+  if (!activeSession) {
+    return null;
+  }
+  const [dbUser] = await db
+    .select({
+      isActive: users.isActive,
+      orgId: users.orgId,
+      role: users.role,
+    })
+    .from(users)
+    .where(eq(users.id, sessionUserId))
+    .limit(1);
+  if (!dbUser?.isActive) {
+    return null;
+  }
 
   const rawUser = result.user as {
     id: string;
@@ -41,6 +66,11 @@ export async function getRequestSession(
     preferredUnit?: string | null;
     isActive?: boolean;
   };
+  if (dbUser) {
+    rawUser.orgId = dbUser.orgId;
+    rawUser.role = dbUser.role;
+    rawUser.isActive = dbUser.isActive;
+  }
 
   return {
     user: {
@@ -67,7 +97,7 @@ export async function requireSession(
     throw new AuthorizationError("Authentication required", 401);
   }
   if (!session.user.isActive) {
-    throw new AuthorizationError("Account is inactive", 403);
+    throw new AuthorizationError("Authentication required", 401);
   }
   return session;
 }

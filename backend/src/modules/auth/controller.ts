@@ -5,6 +5,10 @@ import { getAllowedOrigins, getEnv } from "../../config/env.js";
 import { DEMO_USERS } from "../../db/seed/users.js";
 import { getRequestSession } from "../../middleware/session.js";
 import type { UserRole } from "../../middleware/authz.js";
+import { eq } from "drizzle-orm";
+import { getDb } from "../../db/client.js";
+import { users } from "../../db/schema/index.js";
+import { recordAuditLog } from "../audit/service.js";
 
 function forwardSetCookies(source: Response, reply: FastifyReply): void {
   const setCookies =
@@ -44,6 +48,10 @@ function resolvePublicRequestOrigin(request: FastifyRequest): string {
   return env.BETTER_AUTH_URL ?? env.FRONTEND_URL;
 }
 
+function getFailedLoginIp(request: FastifyRequest): string | null {
+  return request.ip ?? null;
+}
+
 export async function handleBetterAuth(
   request: FastifyRequest,
   reply: FastifyReply,
@@ -72,6 +80,36 @@ export async function handleBetterAuth(
   });
 
   const authResponse = await getAuth().handler(webRequest);
+
+  if (!authResponse.ok && request.url.includes("/sign-in/email")) {
+    const body = typeof request.body === "string" ? request.body : JSON.stringify(request.body ?? {});
+    let email: string | undefined;
+    try {
+      email = (JSON.parse(body) as { email?: string }).email;
+    } catch {
+      email = undefined;
+    }
+    if (email) {
+      const db = getDb();
+      const [user] = await db
+        .select({ id: users.id, orgId: users.orgId, role: users.role })
+        .from(users)
+        .where(eq(users.email, email))
+        .limit(1);
+      if (user?.orgId) {
+        await recordAuditLog({
+          orgId: user.orgId,
+          actorUserId: user.id,
+          actorRole: user.role,
+          action: "failed_login",
+          targetType: "auth",
+          targetId: user.id,
+          ipAddress: getFailedLoginIp(request),
+          metadata: { result: "authentication_failed" },
+        }).catch(() => {});
+      }
+    }
+  }
 
   reply.status(authResponse.status);
   authResponse.headers.forEach((value, key) => {
@@ -142,6 +180,24 @@ export async function handleDemoRoleSwitch(
   });
 
   if (!authResponse.ok) {
+    const db = getDb();
+    const [user] = await db
+      .select({ id: users.id, orgId: users.orgId, role: users.role })
+      .from(users)
+      .where(eq(users.email, targetUser.email))
+      .limit(1);
+    if (user?.orgId) {
+      await recordAuditLog({
+        orgId: user.orgId,
+        actorUserId: user.id,
+        actorRole: user.role,
+        action: "failed_login",
+        targetType: "demo_role_switch",
+        targetId: user.id,
+        ipAddress: getFailedLoginIp(request),
+        metadata: { result: "demo_authentication_failed" },
+      }).catch(() => {});
+    }
     return reply.status(400).send({
       error: {
         code: "DEMO_USER_NOT_SEEDED",
