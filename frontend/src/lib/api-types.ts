@@ -288,7 +288,10 @@ export interface paths {
         /** Role-scoped executive overview metrics and portfolio summary */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    startDate?: string;
+                    endDate?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -317,6 +320,74 @@ export interface paths {
                                 totalAdSpendInr: number;
                                 blendedCplInr: number;
                             };
+                            period: {
+                                start: string;
+                                end: string;
+                            };
+                            kpis: {
+                                contactedPct: number;
+                                avgFirstResponseMinutes: number | null;
+                                visitsScheduled: number;
+                                visitsCompleted: number;
+                                costPerLeadInr: number | null;
+                                costPerVisitInr: number | null;
+                            };
+                            leadsOverTime: {
+                                date: string;
+                                meta: number;
+                                linkedin: number;
+                                landing_page: number;
+                                referral: number;
+                                offline: number;
+                                other: number;
+                            }[];
+                            funnel: {
+                                stage: string;
+                                count: number;
+                                conversionPct: number | null;
+                            }[];
+                            sourceSplit: {
+                                source: string;
+                                count: number;
+                            }[];
+                            responseHistogram: {
+                                bucket: string;
+                                count: number;
+                            }[];
+                            topCampaigns: {
+                                id: string;
+                                name: string;
+                                spendInr: number;
+                                leads: number;
+                                visits: number;
+                                costPerVisitInr: number | null;
+                                trend: number[];
+                            }[];
+                            localityDemand: {
+                                locality: string;
+                                count: number;
+                            }[];
+                            agentLeaderboard: {
+                                agentId: string;
+                                name: string;
+                                leads: number;
+                                contactedPct: number;
+                                visitsAttended: number;
+                                bookings: number;
+                                avgResponseMinutes: number | null;
+                            }[];
+                            alerts: {
+                                untouchedSla: number;
+                                overdueTasks: number;
+                                todaysVisits: number;
+                                expiringHolds: number;
+                            };
+                            activity: {
+                                id: string;
+                                type: string;
+                                summary: string;
+                                createdAt: string;
+                            }[];
                             projects: {
                                 id: string;
                                 name: string;
@@ -340,6 +411,235 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/{preset}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    startDate?: string;
+                    endDate?: string;
+                    projectId?: string;
+                    campaignId?: string;
+                    source?: string;
+                    ownerId?: string;
+                };
+                header?: never;
+                path: {
+                    preset: "marketing_roi" | "funnel" | "agent_performance" | "response_times" | "lost_reasons" | "source_quality" | "plot_velocity" | "locality_demand";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            preset: "marketing_roi" | "funnel" | "agent_performance" | "response_times" | "lost_reasons" | "source_quality" | "plot_velocity" | "locality_demand";
+                            title: string;
+                            columns: string[];
+                            rows: {
+                                [key: string]: (string | number | boolean) | null;
+                            }[];
+                            sampleData: boolean;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                name: string;
+                                filtersJson: {
+                                    [key: string]: unknown;
+                                };
+                                isShared: boolean;
+                                createdAt: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @default {} */
+                        filtersJson?: {
+                            [key: string]: unknown;
+                        };
+                        /** @default false */
+                        isShared?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            filtersJson: {
+                                [key: string]: unknown;
+                            };
+                            isShared: boolean;
+                            createdAt: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        preset: "marketing_roi" | "funnel" | "agent_performance" | "response_times" | "lost_reasons" | "source_quality" | "plot_velocity" | "locality_demand";
+                        startDate?: string;
+                        endDate?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": string;
+                    };
+                };
+                /** @description Default Response */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;

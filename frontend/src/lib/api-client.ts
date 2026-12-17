@@ -8,6 +8,8 @@ export type PublicConfigResponse =
   paths["/api/config"]["get"]["responses"]["200"]["content"]["application/json"];
 export type DashboardOverviewResponse =
   paths["/api/dashboard/overview"]["get"]["responses"]["200"]["content"]["application/json"];
+export type ReportResponse =
+  paths["/api/reports/{preset}"]["get"]["responses"]["200"]["content"]["application/json"];
 export type LeadsListResponse =
   paths["/api/leads"]["get"]["responses"]["200"]["content"]["application/json"];
 export type LeadItem = LeadsListResponse["items"][number];

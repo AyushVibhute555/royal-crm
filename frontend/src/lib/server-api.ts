@@ -5,6 +5,7 @@ import type {
   DashboardOverviewResponse,
   PublicConfigResponse,
   SessionResponse,
+  ReportResponse,
 } from "./api-client";
 import { getServerBackendUrl } from "./env";
 
@@ -58,11 +59,26 @@ export async function fetchServerPublicConfig(): Promise<PublicConfigResponse> {
   };
 }
 
-export async function fetchDashboardOverview(): Promise<DashboardOverviewResponse | null> {
+export async function fetchDashboardOverview(params?: { startDate?: string; endDate?: string }): Promise<DashboardOverviewResponse | null> {
   const client = await createServerApiClient();
-  const { data, response } = await client.GET("/api/dashboard/overview");
+  const { data, response } = await client.GET("/api/dashboard/overview", {
+    params: {
+      query: params,
+    },
+  });
   if (!response.ok || !data) {
     return null;
   }
+  return data;
+}
+
+export async function fetchReport(preset: string): Promise<ReportResponse | null> {
+  const client = await createServerApiClient();
+  const { data, response } = await client.GET("/api/reports/{preset}", {
+    params: {
+      path: { preset: preset as "marketing_roi" | "funnel" | "agent_performance" | "response_times" | "lost_reasons" | "source_quality" | "plot_velocity" | "locality_demand" },
+    },
+  });
+  if (!response.ok || !data) return null;
   return data;
 }

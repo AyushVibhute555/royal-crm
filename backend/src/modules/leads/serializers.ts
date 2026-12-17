@@ -106,7 +106,8 @@ export function serializeContactForRole(
     };
   }
 
-  const maskedPhone = maskPhone(contact.primaryPhoneE164);
+  const maskedPhone =
+    contact.primaryPhoneE164 ? maskPhone(contact.primaryPhoneE164) : "••••••••••";
   const maskedEmail = maskEmail(contact.email);
 
   if (perms.contactVisibility === "full") {

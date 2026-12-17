@@ -4,11 +4,12 @@ import {
   getRolePermissions,
   type AuthUserContext,
 } from "../../middleware/authz.js";
-import { fetchDashboardCounts } from "./repository.js";
+import { fetchDashboardAnalytics, fetchDashboardCounts } from "./repository.js";
 import type { DashboardOverviewDto } from "./schemas.js";
 
 export async function getDashboardOverview(
   user: AuthUserContext,
+  query: { startDate?: string; endDate?: string } = {},
 ): Promise<DashboardOverviewDto> {
   const env = getEnv();
   const perms = getRolePermissions(user.role);
@@ -18,6 +19,17 @@ export async function getDashboardOverview(
     orgId: user.orgId,
     ownerOnlyUserId:
       ownerScope.mode === "owner_only" ? ownerScope.ownerId : undefined,
+  });
+  const end = query.endDate ? new Date(`${query.endDate}T23:59:59.999Z`) : new Date();
+  const start = query.startDate
+    ? new Date(`${query.startDate}T00:00:00.000Z`)
+    : new Date(end.getTime() - 89 * 24 * 60 * 60 * 1000);
+  const analytics = await fetchDashboardAnalytics({
+    orgId: user.orgId,
+    ownerOnlyUserId:
+      ownerScope.mode === "owner_only" ? ownerScope.ownerId : undefined,
+    start,
+    end,
   });
 
   const blendedCplInr =
@@ -37,6 +49,11 @@ export async function getDashboardOverview(
       totalAdSpendInr: raw.totalAdSpendInr,
       blendedCplInr,
     },
+    period: {
+      start: start.toISOString().slice(0, 10),
+      end: end.toISOString().slice(0, 10),
+    },
+    ...analytics,
     projects: raw.projects,
     integrations: [
       {

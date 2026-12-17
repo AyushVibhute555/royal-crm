@@ -351,6 +351,26 @@
         "tags": [
           "Dashboard"
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "startDate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "endDate",
+            "required": false
+          }
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -418,6 +438,311 @@
                         "blendedCplInr"
                       ],
                       "additionalProperties": false
+                    },
+                    "period": {
+                      "type": "object",
+                      "properties": {
+                        "start": {
+                          "type": "string"
+                        },
+                        "end": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "start",
+                        "end"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "kpis": {
+                      "type": "object",
+                      "properties": {
+                        "contactedPct": {
+                          "type": "number"
+                        },
+                        "avgFirstResponseMinutes": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "visitsScheduled": {
+                          "type": "number"
+                        },
+                        "visitsCompleted": {
+                          "type": "number"
+                        },
+                        "costPerLeadInr": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "costPerVisitInr": {
+                          "nullable": true,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "contactedPct",
+                        "avgFirstResponseMinutes",
+                        "visitsScheduled",
+                        "visitsCompleted",
+                        "costPerLeadInr",
+                        "costPerVisitInr"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "leadsOverTime": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string"
+                          },
+                          "meta": {
+                            "type": "number"
+                          },
+                          "linkedin": {
+                            "type": "number"
+                          },
+                          "landing_page": {
+                            "type": "number"
+                          },
+                          "referral": {
+                            "type": "number"
+                          },
+                          "offline": {
+                            "type": "number"
+                          },
+                          "other": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "date",
+                          "meta",
+                          "linkedin",
+                          "landing_page",
+                          "referral",
+                          "offline",
+                          "other"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "funnel": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "stage": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "number"
+                          },
+                          "conversionPct": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "stage",
+                          "count",
+                          "conversionPct"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "sourceSplit": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "source": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "source",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "responseHistogram": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "bucket": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "bucket",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "topCampaigns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "spendInr": {
+                            "type": "number"
+                          },
+                          "leads": {
+                            "type": "number"
+                          },
+                          "visits": {
+                            "type": "number"
+                          },
+                          "costPerVisitInr": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "trend": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "spendInr",
+                          "leads",
+                          "visits",
+                          "costPerVisitInr",
+                          "trend"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "localityDemand": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "locality": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "locality",
+                          "count"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "agentLeaderboard": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "agentId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "leads": {
+                            "type": "number"
+                          },
+                          "contactedPct": {
+                            "type": "number"
+                          },
+                          "visitsAttended": {
+                            "type": "number"
+                          },
+                          "bookings": {
+                            "type": "number"
+                          },
+                          "avgResponseMinutes": {
+                            "nullable": true,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "agentId",
+                          "name",
+                          "leads",
+                          "contactedPct",
+                          "visitsAttended",
+                          "bookings",
+                          "avgResponseMinutes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "alerts": {
+                      "type": "object",
+                      "properties": {
+                        "untouchedSla": {
+                          "type": "number"
+                        },
+                        "overdueTasks": {
+                          "type": "number"
+                        },
+                        "todaysVisits": {
+                          "type": "number"
+                        },
+                        "expiringHolds": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "untouchedSla",
+                        "overdueTasks",
+                        "todaysVisits",
+                        "expiringHolds"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "activity": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "summary",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
                     },
                     "projects": {
                       "type": "array",
@@ -497,8 +822,439 @@
                     "demoMode",
                     "scope",
                     "metrics",
+                    "period",
+                    "kpis",
+                    "leadsOverTime",
+                    "funnel",
+                    "sourceSplit",
+                    "responseHistogram",
+                    "topCampaigns",
+                    "localityDemand",
+                    "agentLeaderboard",
+                    "alerts",
+                    "activity",
                     "projects",
                     "integrations"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/{preset}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "startDate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "endDate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "campaignId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "source",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "ownerId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "marketing_roi",
+                "funnel",
+                "agent_performance",
+                "response_times",
+                "lost_reasons",
+                "source_quality",
+                "plot_velocity",
+                "locality_demand"
+              ]
+            },
+            "in": "path",
+            "name": "preset",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "preset": {
+                      "type": "string",
+                      "enum": [
+                        "marketing_roi",
+                        "funnel",
+                        "agent_performance",
+                        "response_times",
+                        "lost_reasons",
+                        "source_quality",
+                        "plot_velocity",
+                        "locality_demand"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            }
+                          ],
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "sampleData": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "preset",
+                    "title",
+                    "columns",
+                    "rows",
+                    "sampleData"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/views": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "filtersJson": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "isShared": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "filtersJson",
+                          "isShared",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Reports"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "filtersJson": {
+                    "default": {},
+                    "type": "object",
+                    "additionalProperties": {}
+                  },
+                  "isShared": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "filtersJson": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    },
+                    "isShared": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "filtersJson",
+                    "isShared",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/export": {
+      "post": {
+        "tags": [
+          "Reports"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "preset": {
+                    "type": "string",
+                    "enum": [
+                      "marketing_roi",
+                      "funnel",
+                      "agent_performance",
+                      "response_times",
+                      "lost_reasons",
+                      "source_quality",
+                      "plot_velocity",
+                      "locality_demand"
+                    ]
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "endDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "preset"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
                   ],
                   "additionalProperties": false
                 }
