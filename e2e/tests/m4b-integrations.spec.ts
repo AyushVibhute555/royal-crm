@@ -1,32 +1,20 @@
-import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { config as loadEnv } from "dotenv";
 import { expect, test } from "@playwright/test";
-
-loadEnv({ path: path.resolve(__dirname, "../../backend/.env") });
+import { resetE2eTestDatabase } from "./test-db";
 
 const SCREENSHOT_DIR = path.resolve(
   "C:/Users/ayush/.gemini/antigravity/brain/008ea4eb-f332-4a01-bec2-f0fc2874fbf6/screenshots/m4b",
 );
 
-const BACKEND_DIR = path.resolve(__dirname, "../../backend");
-const DB_NAME = new URL(process.env.DATABASE_URL!).pathname.replace(/^\/+/, "");
-
 test.describe("M4b Webhooks, Simulators, Integrations Hub, Replay & CAPI Log", () => {
   test.beforeAll(() => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-    execSync(`npm run db:seed:reset -- --confirm=${DB_NAME}`, {
-      cwd: BACKEND_DIR,
-      stdio: "inherit",
-    });
+    resetE2eTestDatabase();
   });
 
   test.afterAll(() => {
-    execSync(`npm run db:seed:reset -- --confirm=${DB_NAME}`, {
-      cwd: BACKEND_DIR,
-      stdio: "inherit",
-    });
+    resetE2eTestDatabase();
   });
 
   test("Owner explores hub, reveals token, simulates Meta & LinkedIn leads (live banner + attribution), replays failed event, checks CAPI log, and enforces Marketing & Agent permissions", async ({

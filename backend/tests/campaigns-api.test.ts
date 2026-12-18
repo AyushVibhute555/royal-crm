@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, desc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
-import { getEnv } from "../src/config/env.js";
 import { closePool, getDb } from "../src/db/client.js";
+import { resetTestDatabase } from "../src/db/test-db.js";
 import {
   adSpendDaily,
   campaigns,
@@ -11,10 +11,6 @@ import {
   leads,
   projects,
 } from "../src/db/schema/index.js";
-import {
-  extractDatabaseName,
-  resetAndReseedDemoData,
-} from "../src/db/seed/reset.js";
 import {
   buildUtmUrl,
   paiseToRupeesRounded,
@@ -163,8 +159,7 @@ describe("M4a Integration: Campaigns, Ad Spend CSV, Landing Pages Lifecycle & Pe
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
-    await resetAndReseedDemoData({ confirmDatabase: dbName });
+    await resetTestDatabase({ logBanner: false });
     app = await buildApp();
     await app.ready();
   });

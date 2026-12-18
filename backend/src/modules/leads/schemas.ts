@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { safeOptionalFreeText } from "../governance/pii.js";
 import { userRoleSchema } from "../auth/schemas.js";
 
 export const leadStageSchema = z.enum([
@@ -161,8 +162,8 @@ export const updateLeadBodySchema = z.object({
   budgetMinInr: z.number().nonnegative().optional().nullable(),
   budgetMaxInr: z.number().nonnegative().optional().nullable(),
   stage: leadStageSchema.optional(),
-  lostReason: z.string().trim().max(200).optional().nullable(),
-  lostNote: z.string().trim().max(1000).optional().nullable(),
+  lostReason: z.string().trim().max(200).refine(safeOptionalFreeText, "Do not enter personal data").optional().nullable(),
+  lostNote: z.string().trim().max(1000).refine(safeOptionalFreeText, "Do not enter personal data").optional().nullable(),
   ownerId: z.string().trim().optional().nullable(),
   tags: z.array(z.string().trim().min(1)).max(20).optional(),
 });
@@ -172,8 +173,8 @@ export const bulkLeadsBodySchema = z.object({
   action: z.enum(["assign", "change_stage", "add_tag"]),
   ownerId: z.string().trim().optional(),
   stage: leadStageSchema.optional(),
-  lostReason: z.string().trim().optional(),
-  lostNote: z.string().trim().optional(),
+  lostReason: z.string().trim().refine(safeOptionalFreeText, "Do not enter personal data").optional(),
+  lostNote: z.string().trim().refine(safeOptionalFreeText, "Do not enter personal data").optional(),
   tag: z.string().trim().min(1).max(40).optional(),
 });
 
@@ -182,7 +183,7 @@ export const bulkLeadsResponseSchema = z.object({
 });
 
 export const revealContactBodySchema = z.object({
-  reason: z.string().trim().max(240).optional(),
+  reason: z.string().trim().max(240).refine(safeOptionalFreeText, "Do not enter personal data").optional(),
 });
 
 export const revealContactResponseSchema = z.object({
@@ -396,7 +397,7 @@ export const csvConfirmResponseSchema = z.object({
 });
 
 export const csvExportBodySchema = z.object({
-  reason: z.string().trim().min(3, "A reason is required to export CSV").max(300),
+  reason: z.string().trim().min(3, "A reason is required to export CSV").max(300).refine(safeOptionalFreeText, "Do not enter personal data"),
   includeUnmasked: z.boolean().default(false),
   filters: z
     .object({

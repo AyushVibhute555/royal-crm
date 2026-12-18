@@ -1,12 +1,10 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { getEnv, parseEnv } from "../src/config/env.js";
+import { parseEnv } from "../src/config/env.js";
 import { closePool } from "../src/db/client.js";
 import { runDemoSeed } from "../src/db/seed/index.js";
-import {
-  extractDatabaseName,
-  resetAndReseedDemoData,
-} from "../src/db/seed/reset.js";
+import { resetAndReseedDemoData } from "../src/db/seed/reset.js";
 import { resolveSeedAnchor } from "../src/db/seed/rng.js";
+import { resetTestDatabase } from "../src/db/test-db.js";
 
 describe("Dynamic SEED_ANCHOR, Idempotent Seed, and DEMO_MODE TRUNCATE Reset", () => {
   afterAll(async () => {
@@ -53,10 +51,7 @@ describe("Dynamic SEED_ANCHOR, Idempotent Seed, and DEMO_MODE TRUNCATE Reset", (
   });
 
   it("resets append-only tables cleanly via TRUNCATE under DEMO_MODE + --confirm and returns identical counts across reseeds", async () => {
-    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
-    const resetSummary = await resetAndReseedDemoData({
-      confirmDatabase: dbName,
-    });
+    const resetSummary = await resetTestDatabase({ logBanner: false });
     const repeatSummary = await runDemoSeed();
 
     expect(resetSummary.users).toBe(9);

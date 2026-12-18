@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  isSafeReferenceNo,
+  SAFE_REFERENCE_REGEX,
+  safeFreeTextReason,
+} from "../governance/pii.js";
 
 export const uuidSchema = z.string().uuid();
 export const dateOnlySchema = z
@@ -56,14 +61,20 @@ export const createBookingBodySchema = z.object({
   assetId: uuidSchema,
   leadId: uuidSchema,
   discountInr: z.number().int().min(0).default(0),
-  discountReason: z.string().trim().max(300).optional(),
+  discountReason: z.string().trim().max(300).refine(safeFreeTextReason, "Do not enter personal data").optional(),
   scheduleTemplate: scheduleTemplateIdSchema.default("phased"),
   tokenAmountInr: z.number().int().positive().optional(),
   milestones: z.array(milestoneInputSchema).min(1).max(24).optional(),
   tokenPayment: z
     .object({
       paymentMode: paymentModeSchema,
-      referenceNo: z.string().trim().min(2).max(100),
+      referenceNo: z
+        .string()
+        .trim()
+        .min(2)
+        .max(100)
+        .regex(SAFE_REFERENCE_REGEX, "Reference number contains invalid characters")
+        .refine(isSafeReferenceNo, "Do not enter personal data"),
       paidAt: z.string().datetime({ offset: true }).optional(),
     })
     .optional(),
@@ -73,17 +84,23 @@ export const createBookingBodySchema = z.object({
 export const recordPaymentBodySchema = z.object({
   amountInr: z.number().int().positive(),
   paymentMode: paymentModeSchema,
-  referenceNo: z.string().trim().min(2).max(100),
+  referenceNo: z
+    .string()
+    .trim()
+    .min(2)
+    .max(100)
+    .regex(SAFE_REFERENCE_REGEX, "Reference number contains invalid characters")
+    .refine(isSafeReferenceNo, "Do not enter personal data"),
   paidAt: z.string().datetime({ offset: true }).optional(),
   installmentId: uuidSchema.optional(),
 });
 
 export const reversePaymentBodySchema = z.object({
-  reason: z.string().trim().min(3, "A reason is required to reverse a payment").max(300),
+  reason: z.string().trim().min(3, "A reason is required to reverse a payment").max(300).refine(safeFreeTextReason, "Do not enter personal data"),
 });
 
 export const cancelBookingBodySchema = z.object({
-  reason: z.string().trim().min(3, "A cancellation reason is required").max(300),
+  reason: z.string().trim().min(3, "A cancellation reason is required").max(300).refine(safeFreeTextReason, "Do not enter personal data"),
 });
 
 export const installmentResponseSchema = z.object({

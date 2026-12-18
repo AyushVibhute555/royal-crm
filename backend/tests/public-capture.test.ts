@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, count, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
-import { getEnv } from "../src/config/env.js";
 import { closePool, getDb } from "../src/db/client.js";
+import { resetTestDatabase } from "../src/db/test-db.js";
 import {
   consentRecords,
   contacts,
@@ -13,10 +13,6 @@ import {
   notifications,
   publicSubmissionRateLimits,
 } from "../src/db/schema/index.js";
-import {
-  extractDatabaseName,
-  resetAndReseedDemoData,
-} from "../src/db/seed/reset.js";
 import {
   createFormToken,
   hmacIp,
@@ -105,8 +101,7 @@ describe("M4a Integration: Hardened Public Lead Capture, Rate Limits, Attributio
   const SLUG = "royal-greens-devanahalli";
 
   beforeAll(async () => {
-    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
-    await resetAndReseedDemoData({ confirmDatabase: dbName });
+    await resetTestDatabase({ logBanner: false });
     app = await buildApp();
     await app.ready();
   });

@@ -4,6 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
 import { getEnv, resetEnvCache } from "../src/config/env.js";
 import { closePool, getDb } from "../src/db/client.js";
+import { resetTestDatabase } from "../src/db/test-db.js";
 import {
   campaigns,
   consentRecords,
@@ -14,10 +15,6 @@ import {
   organizations,
   simulatedMetaLeads,
 } from "../src/db/schema/index.js";
-import {
-  extractDatabaseName,
-  resetAndReseedDemoData,
-} from "../src/db/seed/reset.js";
 import {
   LINKEDIN_SIMULATED_SIGNATURE_HEADER,
   signLinkedinSimulatedPayload,
@@ -146,17 +143,14 @@ describe("M4b Integration: Signed Webhooks, Replay, Simulators, RBAC & Purge", (
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
-    await resetAndReseedDemoData({ confirmDatabase: dbName });
+    await resetTestDatabase({ logBanner: false });
     app = await buildApp();
     await app.ready();
   });
 
   afterAll(async () => {
     await app.close();
-    await resetAndReseedDemoData({
-      confirmDatabase: extractDatabaseName(getEnv().DATABASE_URL),
-    });
+    await resetTestDatabase({ logBanner: false });
     await closePool();
   });
 

@@ -1,15 +1,12 @@
-import path from "node:path";
-import { config as loadEnv } from "dotenv";
 import { expect, test } from "@playwright/test";
-import { Pool } from "pg";
-
-loadEnv({ path: path.resolve(__dirname, "../../backend/.env") });
+import type { Pool } from "pg";
+import { createE2eTestPool } from "./test-db";
 
 test.describe("M3a Inventory Core, Plot Board, Keyboard Navigation & Holds", () => {
   let pool: Pool;
 
   test.beforeAll(() => {
-    pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    pool = createE2eTestPool();
   });
 
   test.afterAll(async () => {

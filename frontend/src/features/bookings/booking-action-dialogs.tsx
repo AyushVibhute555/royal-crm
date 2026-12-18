@@ -118,6 +118,7 @@ export function RecordPaymentDialog({
               value={referenceNo}
               onChange={(e) => setReferenceNo(e.target.value)}
             />
+            <p className="text-[11px] text-muted-foreground">Do not enter personal data in the reference.</p>
           </div>
           {errorMsg && (
             <p role="alert" className="text-xs font-medium text-destructive">
@@ -195,6 +196,7 @@ export function ReversePaymentDialog({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
+            <p className="text-[11px] text-muted-foreground">Do not enter personal data in the reason.</p>
           </div>
           {errorMsg && (
             <p role="alert" className="text-xs font-medium text-destructive">
@@ -280,6 +282,7 @@ export function CancelBookingDialog({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
+            <p className="text-[11px] text-muted-foreground">Do not enter personal data in the reason.</p>
           </div>
           {errorMsg && (
             <p role="alert" className="text-xs font-medium text-destructive">

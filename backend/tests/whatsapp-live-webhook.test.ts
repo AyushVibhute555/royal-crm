@@ -4,6 +4,7 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
 import { getEnv, resetEnvCache } from "../src/config/env.js";
 import { closePool, getDb } from "../src/db/client.js";
+import { resetTestDatabase } from "../src/db/test-db.js";
 import {
   consentRecords,
   contactIdentities,
@@ -12,10 +13,6 @@ import {
   leads,
   messages,
 } from "../src/db/schema/index.js";
-import {
-  extractDatabaseName,
-  resetAndReseedDemoData,
-} from "../src/db/seed/reset.js";
 import {
   buildWhatsappGraphPayload,
   extractWhatsappEventKey,
@@ -219,8 +216,7 @@ describe("M5b Integration: WhatsApp Webhooks, Live Cloud API Guardrails & Brochu
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
-    await resetAndReseedDemoData({ confirmDatabase: dbName });
+    await resetTestDatabase({ logBanner: false });
     app = await buildApp();
     await app.ready();
   });
@@ -233,9 +229,7 @@ describe("M5b Integration: WhatsApp Webhooks, Live Cloud API Guardrails & Brochu
 
   afterAll(async () => {
     await app.close();
-    await resetAndReseedDemoData({
-      confirmDatabase: extractDatabaseName(getEnv().DATABASE_URL),
-    });
+    await resetTestDatabase({ logBanner: false });
     await closePool();
   });
 

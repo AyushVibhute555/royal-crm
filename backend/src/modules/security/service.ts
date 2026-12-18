@@ -2,6 +2,8 @@ import { and, desc, eq, gte, isNull, ne, or, sql } from "drizzle-orm";
 import { getDb } from "../../db/client.js";
 import {
   auditLogs,
+  automationRuns,
+  bookings,
   consentRecords,
   contactIdentities,
   contacts,
@@ -19,6 +21,10 @@ import {
   dataRequests,
   integrationEvents,
   capiEvents,
+  documents,
+  eventRegistrations,
+  savedViews,
+  notifications,
 } from "../../db/schema/index.js";
 import { AuthorizationError, type AuthUserContext } from "../../middleware/authz.js";
 import { recordAuditLog } from "../audit/service.js";
@@ -53,7 +59,7 @@ export async function listSessions(user: AuthUserContext) {
     })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
-    .where(eq(sessions.orgId, user.orgId!))
+    .where(eq(users.orgId, user.orgId!))
     .orderBy(desc(sessions.createdAt));
   return rows.map((row) => ({
     ...row,
@@ -67,8 +73,12 @@ export async function revokeSession(user: AuthUserContext, sessionId: string, re
   if (!user.orgId) throw new AuthorizationError("Organization required", 403);
   const db = getDb();
   await db.transaction(async (tx) => {
-    const [row] = await tx.select({ id: sessions.id, userId: sessions.userId })
-      .from(sessions).where(and(eq(sessions.id, sessionId), eq(sessions.orgId, user.orgId!))).limit(1);
+    const [row] = await tx
+      .select({ id: sessions.id, userId: sessions.userId })
+      .from(sessions)
+      .innerJoin(users, eq(sessions.userId, users.id))
+      .where(and(eq(sessions.id, sessionId), eq(users.orgId, user.orgId!)))
+      .limit(1);
     if (!row) throw new AuthorizationError("Session not found", 404);
     await tx.delete(sessions).where(eq(sessions.id, sessionId));
   });
@@ -91,7 +101,7 @@ export async function revokeAllSessions(user: AuthUserContext, userId: string, r
   const [target] = await db.select({ id: users.id }).from(users)
     .where(and(eq(users.id, userId), eq(users.orgId, user.orgId!))).limit(1);
   if (!target) throw new AuthorizationError("User not found", 404);
-  await db.delete(sessions).where(and(eq(sessions.userId, userId), eq(sessions.orgId, user.orgId!)));
+  await db.delete(sessions).where(eq(sessions.userId, userId));
   await recordAuditLog({
     orgId: user.orgId!,
     actorUserId: user.id,
@@ -205,7 +215,7 @@ export async function offboardAgent(user: AuthUserContext, body: {
       await tx.update(users).set({ isActive: false, updatedAt: new Date() })
         .where(eq(users.id, target.id));
     }
-    await tx.delete(sessions).where(and(eq(sessions.userId, target.id), eq(sessions.orgId, user.orgId!)));
+    await tx.delete(sessions).where(eq(sessions.userId, target.id));
 
     const replacementId = body.replacementUserId;
     const leadResult = replacementId
@@ -315,6 +325,8 @@ export async function anonymiseLead(user: AuthUserContext, leadId: string, body:
       fullName: "Anonymised Buyer",
       locality: null,
       status: "archived",
+      lostReason: null,
+      lostNote: null,
       utmSource: null,
       utmMedium: null,
       utmCampaign: null,
@@ -327,8 +339,31 @@ export async function anonymiseLead(user: AuthUserContext, leadId: string, body:
       scoreReasons: [],
       updatedAt: new Date(),
     }).where(eq(leads.id, leadId));
-    await tx.update(consentRecords).set({ status: "revoked" })
-      .where(and(eq(consentRecords.leadId, leadId), eq(consentRecords.orgId, user.orgId!)));
+    await tx.update(consentRecords).set({
+      status: "revoked",
+      noticeText: "Consent withdrawn - notice archived",
+      ipAddress: null,
+      ipHmac: null,
+      userAgent: null,
+    }).where(and(eq(consentRecords.leadId, leadId), eq(consentRecords.orgId, user.orgId!)));
+    await tx.update(siteVisits).set({
+      pickupPoint: null,
+      vehicleNotes: null,
+      updatedAt: new Date(),
+    }).where(and(eq(siteVisits.leadId, leadId), eq(siteVisits.orgId, user.orgId!)));
+    await tx.update(bookings).set({
+      discountReason: null,
+      cancelReason: null,
+    }).where(and(eq(bookings.leadId, leadId), eq(bookings.orgId, user.orgId!)));
+    await tx.update(automationRuns).set({
+      inputs: {},
+      decisions: {},
+      outcome: "Personal details removed",
+    }).where(and(eq(automationRuns.leadId, leadId), eq(automationRuns.orgId, user.orgId!)));
+    await tx.update(dataRequests).set({
+      subjectName: "Anonymised Subject",
+      updatedAt: new Date(),
+    }).where(and(eq(dataRequests.leadId, leadId), eq(dataRequests.orgId, user.orgId!)));
     await tx.update(inventoryHolds).set({ releasedAt: new Date(), releaseReason: "Anonymisation" })
       .where(and(eq(inventoryHolds.leadId, leadId), eq(inventoryHolds.orgId, user.orgId!), isNull(inventoryHolds.releasedAt)));
     await tx.update(tasks).set({ title: "Personal details removed", description: null })
@@ -339,6 +374,7 @@ export async function anonymiseLead(user: AuthUserContext, leadId: string, body:
       body: "[Personal content removed]",
       renderedVariables: {},
       mediaUrl: null,
+      errorMessage: null,
       metadata: {},
     }).where(and(eq(messages.orgId, user.orgId!), sql`EXISTS (SELECT 1 FROM "conversations" c WHERE c.id = ${messages.conversationId} AND c.lead_id = ${leadId})`));
     await tx.update(conversations).set({ lastMessagePreview: null })
@@ -349,6 +385,14 @@ export async function anonymiseLead(user: AuthUserContext, leadId: string, body:
       .where(and(eq(capiEvents.leadId, leadId), eq(capiEvents.orgId, user.orgId!)));
     await tx.update(integrationEvents).set({ payload: {}, error: null })
       .where(eq(integrationEvents.orgId, user.orgId!));
+    await tx.update(documents).set({ title: "Anonymised document", metadataJson: {} })
+      .where(and(eq(documents.leadId, leadId), eq(documents.orgId, user.orgId!)));
+    await tx.update(eventRegistrations).set({ attendeeName: "Anonymised Attendee", phoneE164: "0000000000" })
+      .where(and(eq(eventRegistrations.leadId, leadId), eq(eventRegistrations.orgId, user.orgId!)));
+    await tx.update(savedViews).set({ filtersJson: {}, name: "Anonymised View" })
+      .where(eq(savedViews.orgId, user.orgId!));
+    await tx.update(notifications).set({ title: "Notification", body: "Personal content removed", linkUrl: null })
+      .where(eq(notifications.orgId, user.orgId!));
     await tx.insert(auditLogs).values([
       {
         orgId: user.orgId!,

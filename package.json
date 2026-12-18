@@ -16,6 +16,7 @@
     "openapi:sync": "npm --prefix backend run openapi:export && npm --prefix frontend run generate:api",
     "db:migrate": "npm --prefix backend run db:migrate",
     "db:seed": "npm --prefix backend run db:seed",
+    "db:counts": "npm --prefix backend run db:counts",
     "test:e2e": "playwright test --config e2e/playwright.config.ts"
   },
   "devDependencies": {

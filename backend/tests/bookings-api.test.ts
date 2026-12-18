@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
-import { getEnv } from "../src/config/env.js";
 import { closePool, getDb, getPool } from "../src/db/client.js";
+import { resetTestDatabase } from "../src/db/test-db.js";
 import {
   auditLogs,
   bookings,
@@ -13,10 +13,6 @@ import {
   plots,
   projects,
 } from "../src/db/schema/index.js";
-import {
-  extractDatabaseName,
-  resetAndReseedDemoData,
-} from "../src/db/seed/reset.js";
 
 function extractCookie(setCookie: string | string[] | undefined): string {
   const arr = Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : [];
@@ -56,15 +52,13 @@ describe("M3b Bookings, Append-Only Payments, Reversals, Cancellations & PDFs In
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
-    await resetAndReseedDemoData({ confirmDatabase: dbName });
+    await resetTestDatabase({ logBanner: false });
     app = await buildApp();
     await app.ready();
   }, 30_000);
 
   afterAll(async () => {
-    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
-    await resetAndReseedDemoData({ confirmDatabase: dbName });
+    await resetTestDatabase({ logBanner: false });
     await app.close();
     await closePool();
   }, 30_000);

@@ -1,10 +1,11 @@
 import { z } from "zod";
+import { safeFreeTextReason, safeOptionalFreeText } from "../governance/pii.js";
 
 const sectionVersionSchema = z.string().datetime();
 
 export const teamRolePatchSchema = z.object({
   sectionVersion: sectionVersionSchema,
-  reason: z.string().trim().min(3).max(240).optional(),
+  reason: z.string().trim().min(3).max(240).refine(safeOptionalFreeText, "Do not enter personal data").optional(),
   confirmation: z.string().trim().max(80).optional(),
   role: z.enum(["owner_admin", "manager", "agent", "marketing"]).optional(),
   isActive: z.boolean().optional(),
@@ -14,7 +15,7 @@ export const teamRolePatchSchema = z.object({
 
 export const assignmentSlaPatchSchema = z.object({
   sectionVersion: sectionVersionSchema,
-  reason: z.string().trim().min(3).max(240),
+  reason: z.string().trim().min(3).max(240).refine(safeFreeTextReason, "Do not enter personal data"),
   strategy: z.enum([
     "round_robin",
     "by_project",
@@ -44,7 +45,7 @@ export const assignmentPreviewSchema = z.object({
 
 export const publicBrandingPatchSchema = z.object({
   sectionVersion: sectionVersionSchema,
-  reason: z.string().trim().min(3).max(240),
+  reason: z.string().trim().min(3).max(240).refine(safeFreeTextReason, "Do not enter personal data"),
   companyName: z.string().trim().min(2).max(120).optional(),
   brandColor: z.enum(["#292722", "#1F2937", "#172554", "#3F2A20", "#334155"]).optional(),
   publicWhatsappNumber: z.string().trim().regex(/^\+[1-9]\d{7,14}$/).optional(),
@@ -58,7 +59,7 @@ export const publicBrandingPatchSchema = z.object({
 
 export const templateCreateSettingsSchema = z.object({
   sectionVersion: sectionVersionSchema,
-  reason: z.string().trim().min(3).max(240),
+  reason: z.string().trim().min(3).max(240).refine(safeFreeTextReason, "Do not enter personal data"),
   name: z.string().trim().min(2).max(120),
   category: z.enum(["marketing", "utility", "authentication"]),
   language: z.enum(["en", "kn", "hi"]),
@@ -73,7 +74,7 @@ export const templateCreateSettingsSchema = z.object({
 
 export const templatePatchSettingsSchema = z.object({
   sectionVersion: sectionVersionSchema,
-  reason: z.string().trim().min(3).max(240),
+  reason: z.string().trim().min(3).max(240).refine(safeFreeTextReason, "Do not enter personal data"),
   name: z.string().trim().min(2).max(120).optional(),
   category: z.enum(["marketing", "utility", "authentication"]).optional(),
   language: z.enum(["en", "kn", "hi"]).optional(),

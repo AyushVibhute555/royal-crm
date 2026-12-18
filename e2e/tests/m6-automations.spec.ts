@@ -1,32 +1,20 @@
-import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { config as loadEnv } from "dotenv";
 import { expect, test } from "@playwright/test";
-
-loadEnv({ path: path.resolve(__dirname, "../../backend/.env") });
+import { resetE2eTestDatabase } from "./test-db";
 
 const SCREENSHOT_DIR = path.resolve(
   "C:/Users/ayush/.gemini/antigravity/brain/008ea4eb-f332-4a01-bec2-f0fc2874fbf6/screenshots/m6",
 );
 
-const BACKEND_DIR = path.resolve(__dirname, "../../backend");
-const DB_NAME = new URL(process.env.DATABASE_URL!).pathname.replace(/^\/+/, "");
-
 test.describe("M6 Automations, Scheduler Tick, Notifications Bell & Role Restrictions", () => {
   test.beforeAll(() => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-    execSync(`npm run db:seed:reset -- --confirm=${DB_NAME}`, {
-      cwd: BACKEND_DIR,
-      stdio: "inherit",
-    });
+    resetE2eTestDatabase();
   });
 
   test.afterAll(() => {
-    execSync(`npm run db:seed:reset -- --confirm=${DB_NAME}`, {
-      cwd: BACKEND_DIR,
-      stdio: "inherit",
-    });
+    resetE2eTestDatabase();
   });
 
   test("Owner manages automation rules, dry-runs a rule, views execution trace, triggers scheduler tick, checks Topbar Bell; Agent & Marketing restricted", async ({

@@ -218,6 +218,9 @@ export function ReleaseHoldDialog({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
+            <p className="text-[11px] text-muted-foreground">
+              Do not enter personal data in the reason.
+            </p>
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={onClose}>

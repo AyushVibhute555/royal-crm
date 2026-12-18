@@ -1,84 +1,38 @@
 # Royal CRM Status
 
-Updated: 2026-12-17
+Updated: 2026-12-18 (M9c Verification and Stabilisation Complete)
 
-## M9a Security Centre
+## M9c Verification & Stabilisation Summary
 
-The M9a Security Centre implementation is present in commit `a64689a`.
+Milestone **M9c** added no new CRM user features; it locked test execution to isolated `DATABASE_URL_TEST` (`_test` suffix), fixed parallel/port collisions (`4100` backend / `3100` frontend, `workers: 1`, `fileParallelism: false`), closed full-schema PII anonymisation and session-revocation gaps, added missing named tests for M9a & M9b, updated CI to validate migrations + all tests against `_test`, and verified zero mutation on demo database `royalcrm`.
 
-### Verified
+### Verified Gates (Latest Run)
 
-- Typecheck: passed for backend and frontend.
-- Lint: passed for backend and frontend.
-- Build: passed for backend and Next.js frontend.
-- Frontend Vitest: 3 files / 9 tests passed in the most recent standalone run.
-- Frontend dependency audit: 0 vulnerabilities.
-- Two consecutive demo seed runs produced identical baseline domain counts.
+- `npm run typecheck:all`: **PASS** (backend + frontend `tsc --noEmit`)
+- `npm run lint:all`: **PASS** (backend + frontend ESLint + boundary rules)
+- `npm run test:all`: **PASS**
+  - Backend Vitest: **34 files passed, 148 tests passed, 0 failed, 0 skipped** (`royalcrm_test`, serial)
+  - Frontend Vitest: **3 files passed, 9 tests passed, 0 failed, 0 skipped**
+- `npm run build:all`: **PASS** (backend build + Next.js 16.5.1 production build)
+- `npm run test:e2e`: **PASS** (**23 / 23 Playwright tests passed** across `m0`–`m9c`, `workers: 1`, fixed ports `4100` & `3100`, `NEXT_DIST_DIR=.next-e2e`)
+- `npm run db:counts` on demo DB `royalcrm`: **IDENTICAL BEFORE & AFTER** all Vitest & Playwright suites (50 public tables verified)
+- `npm --prefix backend audit --omit=dev` / `npm --prefix frontend audit --omit=dev`: Backend reports only dev/build `drizzle-kit` (`esbuild <=0.24.2`, not runtime); Frontend `0` vulnerabilities.
+- `git ls-files "*env*"`: Zero real `.env` secrets committed.
 
-### Open or unverified
+### Key Fixes Landed in M9c
 
-- Backend Vitest: 29 files passed, 1 failed; 126 tests passed, 1 failed.
-  The failure is the M6 SLA notification-count assertion in
-  `backend/tests/automations-cron.test.ts:165`.
-- Playwright: 15 passed, 7 failed across 22 tests.
-- Backend dependency audit: 4 moderate esbuild/drizzle-kit vulnerabilities.
-- M9a named tests are incomplete. The existing
-  `backend/tests/m9a-security.test.ts` covers only RBAC overview/sessions/policy
-  behavior.
-- Missing coverage includes revoked-session 401, deactivated-user 401,
-  consent revoke integration, offboarding idempotency/atomicity/lockout,
-  anonymisation canaries, data-request lifecycle/export, policy mutation tests,
-  audit export tests, lead-view deduplication, security alerts, failed-login
-  tests, and M9a Playwright scenarios.
-- A count of every public PostgreSQL table was not completed in this run.
-- `DATABASE_URL_TEST` support exists, but actual separation of mutating tests
-  was not proven in the environment.
+1. **Test Database & Port Isolation:**
+   - `backend/src/db/client.ts`, `backend/src/db/test-db.ts`, `backend/src/db/seed/reset.ts`, `backend/tests/setup.ts`, `e2e/global.setup.ts`, and `e2e/playwright.config.ts` enforce `DATABASE_URL_TEST` ending in `_test` in test contexts without ever falling back to `DATABASE_URL`, log database name only, check ports `4100`/`3100` are unused (`reuseExistingServer: false`), and isolate Playwright's Next.js build dir (`.next-e2e`).
+2. **Real Security Regression Fixed (Better Auth `sessions.orgId`):**
+   - `listSessions`, `revokeSession`, `revokeAllSessions`, and `offboardAgent` in `backend/src/modules/security/service.ts` plus `patchTeamRole` in `backend/src/modules/settings/service.ts` previously filtered `sessions.orgId = user.orgId`, missing Better Auth sessions with `sessions.orgId = NULL`. Fixed to scope by `users.orgId` join / verified user IDs so session listing and instant revocation reliably return `401`.
+3. **Full-Schema PII Inventory, Canary Scan & Free-Text Input Hardening:**
+   - `backend/src/modules/governance/pii.ts`, `bookings/schemas.ts`, `leads/schemas.ts`, `inventory/schemas.ts`, `inbox/schemas.ts`, `audit/routes.ts`, `security/schemas.ts`, and `settings/schemas.ts` reject phone-number-like and email-like strings across financial & workflow reason fields and restrict `payments.reference_no` to `[A-Za-z0-9/_-]+`.
+   - `anonymiseLead()` now also scrubs `leads.lostReason`/`lostNote`, `siteVisits.pickupPoint`/`vehicleNotes`, `bookings.discountReason`/`cancelReason`, `consentRecords` evidence fields, `automationRuns`, and `dataRequests.subjectName`.
+   - `backend/tests/m9c-pii.test.ts` classifies **every** `text`, `varchar`, `json`, `jsonb`, and `ARRAY` column discovered via `information_schema.columns` with written reasons and scans every table post-anonymisation for planted canaries.
+   - Booking, payment, cancel, hold-release, CSV-export, and Lost-reason dialogs state `"Do not enter personal data..."`.
+4. **Test Assertion Corrections Documented:**
+   - `e2e/tests/m0-foundation.spec.ts:117`: Updated badge regex from `/Core Shell · M1|Foundation · M0/` to `/Dashboard · M8|Core Shell · M1|Foundation · M0/` to match M8's `/dashboard` header update (`74f5d41`).
+   - `e2e/tests/m1-seed-roles.spec.ts:106`: Scoped KPI card lookup `getByText("80", { exact: true }).first()` because M8's Agent Leaderboard table legitimately also displays `80` in a table cell.
+   - `e2e/tests/m9c-settings-security.spec.ts`: Used separate Playwright API request contexts (`agentApi` & `ownerApi`) and queried `/api/session` for exact target `agentUser.id` so shared cookies could not mask session revocation.
 
-## M9.5/M8.5
-
-No `docs/status.md` or M8.5 status artifact existed at the start of M9a.
-M8.5 completion remains not confirmed.
-
-## M9b Settings Workspace
-
-Updated: 2026-12-17
-
-### Implemented
-
-- Settings APIs for team roles, templates, assignment/SLA, and public branding.
-- Read-only pipeline/source/lost-reason and inventory/booking/unit views.
-- Owner/Manager server authorization and Agent/Marketing 403 behavior.
-- Stale section-version 409 handling and foreign-Origin 403 coverage.
-- Team-role session revoke, open-resource guard, race-safe Owner locking and
-  promotion confirmation.
-- Template sent-record immutability/versioning schema support.
-- Booking, RERA, and acknowledgement terms snapshot columns.
-- `0013_m9b_template_versions.sql` and
-  `0014_m9b_booking_snapshots.sql` migrations.
-
-### Gate Results
-
-- Typecheck: passed.
-- Lint: passed.
-- Build: passed.
-- Targeted M9b Vitest: 1 file / 4 tests passed.
-- Full backend/frontend Vitest: 4 backend test files failed, 27 passed;
-  3 backend tests failed, 127 passed, 1 skipped. Frontend did not run in this
-  failed root gate.
-- Playwright: 12 passed, 9 failed, 1 did not run across 22 tests.
-- Backend npm audit: 4 moderate esbuild/drizzle-kit vulnerabilities.
-- Frontend npm audit: 0 vulnerabilities.
-- Two `db:seed` runs after the reset attempt produced identical baseline
-  domain counts. The explicit `seed-reset` npm-script invocation did not pass
-  the confirmation argument; seed reset was not performed.
-
-### Remaining M9b/M9a Open Items
-
-- Add and run a race-test where two Owner demotions/deactivations execute in
-  parallel.
-- Add and run open-resource deactivation tests for leads/tasks/conversations/
-  holds/future visits.
-- Add template sent/edit/version tests and category-Owner tests.
-- Add discount/hold limit enforcement tests and prefix collision tests.
-- Add M9b Playwright screenshots for Owner and Manager states.
-- Confirm full `DATABASE_URL_TEST` isolation across every mutating test.
+Full test-by-test evidence, root-cause classification table, and before/after table counts are recorded in [`docs/m9-evidence.md`](./m9-evidence.md). Next milestone: **M10** (awaiting user `"continue"`).

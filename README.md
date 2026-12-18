@@ -39,6 +39,29 @@ RoyalCRM/
    - Backend API: `http://localhost:4000`
    - OpenAPI spec: `http://localhost:4000/api/openapi.json`
 
+## Test database isolation
+
+Vitest and Playwright require `DATABASE_URL_TEST`. The test database name must
+end in `_test`; the application refuses to start against another database in
+test mode. Only the database name is logged, never the connection URL.
+
+```powershell
+Set-Location C:\Users\ayush\RoyalCRM
+$env:DATABASE_URL_TEST="postgresql://user:password@localhost:5432/royalcrm_test"
+npm --prefix backend run db:migrate
+npm --prefix backend run db:seed
+npm run test:all
+npm run test:e2e
+npm run db:counts
+```
+
+Playwright uses fixed test ports:
+
+- Backend: `http://localhost:4100`
+- Frontend: `http://localhost:3100`
+
+Playwright fails if either port is occupied and never reuses a running server.
+
 ## Quality Gates
 
 - `npm run typecheck:all`

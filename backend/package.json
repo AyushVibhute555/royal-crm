@@ -20,6 +20,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:reset": "tsx scripts/seed-reset.ts",
     "db:create-user": "tsx scripts/create-user.ts",
+    "db:counts": "tsx scripts/db-counts.ts",
+    "db:test:create": "tsx scripts/ensure-test-db.ts",
     "openapi:export": "tsx scripts/export-openapi.ts"
   },
   "dependencies": {

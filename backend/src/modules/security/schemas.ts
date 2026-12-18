@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { safeFreeTextReason } from "../governance/pii.js";
 
 export const securityPolicySchema = z.object({
   maskContactsForAgents: z.boolean(),
@@ -23,19 +24,19 @@ export const revokeUserParamsSchema = z.object({ userId: z.string().min(1) });
 export const revokeConsentParamsSchema = z.object({ id: z.string().uuid() });
 export const revokeConsentBodySchema = z.object({
   status: z.literal("revoked"),
-  reason: z.string().trim().min(3).max(240),
+  reason: z.string().trim().min(3).max(240).refine(safeFreeTextReason, "Do not enter personal data"),
 });
 
 export const offboardAgentBodySchema = z.object({
   agentUserId: z.string().min(1),
   replacementUserId: z.string().min(1).nullable(),
   deactivate: z.boolean().default(true),
-  reason: z.string().trim().min(3).max(240),
+  reason: z.string().trim().min(3).max(240).refine(safeFreeTextReason, "Do not enter personal data"),
 });
 
 export const anonymiseLeadParamsSchema = z.object({ leadId: z.string().uuid() });
 export const anonymiseLeadBodySchema = z.object({
-  reason: z.string().trim().min(3).max(240),
+  reason: z.string().trim().min(3).max(240).refine(safeFreeTextReason, "Do not enter personal data"),
   confirmation: z.string().trim().min(3).max(80),
 });
 

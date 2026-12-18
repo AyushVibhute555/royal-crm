@@ -203,7 +203,7 @@ export async function patchTeamRole(user: AuthUserContext, targetUserId: string,
       updatedAt: new Date(),
     }).where(eq(users.id, target.id));
     await tx.update(organizations).set({ updatedAt: new Date() }).where(eq(organizations.id, user.orgId!));
-    await tx.delete(sessions).where(and(eq(sessions.userId, target.id), eq(sessions.orgId, user.orgId!)));
+    await tx.delete(sessions).where(eq(sessions.userId, target.id));
 
     await tx.insert(auditLogs).values({
       orgId: user.orgId!,

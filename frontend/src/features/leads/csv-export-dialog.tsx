@@ -110,6 +110,9 @@ export function CsvExportDialog({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />
+            <p className="text-[11px] text-muted-foreground">
+              Do not enter personal data in the reason.
+            </p>
           </div>
 
           <label className="flex cursor-pointer items-start gap-2.5 rounded-md border border-border bg-muted/20 p-3 text-xs">

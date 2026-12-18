@@ -2,8 +2,9 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { and, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
-import { getEnv, resetEnvCache } from "../src/config/env.js";
+import { resetEnvCache } from "../src/config/env.js";
 import { closePool, getDb } from "../src/db/client.js";
+import { resetTestDatabase } from "../src/db/test-db.js";
 import {
   leads,
   notifications,
@@ -12,10 +13,6 @@ import {
   tasks,
   users,
 } from "../src/db/schema/index.js";
-import {
-  extractDatabaseName,
-  resetAndReseedDemoData,
-} from "../src/db/seed/reset.js";
 import { computeEventRoi } from "../src/modules/events/roi.js";
 import {
   getIstDateString,
@@ -91,8 +88,7 @@ describe("M7 Integration: Site Visits, Reminders, Events, Public Check-In & RBAC
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    const dbName = extractDatabaseName(getEnv().DATABASE_URL);
-    await resetAndReseedDemoData({ confirmDatabase: dbName });
+    await resetTestDatabase({ logBanner: false });
     app = await buildApp();
     await app.ready();
   });
@@ -104,9 +100,7 @@ describe("M7 Integration: Site Visits, Reminders, Events, Public Check-In & RBAC
 
   afterAll(async () => {
     await app.close();
-    await resetAndReseedDemoData({
-      confirmDatabase: extractDatabaseName(getEnv().DATABASE_URL),
-    });
+    await resetTestDatabase({ logBanner: false });
     await closePool();
   });
 

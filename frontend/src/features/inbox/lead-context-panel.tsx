@@ -420,6 +420,9 @@ export function LeadContextPanel({
                 onChange={(e) => setLostNote(e.target.value)}
                 placeholder="Context for reporting..."
               />
+              <p className="text-[11px] text-muted-foreground">
+                Do not enter personal data in notes.
+              </p>
             </div>
           </div>
           <DialogFooter>

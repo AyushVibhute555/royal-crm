@@ -1,21 +1,18 @@
-import path from "node:path";
 import { randomBytes } from "node:crypto";
-import { config as loadEnv } from "dotenv";
 import { expect, test } from "@playwright/test";
-import { Pool } from "pg";
+import type { Pool } from "pg";
 import { ensureFixtureUser } from "../../backend/scripts/create-user";
-
-loadEnv({ path: path.resolve(__dirname, "../../backend/.env") });
+import { createE2eTestPool, E2E_BACKEND_URL } from "./test-db";
 
 const TEST_EMAIL = "e2e-m0-check@royalinfra.demo";
 const TEST_PASSWORD = `M0Test!${randomBytes(8).toString("hex")}`;
-const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:4000";
+const BACKEND_URL = E2E_BACKEND_URL;
 
 test.describe("M0 Foundation", () => {
   let pool: Pool;
 
   test.beforeAll(async () => {
-    pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    pool = createE2eTestPool();
     await ensureFixtureUser({
       email: TEST_EMAIL,
       name: "M0 Verification Admin",
@@ -117,7 +114,9 @@ test.describe("M0 Foundation", () => {
     await expect(
       page.getByRole("heading", { name: "Executive Overview" }),
     ).toBeVisible();
-    await expect(page.getByText(/Core Shell · M1|Foundation · M0/)).toBeVisible();
+    await expect(
+      page.getByText(/Dashboard · M8|Core Shell · M1|Foundation · M0/),
+    ).toBeVisible();
 
     // Collapse & expand sidebar
     await page.getByRole("button", { name: "Collapse sidebar" }).click();

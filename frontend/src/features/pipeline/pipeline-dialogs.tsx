@@ -94,6 +94,9 @@ export function LostReasonDialog({
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
+            <p className="text-[11px] text-muted-foreground">
+              Do not enter personal data in lost notes.
+            </p>
           </div>
 
           {error && (

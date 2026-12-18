@@ -1,17 +1,14 @@
-import path from "node:path";
-import { config as loadEnv } from "dotenv";
 import { expect, test } from "@playwright/test";
-import { Pool } from "pg";
+import type { Pool } from "pg";
+import { createE2eTestPool, E2E_BACKEND_URL } from "./test-db";
 
-loadEnv({ path: path.resolve(__dirname, "../../backend/.env") });
-
-const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:4000";
+const BACKEND_URL = E2E_BACKEND_URL;
 
 test.describe("M1/M1.5 Core Shell, Role Switcher, Split Proxy, RBAC & Append-only Audit", () => {
   let pool: Pool;
 
   test.beforeAll(() => {
-    pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    pool = createE2eTestPool();
   });
 
   test.afterAll(async () => {
@@ -106,7 +103,7 @@ test.describe("M1/M1.5 Core Shell, Role Switcher, Split Proxy, RBAC & Append-onl
     await page.getByRole("button", { name: /Agent/i }).click();
     await expect(page).toHaveURL(/\/dashboard/);
     await expect(page.getByText("My Assigned Leads")).toBeVisible();
-    await expect(page.getByText("80", { exact: true })).toBeVisible();
+    await expect(page.getByText("80", { exact: true }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Security Centre" })).toHaveCount(0);
 
     for (const url of ["/api/leads?limit=5", `${BACKEND_URL}/api/leads?limit=5`]) {

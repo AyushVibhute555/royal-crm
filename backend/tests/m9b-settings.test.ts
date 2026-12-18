@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.js";
 import { closePool } from "../src/db/client.js";
+import { resetTestDatabase } from "../src/db/test-db.js";
 
 function extractCookie(setCookie: string | string[] | undefined): string {
   const values = Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : [];
@@ -22,11 +23,14 @@ describe("M9b Settings workspace RBAC", () => {
   let app: FastifyInstance;
 
   beforeAll(async () => {
+    await resetTestDatabase({ logBanner: false });
     app = await buildApp();
+    await app.ready();
   });
 
   afterAll(async () => {
     await app.close();
+    await resetTestDatabase({ logBanner: false });
     await closePool();
   });
 

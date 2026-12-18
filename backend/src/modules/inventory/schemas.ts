@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { safeOptionalFreeText } from "../governance/pii.js";
 import { userRoleSchema } from "../auth/schemas.js";
 
 export const inventoryStatusSchema = z.enum([
@@ -193,7 +194,7 @@ export const extendHoldBodySchema = z.object({
 });
 
 export const releaseHoldBodySchema = z.object({
-  reason: z.string().trim().max(200).optional(),
+  reason: z.string().trim().max(200).refine(safeOptionalFreeText, "Do not enter personal data").optional(),
 });
 
 export const holdMutationResponseSchema = z.object({

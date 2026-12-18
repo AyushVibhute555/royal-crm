@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { safeOptionalFreeText } from "../governance/pii.js";
 import {
   createTaskBodySchema,
   leadStageSchema,
@@ -276,8 +277,8 @@ export const updateConversationStatusBodySchema = z.object({
 
 export const quickStageBodySchema = z.object({
   stage: leadStageSchema,
-  lostReason: z.string().trim().max(200).optional().nullable(),
-  lostNote: z.string().trim().max(1000).optional().nullable(),
+  lostReason: z.string().trim().max(200).refine(safeOptionalFreeText, "Do not enter personal data").optional().nullable(),
+  lostNote: z.string().trim().max(1000).refine(safeOptionalFreeText, "Do not enter personal data").optional().nullable(),
 });
 
 export const quickTaskBodySchema = createTaskBodySchema;

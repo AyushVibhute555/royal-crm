@@ -399,6 +399,9 @@ export function LeadDetailView({
                 Cancel
               </Button>
             </div>
+            <p className="text-[11px] text-muted-foreground">
+              Select a coded reason only; do not enter personal data.
+            </p>
             {lostError && (
               <p role="alert" className="text-xs font-medium text-destructive">
                 {lostError}

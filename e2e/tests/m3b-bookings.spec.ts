@@ -1,32 +1,20 @@
-import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { config as loadEnv } from "dotenv";
 import { chromium, expect, test } from "@playwright/test";
-
-loadEnv({ path: path.resolve(__dirname, "../../backend/.env") });
+import { E2E_FRONTEND_URL, resetE2eTestDatabase } from "./test-db";
 
 const SCREENSHOT_DIR = path.resolve(
   "C:/Users/ayush/.gemini/antigravity/brain/008ea4eb-f332-4a01-bec2-f0fc2874fbf6/screenshots/m3b",
 );
 
-const BACKEND_DIR = path.resolve(__dirname, "../../backend");
-const DB_NAME = new URL(process.env.DATABASE_URL!).pathname.replace(/^\/+/, "");
-
 test.describe("M3b Bookings, Append-Only Payments, PDFs & RBAC", () => {
   test.beforeAll(() => {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
-    execSync(`npm run db:seed:reset -- --confirm=${DB_NAME}`, {
-      cwd: BACKEND_DIR,
-      stdio: "inherit",
-    });
+    resetE2eTestDatabase();
   });
 
   test.afterAll(() => {
-    execSync(`npm run db:seed:reset -- --confirm=${DB_NAME}`, {
-      cwd: BACKEND_DIR,
-      stdio: "inherit",
-    });
+    resetE2eTestDatabase();
   });
 
   test("Owner books a held plot end-to-end, sees exact schedule & PDF, records payment, opens Kanban booking wizard, and captures role + PDF screenshots", async ({
@@ -142,7 +130,7 @@ test.describe("M3b Bookings, Append-Only Payments, PDFs & RBAC", () => {
       await pdfCtx.addCookies(ownerCookies);
       const pdfPage = await pdfCtx.newPage();
       await pdfPage.goto(
-        `http://localhost:3000/api/documents/bookings/${createdBookingId}/acknowledgement`,
+        `${E2E_FRONTEND_URL}/api/documents/bookings/${createdBookingId}/acknowledgement`,
         { waitUntil: "load" },
       );
       await pdfPage.waitForTimeout(1500);
@@ -269,14 +257,14 @@ test.describe("M3b Bookings, Append-Only Payments, PDFs & RBAC", () => {
       await pdfCtx.addCookies(agentCookies);
 
       const costPage = await pdfCtx.newPage();
-      await costPage.route("http://localhost:3000/__render-cost-sheet.pdf", async (route) => {
+      await costPage.route(`${E2E_FRONTEND_URL}/__render-cost-sheet.pdf`, async (route) => {
         await route.fulfill({
           status: 200,
           contentType: "application/pdf",
           body: costPdfBytes,
         });
       });
-      await costPage.goto("http://localhost:3000/__render-cost-sheet.pdf", {
+      await costPage.goto(`${E2E_FRONTEND_URL}/__render-cost-sheet.pdf`, {
         waitUntil: "load",
       });
       await costPage.waitForTimeout(1500);
@@ -286,7 +274,7 @@ test.describe("M3b Bookings, Append-Only Payments, PDFs & RBAC", () => {
 
       const brochurePage = await pdfCtx.newPage();
       await brochurePage.goto(
-        `http://localhost:3000/api/documents/projects/${firstProj.id}/brochure`,
+        `${E2E_FRONTEND_URL}/api/documents/projects/${firstProj.id}/brochure`,
         { waitUntil: "load" },
       );
       await brochurePage.waitForTimeout(1500);

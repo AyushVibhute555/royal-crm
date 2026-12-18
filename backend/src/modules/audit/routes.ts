@@ -3,6 +3,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { handleListAuditLogs } from "./controller.js";
 import { z } from "zod";
 import { requireRoles } from "../../middleware/session.js";
+import { safeFreeTextReason } from "../governance/pii.js";
 import { findRecentAuditLogs } from "./repository.js";
 import { recordAuditLog } from "./service.js";
 import {
@@ -34,7 +35,7 @@ export async function registerAuditRoutes(app: FastifyInstance): Promise<void> {
       config: { rateLimit: { max: 5, timeWindow: "1 minute" } },
       schema: {
         tags: ["Security"],
-        body: z.object({ reason: z.string().trim().min(3).max(240) }),
+        body: z.object({ reason: z.string().trim().min(3).max(240).refine(safeFreeTextReason, "Do not enter personal data") }),
       },
     },
     async (request, reply) => {

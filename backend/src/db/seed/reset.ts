@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { getEnv } from "../../config/env.js";
-import { getDb } from "../client.js";
+import { getDb, requireTestDatabaseUrl } from "../client.js";
 import { assertSeedAllowed, runDemoSeed } from "./index.js";
 
 /**
@@ -35,7 +35,11 @@ export async function resetAndReseedDemoData(
   const env = getEnv();
   assertSeedAllowed(env);
 
-  const targetDb = extractDatabaseName(env.DATABASE_URL);
+  const targetUrl =
+    env.NODE_ENV === "test"
+      ? requireTestDatabaseUrl(env.DATABASE_URL_TEST)
+      : env.DATABASE_URL;
+  const targetDb = extractDatabaseName(targetUrl);
   console.log(`Reset target database: ${targetDb}`);
 
   if (options.confirmDatabase !== targetDb) {
